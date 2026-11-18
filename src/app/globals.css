@@ -1,1 +1,75 @@
 @import "tailwindcss";
+
+/* Tokens: see DESIGN.md. Teal = kommune A, plum = kommune B. Light theme only in v1. */
+:root {
+  --paper: #f2f5f4;
+  --surface: #ffffff;
+  --ink: #13201d;
+  --muted: #4c5c58;
+  --line: #d3ddda;
+  --a: #0a6b5c;
+  --a-soft: #e2f1ee;
+  --b: #80366f;
+  --b-soft: #f4e6f0;
+  --warn: #7a4b00;
+  --warn-soft: #fff4dc;
+  --shadow: 0 1px 2px rgb(19 32 29 / 0.05), 0 6px 20px rgb(19 32 29 / 0.05);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-a: var(--a);
+  --color-a-soft: var(--a-soft);
+  --color-b: var(--b);
+  --color-b-soft: var(--b-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-brand), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --shadow-panel: var(--shadow);
+  /* Six type sizes (DESIGN.md) */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.125rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 2.875rem;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+a {
+  text-underline-offset: 0.18em;
+}
+:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

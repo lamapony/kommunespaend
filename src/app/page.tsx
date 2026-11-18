@@ -1,3 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Comparator } from "@/components/Comparator";
+import { KOMMUNER, SOURCES } from "@/lib/data";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
+const description =
+  "Hvad koster det at bo i den ene kommune frem for den anden? Se forskellen om året i kommuneskat 2026, kirkeskat, vuggestue, børnehave, SFO og grundskyld. Tal fra Danmarks Statistik.";
+
+export const metadata: Metadata = {
+  title: { absolute: `${title} | ${SITE_NAME}` },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  inLanguage: "da",
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  isAccessibleForFree: true,
+  description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "DKK" },
+  isBasedOn: Object.values(SOURCES).map((s) => ({ "@type": "Dataset", name: `${s.table}: ${s.title}`, url: s.url })),
+};
+
 export default function Home() {
-  return <main><h1>Kommunespænd</h1></main>;
+  return (
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="mb-6 max-w-2xl sm:mb-8">
+        <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
+          Hvad koster det at bo i den ene kommune frem for den anden?
+        </h1>
+        <p className="mt-3 text-base text-muted">
+          Vælg to kommuner og jeres husstand. Du ser forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld, med tal fra
+          Danmarks Statistik.
+        </p>
+      </div>
+      <Comparator />
+      <section aria-labelledby="h-alle" className="mt-12">
+        <h2 id="h-alle" className="mb-3 text-lg font-semibold">
+          Alle 98 kommuner
+        </h2>
+        <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
+          {KOMMUNER.map((k) => (
+            <li key={k.code}>
+              <Link href={`/kommune/${k.slug}`} className="inline-flex min-h-11 items-center text-sm text-ink underline">
+                {k.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
 }
