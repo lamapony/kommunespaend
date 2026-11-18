@@ -35,6 +35,7 @@ export function slugify(name) {
 const pick = (t, area, codes) => Object.fromEntries(codes.map((c) => [c, t.data[area]?.[c] ?? null]));
 
 export function buildClientData(tables, manifest) {
+  /** @type {Record<string, any>} */
   const sources = {};
   for (const id of ["PSKAT", "RES88", "BOERN8", "EJDSK2"]) {
     const t = tables[id];
