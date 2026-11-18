@@ -39,7 +39,8 @@ export function parseKrInput(input: string): ParsedKr {
 
 /** True when typing more characters could still turn the text into a valid amount ("500.0" → "500.000"). */
 function canComplete(input: string): boolean {
-  return ["0", "00", "000", "r", "r.", "kk"].some((more) => parseKrInput(input + more).kind === "ok");
+  // Endings that finish a valid amount or suffix: "500.0"+"00", "500 k"+"r.", "500 D"+"KK", "500 DK"+"K".
+  return ["0", "00", "000", "r", "r.", "k", "kk"].some((more) => parseKrInput(input + more).kind === "ok");
 }
 
 /**

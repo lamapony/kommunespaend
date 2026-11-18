@@ -1,15 +1,15 @@
 name: Data refresh
 
-# Weekly check for new Danmarks Statistik figures (PSKAT, RES88, BOERN8, EJDSK2). If a table's period or
-# "updated" date changed, the workflow re-runs every check against the new data and opens a PR with the diff.
-# Nothing is deployed.
+# Weekly check for new Danmarks Statistik figures (PSKAT, RES88, BOERN8, EJDSK2). If the fetched data differs from
+# the committed data in content (period, DST's "updated" date or any cell; not the fetch timestamps), the workflow
+# re-runs every check against the new data and opens a PR with the diff. Nothing is deployed.
 on:
   schedule:
     - cron: "23 6 * * 1" # Mondays 06:23 UTC
   workflow_dispatch:
     inputs:
       simulate:
-        description: "Dry run: pretend RES88 was updated, to prove the PR path"
+        description: "Dry run: pretend RES88 was updated, to prove the comparison and the checks (a PR only if data really changed)"
         type: boolean
         default: false
 
@@ -28,27 +28,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: cp data/manifest.json "$RUNNER_TEMP/manifest.old.json"
+      - run: cp -R data "$RUNNER_TEMP/data.old"
       - run: npm run data
-      # Back-dates the OLD manifest copy, never data/: the proposed update keeps DST's real metadata and still
-      # passes data:check (which requires data/manifest.json to match the extracts).
-      - name: Simulate an update (dry run only)
-        if: ${{ inputs.simulate }}
-        run: node scripts/simulate-update.mjs "$RUNNER_TEMP/manifest.old.json"
+      # Decides propose | simulated | none. A PR is proposed only when data/ changed in content (the fetch's own
+      # timestamps do not count). A dry run back-dates RES88 in the OLD manifest copy, never in data/, to prove the
+      # comparison detects an update; with nothing to propose it is reported here and no PR is opened.
       - name: Compare with the committed data
-        id: diff
+        id: plan
+        env:
+          SIMULATE: ${{ inputs.simulate }}
         run: |
-          set +e
-          node scripts/data-changes.mjs "$RUNNER_TEMP/manifest.old.json" > "$RUNNER_TEMP/summary.md"
-          code=$?
-          set -e
-          if [ "$code" = "3" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          [ "$code" = "0" ] || exit "$code"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          flag=""
+          if [ "$SIMULATE" = "true" ]; then flag="--simulate"; fi
+          node scripts/refresh-plan.mjs "$RUNNER_TEMP/data.old" data $flag > "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
       # A PR opened with GITHUB_TOKEN does not trigger CI, so the full gate runs here, on the new data.
       - name: Full checks on the new data
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.plan.outputs.action != 'none'
         run: |
           npm run data:build
           npm run data:check
@@ -58,14 +54,12 @@ jobs:
           npx playwright install --with-deps chromium
           npm run e2e
       - name: Open a pull request
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.plan.outputs.action == 'propose'
         env:
           GH_TOKEN: ${{ github.token }}
-          SIMULATE: ${{ inputs.simulate }}
         run: |
           branch="data-refresh/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
           title="Update Danmarks Statistik data ($(date -u +%Y-%m-%d))"
-          [ "$SIMULATE" = "true" ] && title="[dry run, do not merge] $title"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"

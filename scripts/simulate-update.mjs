@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Dry run for .github/workflows/data-refresh.yml: back-date RES88's "updated" in the OLD (committed) manifest copy,
-// so the freshly fetched data looks newer. This exercises the comparison and the PR path without writing
-// fabricated source metadata into data/, which is what the PR proposes.
+// so the freshly fetched data looks newer. This exercises the comparison without writing fabricated source metadata
+// into data/. scripts/refresh-plan.mjs uses backdate() and opens no PR when the fetch has nothing to propose.
 // Usage: node scripts/simulate-update.mjs <old-manifest.json>
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

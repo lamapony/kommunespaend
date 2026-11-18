@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { compare, rankOf, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -124,6 +124,41 @@ describe("compare", () => {
     expect(c.totalB).toBe(50_523);
   });
 
+  // Review of #2: lunch included in one takst (RES88 0) opposite a lunch rate that is not published ('..'). One
+  // takst covers lunch, the other may not, so "kun takst" would compare different services. The child is left out
+  // of the total; both takster stay on screen. Fixtures: Fanø vuggestue 37.103 with lunch 0, Haderslev 50.523 '..'.
+  describe("case 9: lunch included opposite lunch not published", () => {
+    const had = area("510", [26, 1, 7], { F03: 50_523, F58: null });
+    for (const [label, A, B] of [
+      ["Fanø as A", FANOE, had],
+      ["Haderslev as A", had, FANOE],
+    ] as const) {
+      it(label, () => {
+        const c = compare(A, B, hh({ children: ["vuggestue"], adults: [{ income: 500_000, church: false }] }));
+        const care = c.lines.find((l) => l.id === "barn1-pasning")!;
+        const lunch = c.lines.find((l) => l.id === "barn1-frokost")!;
+        expect(care.unlike).toBe("lunch-unlike");
+        expect(care.diff).toBeNull();
+        expect(care.inTotal).toBe(false);
+        expect([care.a.kr, care.b.kr].sort()).toEqual([37_103, 50_523]); // published takster are kept
+        expect(lunch.inTotal).toBe(false);
+        expect(c.excluded.map((l) => l.id)).toEqual(["barn1-pasning", "barn1-frokost"]);
+        // Only the income tax is in the total; no "billigere" verdict from the care takster.
+        expect(c.lines.filter((l) => l.inTotal).map((l) => l.id)).toEqual(["kommuneskat"]);
+        expect(c.total).toBeCloseTo(c.lines[0].diff!, 6);
+      });
+    }
+    it("a published lunch price opposite '..' is still compared as takst only (not unlike)", () => {
+      expect(compare(KBH, had, hh({ children: ["vuggestue"] })).lines[0].unlike).toBeUndefined();
+    });
+    it("lunch 0 on both sides is compared in full", () => {
+      const c = compare(FANOE, area("999", [25, 1, 7], { F03: 40_000, F58: 0 }), hh({ children: ["vuggestue"] }));
+      expect(c.lines[0].inTotal).toBe(true);
+      expect(c.lines[1].inTotal).toBe(true);
+      expect(c.total).toBe(37_103 - 40_000);
+    });
+  });
+
   it("case 7: grundskyld on 80 % of a 2.000.000 kr land value", () => {
     const c = compare(KBH, FRB, hh({ landValue: 2_000_000 }));
     const g = c.lines[0];
@@ -136,6 +171,30 @@ describe("compare", () => {
     const c = compare(KBH, FRB, hh({ children: ["none"] }));
     expect(c.lines).toEqual([]);
     expect(c.total).toBe(0);
+  });
+});
+
+// Review of #2: the selected care rows show takst + frokost, so their bars must be scaled from that combined
+// difference. Scaling from the largest single line clipped a 1.500 kr. row to the width of a 1.000 kr. row.
+describe("barScale", () => {
+  const A = area("1", [25, 1, 7], { F03: 11_000, F58: 1_500 });
+  const B = area("2", [25, 1, 7], { F03: 10_000, F58: 1_000 });
+  it("uses the combined care + lunch difference a row shows", () => {
+    const c = compare(A, B, hh({ children: ["vuggestue"] }));
+    expect(c.lines.map((l) => l.diff)).toEqual([1_000, 500]);
+    expect(shownDiff(c, c.lines[0])).toBe(1_500);
+    expect(barScale([c])).toBe(1_500);
+  });
+  it("is shared with tax rows and takes the largest shown difference", () => {
+    const c = compare(A, area("2", [26, 1, 7], { F03: 10_000, F58: 1_000 }), hh({ children: ["vuggestue"], adults: [{ income: 500_000, church: false }] }));
+    expect(barScale([c])).toBeCloseTo(Math.max(1_500, Math.abs(c.lines[0].diff!)), 6);
+  });
+  it("opposite care and lunch gaps net out, as on screen", () => {
+    const c = compare(A, area("3", [25, 1, 7], { F03: 10_000, F58: 2_000 }), hh({ children: ["vuggestue"] }));
+    expect(barScale([c])).toBe(500);
+  });
+  it("is at least 1 when nothing is compared", () => {
+    expect(barScale([compare(A, B, hh())])).toBe(1);
   });
 });
 

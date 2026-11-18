@@ -18,6 +18,7 @@ const pairs: [string, string][] = [
   ["741", "217"], // Samsø: vuggestue '..'; Helsingør: dagpleje '..'
   ["510", "390"], // Haderslev: dagpleje and both lunch series '..'
   ["101", "510"], // review of #1: København lunch published, Haderslev lunch '..' (only the takst is compared)
+  ["563", "510"], // review of #2: Fanø lunch included (0), Haderslev lunch '..' (the child is not compared)
 ];
 while (pairs.length < 30) {
   const a = pick();
@@ -106,11 +107,13 @@ test("30 kommune pairs: every rendered figure equals data/statbank and carries i
     }
     // Care rows with a separate lunch rate: the main figure is takst + frokost when both kommuner publish the
     // lunch rate, and the takst alone on BOTH sides when one does not. The bar states the difference of the two
-    // main figures, so the row adds up to its sentence.
+    // main figures, so the row adds up to its sentence. Lunch included (0) opposite '..' is not compared at all:
+    // both takster are shown as published, with no bar.
     for (const [line, care, lunch] of [["barn2-pasning", "F03", "F58"], ["barn3-pasning", "F50", "F59"]] as const) {
       const d = RAW.RES88.data;
-      const compared = d[a][care] !== null && d[b][care] !== null;
       const lunchBoth = d[a][lunch] !== null && d[b][lunch] !== null;
+      const unlike = (d[a][lunch] === 0 && d[b][lunch] === null) || (d[a][lunch] === null && d[b][lunch] === 0);
+      const compared = d[a][care] !== null && d[b][care] !== null && !unlike;
       const amount = (c: string) => d[c][care]! + (compared ? (lunchBoth ? d[c][lunch]! : 0) : (d[c][lunch] ?? 0));
       const shown = (await page.locator(`[data-line="${line}"] [data-computed]`).allTextContents()).map((x) => x.replace(/\u00a0/g, " "));
       const expected = [a, b].filter((c) => d[c][care] !== null).map((c) => kr(amount(c)));
@@ -121,8 +124,23 @@ test("30 kommune pairs: every rendered figure equals data/statbank and carries i
         const who = gap < 0 ? nameOf(a) : nameOf(b);
         const want = (Math.round(gap) === 0 ? "Samme beløb" : `${who} er ${kr(Math.abs(gap))} billigere`) + (lunchBoth ? "" : " (kun takst)");
         expect(bar?.replace(/\u00a0/g, " "), `${label} ${line} bar`).toBe(want);
+      } else {
+        await expect(page.locator(`[data-line="${line}"] [data-testid="bar-text"]`), `${label} ${line} no bar`).toHaveCount(0);
       }
     }
+    // One bar scale for every selected row (tax, care with lunch, land): each bar's share of half the track equals
+    // its stated amount over the largest stated amount (review of #2: care rows were scaled from single lines).
+    const bars = await page.locator('[data-testid="line"]').evaluateAll((rows) =>
+      rows.flatMap((r) => {
+        const text = r.querySelector('[data-testid="bar-text"]')?.textContent ?? "";
+        const bar = r.querySelector('[data-testid="bar"]')?.getBoundingClientRect();
+        const track = r.querySelector('[data-testid="bar-track"]')?.getBoundingClientRect();
+        const m = text.match(/er ([\d.]+)\s*kr\./);
+        return m && bar && track ? [{ amount: Number(m[1].replace(/\./g, "")), share: bar.width / (track.width / 2) }] : [];
+      }),
+    );
+    const top = Math.max(1, ...bars.map((x) => x.amount));
+    for (const x of bars) expect(Math.abs(x.share - x.amount / top), `${label} bar for ${x.amount} of ${top}`).toBeLessThan(0.02);
     // Every '..' care line is flagged and excluded.
     const excluded = await page.getByTestId("line-excluded").count();
     const careMissing = (["F47", "F03", "F50", "F55"] as const).filter((s) => RAW.RES88.data[a][s] === null || RAW.RES88.data[b][s] === null).length;

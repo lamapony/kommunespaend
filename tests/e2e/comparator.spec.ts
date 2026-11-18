@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct } from "./helpers";
+import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct } from "./helpers";
 
 // Live-data expectations are derived from data/statbank (the refreshed extract), never typed in, so the weekly
 // data refresh can update a rate without editing tests. Fixed arithmetic lives in tests/unit/model.test.ts.
@@ -131,7 +131,7 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(row.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b!].F03!)]);
   await expect(row.getByTestId("bar-text")).toHaveText(bar);
   await expect(row.locator(`[data-figure="RES88:${b}:F58"]`)).toHaveText("Ikke offentliggjort");
-  await expect(row.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksten for ${nameOf(b!)} ikke er offentliggjort.`);
 
   // One child: the same figures, and the total is the same takst difference.
   await fillHousehold(page, { pay: [], children: ["vuggestue"] });
@@ -140,11 +140,101 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(line.getByTestId("bar-text")).toHaveText(bar);
   await expect(page.getByTestId("total-a")).toHaveText(kr(CARE[a].F03!));
   await expect(page.getByTestId("total-b")).toHaveText(kr(CARE[b!].F03!));
-  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksten for ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("total-parts")).toHaveText("Pasning i alt for jeres husstand. Vejledende.");
   if (gap !== 0) {
     await expect(page.getByTestId("total")).toContainText(`${cheaper} er`);
     expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(Math.abs(gap));
+  }
+});
+
+test("lunch included opposite lunch not published: the child is not compared, in both orientations (Fanø vs Haderslev)", async ({ page }) => {
+  // Review of #2: Fanø's vuggestue takst includes lunch (F58 = 0), Haderslev does not publish its lunch rate ('..').
+  // "Kun takst" would compare a takst with lunch to one that may be without, so no verdict and no part of the total.
+  const incl = findKommune((c) => c.F03 !== null && c.F58 === 0, "563");
+  const unpub = findKommune((c) => c.F03 !== null && c.F58 === null, "510");
+  test.skip(!incl || !unpub, "no pair with vuggestue lunch 0 opposite '..' in this extract");
+  const reason = `I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`;
+  for (const [a, b] of [
+    [incl!, unpub!],
+    [unpub!, incl!],
+  ]) {
+    await openPair(page, a, b);
+    // Empty state: the published takster, no bar, the reason.
+    const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Vuggestue/ }) });
+    await expect(row.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b].F03!)]);
+    await expect(row.getByTestId("bar-text")).toHaveCount(0);
+    await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: ${reason}`);
+
+    // One child plus a salary: only the tax is in the total, the child is named with the reason.
+    await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue"] });
+    const line = page.locator('[data-line="barn1-pasning"]');
+    await expect(line.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b].F03!)]);
+    await expect(line.locator(`[data-figure="RES88:${incl}:F58"]`)).toHaveText("Indgår i taksten");
+    await expect(line.locator(`[data-figure="RES88:${unpub}:F58"]`)).toHaveText("Ikke offentliggjort");
+    await expect(line.getByTestId("bar-text")).toHaveCount(0);
+    await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`);
+    await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${reason}`);
+    await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
+    const taxGap = Math.round((BASE_500K * Math.abs(TAX[a].KOM! - TAX[b].KOM!)) / 100);
+    if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
+  }
+});
+
+test("two children left out for the same reason are named once in the total", async ({ page }) => {
+  const sameSide = (c: Record<string, number | null>) => c.F03 !== null && c.F50 !== null;
+  const incl = findKommune((c) => sameSide(c) && c.F58 === 0 && c.F59 === 0, "563");
+  const unpub = findKommune((c) => sameSide(c) && c.F58 === null && c.F59 === null, "510");
+  test.skip(!incl || !unpub, "no pair with both lunch series 0 opposite '..' in this extract");
+  await openPair(page, incl!, unpub!);
+  await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue", "boernehave"] });
+  await expect(page.locator('[data-line="barn2-pasning"]').getByTestId("line-excluded")).toHaveText("Ikke med i summen, af samme grund som ovenfor.");
+  await expect(page.getByTestId("excluded-note")).toHaveText(
+    `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
+  );
+});
+
+test("a care type missing in both kommuner names both", async ({ page }) => {
+  const a = findKommune((c) => c.F47 === null, "563");
+  const b = a && findKommune((c) => c.F47 === null, "510", [a]);
+  test.skip(!a || !b, "fewer than two kommuner without dagpleje in this extract");
+  await openPair(page, a!, b!);
+  const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Dagpleje/ }) });
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Hverken ${nameOf(a!)} eller ${nameOf(b!)} har dagpleje.`);
+});
+
+test("selected care bars are scaled from the takst + frokost difference they show", async ({ page }) => {
+  // Review of #2: bars were scaled from the largest single model line, so a row showing care + lunch could be
+  // clipped to the width of a smaller row. Pick a pair where a combined row is larger than every single line.
+  const rows = [["F03", "F58"], ["F50", "F59"]] as const;
+  const gaps = (a: string, b: string) => {
+    const single: number[] = [];
+    const shown: number[] = [];
+    for (const [c, l] of rows) {
+      if (CARE[a][c] === null || CARE[b][c] === null) return null;
+      const lunch = CARE[a][l] !== null && CARE[b][l] !== null ? CARE[a][l]! - CARE[b][l]! : 0;
+      single.push(CARE[a][c]! - CARE[b][c]!, lunch);
+      shown.push(CARE[a][c]! - CARE[b][c]! + lunch);
+    }
+    return { single, shown };
+  };
+  const clips = (a: string, b: string) => {
+    const g = gaps(a, b);
+    return !!g && Math.max(...g.shown.map(Math.abs)) > 1.1 * Math.max(...g.single.map(Math.abs)) && g.shown.every((x) => Math.abs(x) > 0);
+  };
+  const codes = KOMMUNER.map((k) => k.code);
+  const pair = clips("101", "155") ? ["101", "155"] : codes.flatMap((a) => codes.map((b) => [a, b])).find(([a, b]) => a !== b && clips(a, b));
+  test.skip(!pair, "no pair where a combined care row exceeds every single line in this extract");
+  const [a, b] = pair!;
+  await openPair(page, a, b);
+  await fillHousehold(page, { pay: [], children: ["vuggestue", "boernehave"] });
+  const shown = gaps(a, b)!.shown;
+  const max = Math.max(...shown.map(Math.abs));
+  for (const [i, gap] of shown.entries()) {
+    const line = page.locator(`[data-line="barn${i + 1}-pasning"]`);
+    const [bar, track] = await Promise.all([line.getByTestId("bar").boundingBox(), line.getByTestId("bar-track").boundingBox()]);
+    const ratio = bar!.width / (track!.width / 2);
+    expect(Math.abs(ratio - Math.abs(gap) / max), `barn${i + 1}: ${gap} of ${max}, bar at ${ratio.toFixed(3)} of half the track`).toBeLessThan(0.02);
   }
 });
 
@@ -182,4 +272,15 @@ test("a pasted amount is read as a Danish amount or refused, never re-read as an
   await expect(page.locator('[data-line="grundskyld"] [data-computed]').first()).toHaveText(kr((1_600_000 * TAX["101"].GRUND!) / 1000));
   await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
   await expect(page.getByTestId("invalid-note")).toHaveCount(0);
+});
+
+test("neither kommune publishes the lunch rate: takst only, plural wording", async ({ page }) => {
+  const a = findKommune((c) => c.F03 !== null && c.F58 === null, "510");
+  const b = a && findKommune((c) => c.F03 !== null && c.F58 === null, "390", [a]);
+  test.skip(!a || !b, "fewer than two kommuner without a published vuggestue lunch rate in this extract");
+  await openPair(page, a!, b!);
+  await fillHousehold(page, { pay: [], children: ["vuggestue"] });
+  const line = page.locator('[data-line="barn1-pasning"]');
+  await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
