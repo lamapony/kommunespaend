@@ -140,7 +140,7 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(line.getByTestId("bar-text")).toHaveText(bar);
   await expect(page.getByTestId("total-a")).toHaveText(kr(CARE[a].F03!));
   await expect(page.getByTestId("total-b")).toHaveText(kr(CARE[b!].F03!));
-  await expect(page.getByTestId("excluded-note")).toContainText(`Barn 1: kun taksten er med, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
   await expect(page.getByTestId("total-parts")).toHaveText("Pasning i alt for jeres husstand. Vejledende.");
   if (gap !== 0) {
     await expect(page.getByTestId("total")).toContainText(`${cheaper} er`);

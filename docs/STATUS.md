@@ -1,6 +1,6 @@
 # Kommunespænd: status
 
-_Last updated: 2026-11-18 (track ks-mvp, PR #1)._
+_Last updated: 2026-11-18 (track ks-mvp, PR #1; review fix pass ks-review-fixes, PR #2)._
 
 ## Done
 - Scaffold mirroring the house blueprint: Next.js 15 App Router, `output: "export"` to `out/`, React 19, TypeScript
@@ -67,6 +67,17 @@ fremsat 2026-10-07; 1. behandling 2026-10-20 (henvist til udvalg); udvalgsbehand
 Target was 8.5. Open defects are listed in the PR. `npx impeccable detect` on `/`, a kommune page and `/metode`:
 0 anti-patterns. axe: 0 serious/critical. Screenshots (not committed): `.orchestra/shots/r1-*` (before),
 `r3-*` (after).
+
+## Review fix pass (PR #2, 2026-11-18)
+Second-opinion review of #1 (score 6/10). All five Top Issues confirmed in code and fixed, plus both nits:
+1. Care rows: one pairwise calculation (from `compare()`) for preview, row, bar and total; lunch missing on one
+   side means takst only on both sides, labelled "(kun takst)". København vs Haderslev added to the audit.
+2. `parseKr` parses the whole input as a Danish amount or refuses it (amber message, field named in the total).
+3. Live-data test expectations derived from `data/statbank`; explicit `RULES_YEAR` guard for a new tax year.
+4. Refresh dry run back-dates the old manifest copy (`scripts/simulate-update.mjs`), not `data/manifest.json`.
+5. `predev` and `pretypecheck` build the client data; CI no longer does it by hand.
+Nits: PairRow keyed by side; description uniqueness checked. Also: missing-cell text wraps inside its column at
+375 px; the total's sub line lists only what is in the sum.
 
 ## Not done / cut
 - Sibling subsidy (søskendetilskud): not implemented. The rule is computed after friplads and against the

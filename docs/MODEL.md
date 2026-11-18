@@ -46,6 +46,15 @@ Lunch rule, from the mandatory RES88 footnote: a lunch cell of `0` means lunch i
 total). A care-type cell of `..` means the type does not exist in the kommune (shown "Findes ikke i kommunen", line
 left out, and its lunch line too).
 
+Pairwise rule: when one kommune publishes the lunch rate and the other does not, the lunch is left out on **both**
+sides, so the row, its bar, the empty-state preview and the total all compare the takst only. The screen then says
+"(kun takst)" and names the kommune that does not publish. The empty-state preview runs each care type through the
+same `compare()` as a one-child household.
+
+**Case 8. København vs Haderslev, one child in vuggestue.** København F03 50.064, F58 8.808; Haderslev F03 50.523,
+F58 `..`. Lunch is out on both sides: 50.064 vs 50.523, København 459 kr. billigere (kun takst). Not "Haderslev
+8.349 kr. billigere" (58.872 vs 50.523 would compare a full price with a base fee).
+
 Label on screen: "fuld takst før søskendetilskud og fripladstilskud". **Søskendetilskud is not implemented**: the
 subsidy is calculated after økonomisk friplads and from the kommune's subsidy base, which RES88 does not publish
 ([baebm.dk, Søskendetilskud](https://baebm.dk/arbejdsomraader/dagtilbud/tilskud-og-foraeldrebetaling/soeskendetilskud/)).
@@ -102,6 +111,17 @@ kommunen" and is excluded. Total = børnehave (27.996 − 25.971) + København's
 
 **Case 7. Grundværdi 2.000.000 kr.** Base 1.600.000. København 5,10 ‰ → 8.160 kr.; Frederiksberg 3,10 ‰ →
 4.960 kr. Difference 3.200 kr.
+
+## Tax year
+The constants in `src/lib/constants.ts` are verified for one income year, `RULES_YEAR` (2026). PSKAT rates for any
+other year are refused: `npm run data:check` stops with an explicit message, a unit test fails, and
+`src/lib/data.ts` throws at build time. A new PSKAT year therefore needs every constant re-verified (value, `year`,
+`verifiedOn`) and `RULES_YEAR` bumped before the data can ship.
+
+## Amounts typed by the user
+`parseKr` reads the whole field as a Danish amount: digits, optional thousand groups with `.` or a space, optional
+`,dd` øre, optional `kr.`/`DKK`. Anything else (a minus sign, `500,000.00`, letters) is invalid: the field shows an
+amber message, the total panel names the field, and the amount is left out. It is never re-read as another number.
 
 ## Kendte begrænsninger
 - Private institutions and private pasning (not in RES88).

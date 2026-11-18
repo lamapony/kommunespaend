@@ -249,10 +249,11 @@ function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean
 
 function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
   const ans = answer(result, A, B);
-  const excluded = new Set(result.excluded.map((l) => l.id.replace(/-frokost$/, "-pasning"))).size;
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
   const lunchOnly = result.excluded.filter((l) => l.kind === "frokost" && result.lines.find((x) => x.id === l.id.replace("-frokost", "-pasning"))?.inTotal);
+  // Whole lines left out (a care type with its lunch counts once); a lunch-only gap is told per child below.
+  const excluded = new Set(result.excluded.filter((l) => !lunchOnly.includes(l)).map((l) => l.id.replace(/-frokost$/, "-pasning"))).size;
   return (
     <section
       id="total"
@@ -304,9 +305,13 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
-        {excluded > 0 && (
+        {excluded + lunchOnly.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
-            {excluded === 1 ? "1 linje er" : `${excluded} linjer er`} ikke med i summen, fordi tallet mangler i den ene kommune.
+            {excluded > 0 && (
+              <span className="block">
+                {excluded === 1 ? "1 linje er" : `${excluded} linjer er`} ikke med i summen, fordi tallet mangler i den ene kommune.
+              </span>
+            )}
             {lunchOnly.map((l) => (
               <span key={l.id} className="block">
                 {l.label.replace(": frokost", "")}: kun taksten er med, fordi {missingIn(l)} ikke offentliggør frokosttaksten.
