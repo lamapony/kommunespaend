@@ -55,6 +55,20 @@ same `compare()` as a one-child household.
 F58 `..`. Lunch is out on both sides: 50.064 vs 50.523, København 459 kr. billigere (kun takst). Not "Haderslev
 8.349 kr. billigere" (58.872 vs 50.523 would compare a full price with a base fee).
 
+Exception (`unlike: "lunch-unlike"`): when one kommune's lunch cell is `0` (lunch inside its takst) and the other's is
+`..`, "kun takst" would compare a takst **with** lunch to a takst that may be without it. Then the child is not
+compared at all: both takster are shown as published, there is no bar and no "billigere", and the care and lunch
+lines both stay out of the total. The row and the total panel say why ("I Fanø er frokost med i taksten, men
+Haderslev offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme."). A published price opposite `..`
+is still compared as takst only (case 8); `0` opposite `0` or a price is a full comparison (case 5).
+
+**Case 9. Fanø vs Haderslev, one child in vuggestue (either side as A).** Fanø F03 37.103, F58 `0`; Haderslev F03
+50.523, F58 `..`. Not compared; the total holds only the other lines (in the unit test, the kommuneskat line).
+
+Bars: every row on screen (tax lines, a child's takst + frokost, grundskyld) uses one scale, the largest difference
+a row **shows** (`barScale`). Scaling from the largest single model line clipped a care row whose takst and lunch
+gaps add up (1.000 + 500 kr. drew as wide as 1.000 kr.).
+
 Label on screen: "fuld takst før søskendetilskud og fripladstilskud". **Søskendetilskud is not implemented**: the
 subsidy is calculated after økonomisk friplads and from the kommune's subsidy base, which RES88 does not publish
 ([baebm.dk, Søskendetilskud](https://baebm.dk/arbejdsomraader/dagtilbud/tilskud-og-foraeldrebetaling/soeskendetilskud/)).

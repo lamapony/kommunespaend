@@ -19,5 +19,9 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Light theme only in v1 (fewer contrast pairs to verify); dark mode is listed under Next.
 - Like with like: when a part of a price (lunch) is missing in one kommune, leave it out on both sides and say what
   was compared ("(kun takst)"), so the row figures, the bar and the total always add up to the same sentence.
+- When "kun takst" is not like with like either (lunch inside one takst, the other kommune's lunch rate unknown), don't
+  compare that child: both published takster, no bar, no "billigere", and one plain sentence saying why.
+- One bar scale per screen, from the differences the rows show (a care row is takst + frokost), so bar widths can be
+  compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).

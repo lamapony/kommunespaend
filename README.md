@@ -21,9 +21,11 @@ Static export (`out/`), Cloudflare Pages compatible: no server code, no API rout
 | `npm run data:build` | Compact `public/data/kommuner.json` for the site (also `prebuild` and `pretest`) |
 
 ## Data refresh
-`.github/workflows/data-refresh.yml` runs weekly (and on demand). It re-fetches, compares period and DST's
-`updated` per table with the committed `data/manifest.json` (`scripts/data-changes.mjs`), runs every check on the
-new data and opens a PR. Nothing is deployed. Locally: `npm run data && npm run data:check && git diff data/`.
+`.github/workflows/data-refresh.yml` runs weekly (and on demand). It re-fetches, and `scripts/refresh-plan.mjs`
+compares the result with the committed `data/` (content only; the fetch's own `fetchedAt`/`generatedAt` do not
+count). If something changed it runs every check on the new data and opens a PR. The dry run (`simulate`) back-dates
+RES88 in the old manifest copy to prove the comparison detects an update; when the fetch matches the committed data
+it reports that in the run summary and opens no PR. Nothing is deployed. Locally: `npm run data && npm run data:check && git diff data/`.
 
 ## Configuration
 `NEXT_PUBLIC_SITE_URL` sets the canonical origin (default `https://kommunespaend.pages.dev`). Until it is set to a
