@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Footer, Header, SampleBanner } from "@/components/Site";
 import { INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Self-hosted at build time by next/font (no request to Google at runtime). Latin subset covers æ, ø, å.
-const brand = Public_Sans({ subsets: ["latin"], weight: ["400", "600"], display: "swap", variable: "--font-brand" });
+// Public Sans (SIL OFL 1.1, see src/app/fonts/OFL.txt), latin subset incl. æ, ø, å, variable weight. Committed to
+// the repo so neither the build nor the browser contacts a font service.
+const brand = localFont({
+  src: "./fonts/PublicSans-latin-var.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-brand",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
