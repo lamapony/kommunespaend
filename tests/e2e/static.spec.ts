@@ -6,7 +6,7 @@ import { KOMMUNER, RAW, pct } from "./helpers";
 const out = path.resolve(__dirname, "../../out");
 
 test("out/ has the static pages and no server code", () => {
-  for (const f of ["index.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "favicon-32.png", "favicon-64.png", "apple-touch-icon.png", "_headers"]) expect(existsSync(path.join(out, f)), f).toBe(true);
+  for (const f of ["index.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "favicon-32.png", "favicon-64.png", "apple-touch-icon.png", "favicon.ico", "_headers"]) expect(existsSync(path.join(out, f)), f).toBe(true);
   const kommuner = readdirSync(path.join(out, "kommune")).filter((f) => f.endsWith(".html"));
   expect(kommuner).toHaveLength(98);
   expect(existsSync(path.join(out, "api"))).toBe(false);
@@ -36,7 +36,7 @@ test("icons: SVG favicon, 32/64 PNG, apple-touch-icon, all served", async ({ pag
   await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute("href", "/favicon-32.png");
   await expect(page.locator('link[rel="icon"][sizes="64x64"]')).toHaveAttribute("href", "/favicon-64.png");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
-  for (const href of ["/icon.svg", "/favicon-32.png", "/favicon-64.png", "/apple-touch-icon.png"]) expect((await request.get(href)).status(), href).toBe(200);
+  for (const href of ["/icon.svg", "/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/apple-touch-icon.png"]) expect((await request.get(href)).status(), href).toBe(200);
   // Header mark is the approved drawing (two paths in the ka and kb tokens), decorative next to the live name.
   const mark = page.getByRole("banner").locator("svg[aria-hidden=true]");
   await expect(mark.locator("path")).toHaveCount(2);
