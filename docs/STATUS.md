@@ -59,6 +59,15 @@ fremsat 2026-10-07; 1. behandling 2026-10-20 (henvist til udvalg); udvalgsbehand
    Læsø; F03: Samsø; F58: Haderslev, Vordingborg; F59: Brønderslev, Haderslev, Ishøj, Vordingborg); F58 `0` × 22,
    F59 `0` × 9; F48 only Aarhus and Gentofte; BOERN8 `0,0` for Fanø, Helsingør, Læsø (dagpleje) and Samsø (0-2 år).
 
+## Design loop (2 rounds, limit reached)
+| Screen | Round 1 | Round 2 | Final (after round-2 fixes) |
+|---|---|---|---|
+| `/` comparator | 6/10 | 7/10 | 7/10 |
+| `/kommune/[slug]` | 5/10 | 6/10 | 6/10 |
+Target was 8.5. Open defects are listed in the PR. `npx impeccable detect` on `/`, a kommune page and `/metode`:
+0 anti-patterns. axe: 0 serious/critical. Screenshots (not committed): `.orchestra/shots/r1-*` (before),
+`r3-*` (after).
+
 ## Not done / cut
 - Sibling subsidy (søskendetilskud): not implemented. The rule is computed after friplads and against the
   kommune's subsidy base, which RES88 does not publish (ks-model.md §2); shown as a limit.
