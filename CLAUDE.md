@@ -17,3 +17,7 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Missing data looks different (amber note), never like a zero.
 - Source line is small and muted but always visible, never behind a tooltip.
 - Light theme only in v1 (fewer contrast pairs to verify); dark mode is listed under Next.
+- Like with like: when a part of a price (lunch) is missing in one kommune, leave it out on both sides and say what
+  was compared ("(kun takst)"), so the row figures, the bar and the total always add up to the same sentence.
+- Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
+  message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
