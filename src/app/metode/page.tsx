@@ -5,13 +5,14 @@ import res88 from "../../../data/statbank/RES88.json";
 import boern8 from "../../../data/statbank/BOERN8.json";
 import { AM_BIDRAG, BESKAEFTIGELSESFRADRAG_MAX, BESKAEFTIGELSESFRADRAG_PCT, CONSTANTS, GRUNDSKYLD_CAP_SOURCE, JOBFRADRAG_BUND, JOBFRADRAG_MAX, JOBFRADRAG_PCT, PERSONFRADRAG, L35, MINISTRY_SAVINGS, type Constant } from "@/lib/constants";
 import { dateDa } from "@/lib/format";
-import { DISCLAIMER } from "@/lib/site";
+import { DISCLAIMER, openGraph } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Metode og kilder: sådan regner vi kommuneskat, pasning og grundskyld",
   description:
     "Sådan beregner Kommunespænd forskellen mellem to kommuner: kilder i Danmarks Statistik (PSKAT, RES88, BOERN8, EJDSK2), satser, forenklinger og kendte begrænsninger.",
   alternates: { canonical: "/metode" },
+  openGraph: openGraph("Metode og kilder", "Sådan beregner Kommunespænd forskellen mellem to kommuner, med kilder og begrænsninger.", "/metode"),
 };
 
 const valueText = (c: Constant) =>

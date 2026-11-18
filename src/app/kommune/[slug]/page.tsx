@@ -6,6 +6,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
 import { NOT_PUBLISHED } from "@/lib/format";
+import { openGraph } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!k) return {};
   const title = `Kommuneskat ${k.name} ${SOURCES.PSKAT.period} og daginstitution pris`;
   const description = `${k.name} Kommune: kommuneskat, kirkeskat og grundskyldspromille ${SOURCES.PSKAT.period}, pris på dagpleje, vuggestue, børnehave og SFO ${SOURCES.RES88.period} og normering ${SOURCES.BOERN8.period}, sammenlignet med hele landet. Tal fra Danmarks Statistik.`;
-  return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: { title, description, url: `/kommune/${k.slug}` } };
+  return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: openGraph(title, description, `/kommune/${k.slug}`) };
 }
 
 type Row = { label: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; rank?: boolean; missing?: string };
@@ -44,7 +45,7 @@ function FigureTable({ k, rows, caption, rankNote }: { k: Area; rows: Row[]; cap
       <thead>
         <tr className="text-muted">
           <th scope="col" className="py-2 font-normal">
-            &nbsp;
+            <span className="sr-only">Sats</span>
           </th>
           <th scope="col" className="py-2 text-right font-normal">
             {k.name}

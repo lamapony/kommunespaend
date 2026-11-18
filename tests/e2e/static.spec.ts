@@ -1,6 +1,66 @@
 import { expect, test } from "@playwright/test";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 
-test("home page renders in Danish", async ({ page }) => {
+const out = path.resolve(__dirname, "../../out");
+
+test("out/ has the static pages and no server code", () => {
+  for (const f of ["index.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "_headers"]) expect(existsSync(path.join(out, f)), f).toBe(true);
+  const kommuner = readdirSync(path.join(out, "kommune")).filter((f) => f.endsWith(".html"));
+  expect(kommuner).toHaveLength(98);
+  expect(existsSync(path.join(out, "api"))).toBe(false);
+  expect(existsSync(path.join(out, "_worker.js"))).toBe(false);
+  const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
+  expect(sitemap.match(/<loc>/g)).toHaveLength(100);
+  expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toContain("Disallow: /");
+});
+
+test("home: Danish, canonical, Open Graph, noindex on the default domain, JSON-LD WebApplication", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "da");
+  await expect(page).toHaveTitle(/Kommuneskat, daginstitution pris og grundskyld/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://kommunespaend.pages.dev");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(ld["@type"]).toBe("WebApplication");
+  await expect(page.getByText("Uafhængigt værktøj, ikke en myndighed. Ikke rådgivning.")).toBeVisible();
+});
+
+test("titles and descriptions are unique per page type", async ({ page }) => {
+  const seen = new Set<string>();
+  for (const p of ["/", "/metode", "/kommune/koebenhavn", "/kommune/aarhus"]) {
+    await page.goto(p);
+    const t = await page.title();
+    const d = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(seen.has(t), t).toBe(false);
+    seen.add(t);
+    expect(d!.length).toBeGreaterThan(80);
+  }
+});
+
+test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", async ({ page }) => {
+  await page.goto("/kommune/koebenhavn");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("København Kommune: skat, pasning og normering");
+  await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText("23,39 %");
+  await expect(page.locator('[data-rank="1/98"]').first()).toBeVisible();
+  for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
+  await page.getByRole("link", { name: "Sammenlign København med en anden kommune" }).click();
+  await expect(page).toHaveURL(/\/\?a=101&b=147$/);
+  await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
+});
+
+test("method page prints the manifest, licence and constants", async ({ page }) => {
+  await page.goto("/metode");
+  const m = page.getByTestId("manifest");
+  for (const t of ["PSKAT", "RES88", "BOERN8", "EJDSK2"]) await expect(m).toContainText(t);
+  await expect(page.getByText("CC BY 4.0").first()).toBeVisible();
+  await expect(page.getByText("54.100 kr.").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kendte begrænsninger" })).toBeVisible();
+});
+
+test("unknown path shows the Danish 404", async ({ page }) => {
+  const res = await page.goto("/findes-ikke");
+  expect(res!.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Siden findes ikke" })).toBeVisible();
 });

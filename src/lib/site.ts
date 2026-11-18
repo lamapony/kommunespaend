@@ -16,3 +16,16 @@ export const INDEXABLE = (() => {
 
 export const SITE_NAME = "Kommunespænd";
 export const DISCLAIMER = "Uafhængigt værktøj, ikke en myndighed. Ikke rådgivning.";
+
+/** Full Open Graph block per page (Next.js replaces, not merges, a parent's openGraph). */
+export function openGraph(title: string, description: string, url: string) {
+  return {
+    type: "website" as const,
+    locale: "da_DK",
+    siteName: SITE_NAME,
+    title,
+    description,
+    url,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Kommunespænd: sammenlign to kommuner" }],
+  };
+}

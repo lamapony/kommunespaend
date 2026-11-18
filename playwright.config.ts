@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+// Own port, never reuse: another local project may already serve something else on a common port.
+const PORT = 3417;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -16,7 +17,7 @@ export default defineConfig({
   webServer: {
     command: `node scripts/serve-out.mjs ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

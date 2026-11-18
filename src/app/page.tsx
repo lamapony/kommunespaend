@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparator } from "@/components/Comparator";
 import { KOMMUNER, SOURCES } from "@/lib/data";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 
 const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
 const description =
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { absolute: `${title} | ${SITE_NAME}` },
   description,
   alternates: { canonical: "/" },
-  openGraph: { title, description, url: "/" },
+  openGraph: openGraph(title, description, "/"),
 };
 
 const jsonLd = {
@@ -50,7 +50,7 @@ export default function Home() {
         <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
           {KOMMUNER.map((k) => (
             <li key={k.code}>
-              <Link href={`/kommune/${k.slug}`} className="inline-flex min-h-11 items-center text-sm text-ink underline">
+              <Link href={`/kommune/${k.slug}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
                 {k.name}
               </Link>
             </li>

@@ -73,3 +73,14 @@ a {
     animation: none !important;
   }
 }
+
+/* Inline text links (source lines, notes) get a 44 px tall, at least 44 px wide tap area without moving the text.
+   Links that set their own min-height (buttons, nav, lists) opt out via the attribute selector. */
+@layer base {
+  a:not([class*="min-h"]):not(.sr-only) {
+    display: inline-block;
+    min-width: 44px;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((44px - 1lh) / -2);
+  }
+}
