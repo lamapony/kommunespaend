@@ -181,6 +181,27 @@ test("lunch included opposite lunch not published: the child is not compared, in
   }
 });
 
+test("two children left out for the same reason are named once in the total", async ({ page }) => {
+  const sameSide = (c: Record<string, number | null>) => c.F03 !== null && c.F50 !== null;
+  const incl = findKommune((c) => sameSide(c) && c.F58 === 0 && c.F59 === 0, "563");
+  const unpub = findKommune((c) => sameSide(c) && c.F58 === null && c.F59 === null, "510");
+  test.skip(!incl || !unpub, "no pair with both lunch series 0 opposite '..' in this extract");
+  await openPair(page, incl!, unpub!);
+  await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue", "boernehave"] });
+  await expect(page.getByTestId("excluded-note")).toHaveText(
+    `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men ${nameOf(unpub!)} offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme.`,
+  );
+});
+
+test("a care type missing in both kommuner names both", async ({ page }) => {
+  const a = findKommune((c) => c.F47 === null, "563");
+  const b = a && findKommune((c) => c.F47 === null, "510", [a]);
+  test.skip(!a || !b, "fewer than two kommuner without dagpleje in this extract");
+  await openPair(page, a!, b!);
+  const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Dagpleje/ }) });
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: ${nameOf(a!)} og ${nameOf(b!)} har ikke denne pasningstype.`);
+});
+
 test("selected care bars are scaled from the takst + frokost difference they show", async ({ page }) => {
   // Review of #2: bars were scaled from the largest single model line, so a row showing care + lunch could be
   // clipped to the width of a smaller row. Pick a pair where a combined row is larger than every single line.

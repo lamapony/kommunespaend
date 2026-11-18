@@ -325,9 +325,10 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
                 {l.label.replace(": frokost", "")}: kun taksten er med, fordi {missingIn(l)} ikke offentliggør frokosttaksten.
               </span>
             ))}
-            {unlike.map((l) => (
-              <span key={l.id} className="block">
-                {l.label.split(":")[0]}: ikke med i summen. {unlikeReason(lunchFor(result, l)!, A, B)}
+            {unlikeGroups(result, A, B).map(([reason, kids]) => (
+              <span key={reason} className="block">
+                {kids.length === 1 ? kids[0] : `${kids.slice(0, -1).join(", ")} og ${kids[kids.length - 1].replace("Barn ", "")}`}: ikke med i
+                summen. {reason}
               </span>
             ))}
           </p>
@@ -383,6 +384,16 @@ function Block({ id, title, children, testid, A, B }: { id: string; title: strin
       {children}
     </section>
   );
+}
+
+/** Children left out for the same reason are named once: "Barn 1 og 2: ikke med i summen. <reason>". */
+function unlikeGroups(result: Comparison, A: Area, B: Area): [string, string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const l of result.lines.filter((x) => x.unlike)) {
+    const reason = unlikeReason(lunchFor(result, l)!, A, B);
+    groups.set(reason, [...(groups.get(reason) ?? []), l.label.split(":")[0]]);
+  }
+  return [...groups];
 }
 
 /** Why a child's takster cannot be compared: lunch is in one takst, and the other kommune's lunch rate is unknown. */
@@ -610,7 +621,9 @@ function ChildRow({
         </Excluded>
       ) : care.diff === null ? (
         <Excluded>
-          {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}: {care.a.status === "missing" ? A.name : B.name} har ikke denne pasningstype.
+          {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}:{" "}
+          {[care.a.status === "missing" ? A.name : null, care.b.status === "missing" ? B.name : null].filter(Boolean).join(" og ")} har ikke denne
+          pasningstype.
         </Excluded>
       ) : (
         <>
