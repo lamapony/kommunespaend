@@ -30,10 +30,11 @@ jobs:
       - run: npm ci
       - run: cp data/manifest.json "$RUNNER_TEMP/manifest.old.json"
       - run: npm run data
+      # Back-dates the OLD manifest copy, never data/: the proposed update keeps DST's real metadata and still
+      # passes data:check (which requires data/manifest.json to match the extracts).
       - name: Simulate an update (dry run only)
         if: ${{ inputs.simulate }}
-        run: |
-          node -e 'const f="data/manifest.json";const m=JSON.parse(require("fs").readFileSync(f));m.sources.find(s=>s.table==="RES88").updated="2099-01-01T08:00:00";require("fs").writeFileSync(f,JSON.stringify(m,null,2)+"\n")'
+        run: node scripts/simulate-update.mjs "$RUNNER_TEMP/manifest.old.json"
       - name: Compare with the committed data
         id: diff
         run: |

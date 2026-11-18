@@ -402,10 +402,11 @@ function PairRow({
       </h3>
       <div className="mt-1 grid grid-cols-2 gap-3">
         {[
-          [A, a, aSub, "border-ka"],
-          [B, b, bSub, "border-kb"],
-        ].map(([area, main, sub, border]) => (
-          <div key={(area as Area).code} className={`border-l-2 pl-2 ${border as string}`}>
+          ["a", A, a, aSub, "border-ka"],
+          ["b", B, b, bSub, "border-kb"],
+        ].map(([sideKey, area, main, sub, border]) => (
+          // Keyed by side, not kommune code: the same kommune may be picked twice.
+          <div key={sideKey as string} className={`border-l-2 pl-2 ${border as string}`}>
             <span className="sr-only">{(area as Area).name}: </span>
             <span className="block text-lg font-semibold">{main as React.ReactNode}</span>
             {sub ? <span className="block text-sm text-muted">{sub as React.ReactNode}</span> : null}

@@ -28,14 +28,17 @@ test("home: Danish, canonical, Open Graph, noindex on the default domain, JSON-L
 });
 
 test("titles and descriptions are unique per page type", async ({ page }) => {
-  const seen = new Set<string>();
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
   for (const p of ["/", "/metode", "/kommune/koebenhavn", "/kommune/aarhus"]) {
     await page.goto(p);
     const t = await page.title();
-    const d = await page.locator('meta[name="description"]').getAttribute("content");
-    expect(seen.has(t), t).toBe(false);
-    seen.add(t);
-    expect(d!.length).toBeGreaterThan(80);
+    const d = (await page.locator('meta[name="description"]').getAttribute("content"))!;
+    expect(titles.has(t), `duplicate title: ${t}`).toBe(false);
+    titles.add(t);
+    expect(descriptions.has(d), `duplicate description: ${d}`).toBe(false);
+    descriptions.add(d);
+    expect(d.length).toBeGreaterThan(80);
   }
 });
 

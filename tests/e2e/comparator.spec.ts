@@ -84,3 +84,18 @@ test("rates are shown before any input, each with its source", async ({ page }) 
   await expect(page.getByTestId("block-skat").getByTestId("source")).toHaveText("Kilde: Danmarks Statistik, PSKAT, 2026.");
   await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
 });
+
+test("the same kommune on both sides keeps two columns per row after an update", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const b = page.getByRole("combobox", { name: "Kommune B" });
+  await b.click();
+  await b.fill("københavn");
+  await page.getByRole("option", { name: "København" }).click();
+  await expect(page).toHaveURL(/\?a=101&b=101$/);
+  await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue"] });
+  for (const line of ["kommuneskat", "barn1-pasning"]) {
+    await expect(page.locator(`[data-line="${line}"] .border-l-2`)).toHaveCount(2);
+  }
+  await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveCount(2);
+  await expect(page.getByTestId("total")).toContainText("Samme beløb i begge kommuner");
+});
