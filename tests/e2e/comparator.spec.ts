@@ -273,3 +273,14 @@ test("a pasted amount is read as a Danish amount or refused, never re-read as an
   await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
   await expect(page.getByTestId("invalid-note")).toHaveCount(0);
 });
+
+test("neither kommune publishes the lunch rate: takst only, plural wording", async ({ page }) => {
+  const a = findKommune((c) => c.F03 !== null && c.F58 === null, "510");
+  const b = a && findKommune((c) => c.F03 !== null && c.F58 === null, "390", [a]);
+  test.skip(!a || !b, "fewer than two kommuner without a published vuggestue lunch rate in this extract");
+  await openPair(page, a!, b!);
+  await fillHousehold(page, { pay: [], children: ["vuggestue"] });
+  const line = page.locator('[data-line="barn1-pasning"]');
+  await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
+});

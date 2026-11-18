@@ -322,7 +322,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             )}
             {lunchOnly.map((l) => (
               <span key={l.id} className="block">
-                {l.label.replace(": frokost", "")}: kun taksten er med, fordi frokosttaksten for {missingIn(l)} ikke er offentliggjort.
+                {l.label.replace(": frokost", "")}: kun taksten er med, fordi {lunchRate(l)} for {missingIn(l)} ikke er offentliggjort.
               </span>
             ))}
             {unlikeGroups(result, A, B).map(([reason, kids]) => (
@@ -629,7 +629,7 @@ function ChildRow({
       ) : care.diff === null ? (
         <Excluded>
           {care.a.status === "missing" && care.b.status === "missing"
-            ? `${preview ? "H" : "Ikke med i summen: h"}verken ${A.name} eller ${B.name} har ${careName(care.series)}.`
+            ? `${preview ? "" : "Ikke med i summen: "}Hverken ${A.name} eller ${B.name} har ${careName(care.series)}.`
             : `${preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}: ${care.a.status === "missing" ? A.name : B.name} har ikke ${careName(care.series)}.`}
         </Excluded>
       ) : (
@@ -637,7 +637,7 @@ function ChildRow({
           <DiffBar diff={diff} scale={scale} A={A} B={B} qualifier={lunchOut ? "kun takst" : undefined} />
           {lunchOut && (
             <Excluded>
-              Kun taksten sammenlignes, fordi frokosttaksten for{" "}
+              Kun taksten sammenlignes, fordi {lunchRate(lunch)} for{" "}
               {[lunch.a.kr === null ? A.name : null, lunch.b.kr === null ? B.name : null].filter(Boolean).join(" og ")} ikke er offentliggjort.
             </Excluded>
           )}
@@ -653,6 +653,9 @@ const CARE_ROWS: { label: string; detail: string; type: CareType }[] = [
   { label: "Børnehave", detail: "3-5 år", type: "boernehave" },
   { label: "SFO", detail: "6-9 år", type: "sfo" },
 ];
+
+/** "frokosttaksten", or "frokosttaksterne" when neither kommune publishes it. */
+const lunchRate = (lunch: Line) => (lunch.a.kr === null && lunch.b.kr === null ? "frokosttaksterne" : "frokosttaksten");
 
 /** "dagpleje", "vuggestue", "børnehave", "SFO": the care type in running text. */
 const careName = (series: string) => {
