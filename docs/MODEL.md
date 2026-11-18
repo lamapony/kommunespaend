@@ -59,7 +59,7 @@ Exception (`unlike: "lunch-unlike"`): when one kommune's lunch cell is `0` (lunc
 `..`, "kun takst" would compare a takst **with** lunch to a takst that may be without it. Then the child is not
 compared at all: both takster are shown as published, there is no bar and no "billigere", and the care and lunch
 lines both stay out of the total. The row and the total panel say why ("I Fanø er frokost med i taksten, men
-Haderslev offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme."). A published price opposite `..`
+frokosttaksten for Haderslev er ikke offentliggjort, så taksterne dækker ikke det samme."). A published price opposite `..`
 is still compared as takst only (case 8); `0` opposite `0` or a price is a full comparison (case 5).
 
 **Case 9. Fanø vs Haderslev, one child in vuggestue (either side as A).** Fanø F03 37.103, F58 `0`; Haderslev F03

@@ -131,7 +131,7 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(row.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b!].F03!)]);
   await expect(row.getByTestId("bar-text")).toHaveText(bar);
   await expect(row.locator(`[data-figure="RES88:${b}:F58"]`)).toHaveText("Ikke offentliggjort");
-  await expect(row.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksten for ${nameOf(b!)} ikke er offentliggjort.`);
 
   // One child: the same figures, and the total is the same takst difference.
   await fillHousehold(page, { pay: [], children: ["vuggestue"] });
@@ -140,7 +140,7 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(line.getByTestId("bar-text")).toHaveText(bar);
   await expect(page.getByTestId("total-a")).toHaveText(kr(CARE[a].F03!));
   await expect(page.getByTestId("total-b")).toHaveText(kr(CARE[b!].F03!));
-  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi ${nameOf(b!)} ikke offentliggør frokosttaksten.`);
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksten for ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("total-parts")).toHaveText("Pasning i alt for jeres husstand. Vejledende.");
   if (gap !== 0) {
     await expect(page.getByTestId("total")).toContainText(`${cheaper} er`);
@@ -154,7 +154,7 @@ test("lunch included opposite lunch not published: the child is not compared, in
   const incl = findKommune((c) => c.F03 !== null && c.F58 === 0, "563");
   const unpub = findKommune((c) => c.F03 !== null && c.F58 === null, "510");
   test.skip(!incl || !unpub, "no pair with vuggestue lunch 0 opposite '..' in this extract");
-  const reason = `I ${nameOf(incl!)} er frokost med i taksten, men ${nameOf(unpub!)} offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme.`;
+  const reason = `I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`;
   for (const [a, b] of [
     [incl!, unpub!],
     [unpub!, incl!],
@@ -188,8 +188,9 @@ test("two children left out for the same reason are named once in the total", as
   test.skip(!incl || !unpub, "no pair with both lunch series 0 opposite '..' in this extract");
   await openPair(page, incl!, unpub!);
   await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue", "boernehave"] });
+  await expect(page.locator('[data-line="barn2-pasning"]').getByTestId("line-excluded")).toHaveText("Ikke med i summen, af samme grund som ovenfor.");
   await expect(page.getByTestId("excluded-note")).toHaveText(
-    `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men ${nameOf(unpub!)} offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme.`,
+    `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
   );
 });
 
@@ -199,7 +200,7 @@ test("a care type missing in both kommuner names both", async ({ page }) => {
   test.skip(!a || !b, "fewer than two kommuner without dagpleje in this extract");
   await openPair(page, a!, b!);
   const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Dagpleje/ }) });
-  await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: ${nameOf(a!)} og ${nameOf(b!)} har ikke denne pasningstype.`);
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Hverken ${nameOf(a!)} eller ${nameOf(b!)} har dagpleje.`);
 });
 
 test("selected care bars are scaled from the takst + frokost difference they show", async ({ page }) => {
