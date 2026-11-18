@@ -30,7 +30,9 @@ quiet.
 The approved Recraft mark, direction A (two adjoining squares, teal then plum), approved 18.11.2026. Originals in
 `docs/brand/` (mark, on-dark twin, reference lockup, 512 px raster). Header: the same paths inline as SVG with the viewBox
 cropped to the drawing, 32 × 16 px, fills from `ka` / `kb`, next to live "Kommunespænd" text (never the outlined lockup).
-Favicons: `public/icon.svg`, `favicon-32.png`, `favicon-64.png`, `apple-touch-icon.png` (180). OG card: `node scripts/og.mjs`.
+Favicons: `public/icon.svg` (the pack favicon; on a dark browser theme it sits on a paper tile, because teal and plum fall
+under 3:1 on a dark tab), `favicon-32.png`, `favicon-64.png`, `favicon.ico` (the two PNGs, `node scripts/favicon-ico.mjs`),
+`apple-touch-icon.png` (180). OG card: `node scripts/og.mjs`.
 
 ## Spacing
 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. Panels pad 16 (phone) / 24 (desktop). Tap targets ≥ 44 px.
