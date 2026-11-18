@@ -49,7 +49,8 @@ describe("krInvalidShown", () => {
     for (const t of ["-", "-50.000", "500,000", "abc", "1.5000"]) expect(krInvalidShown(t, false), t).toBe(true);
   });
   it("does not nag a half-typed amount until the field is left", () => {
-    for (const t of ["500.0", "500.", "500.000,", "1 2", "500 k"]) {
+    // Review of #2: "500 DK" flashed the error although one more "K" makes it valid.
+    for (const t of ["500.0", "500.", "500.000,", "1 2", "500 k", "500 D", "500 DK", "500 dk", "480.000 Dk"]) {
       expect(krInvalidShown(t, false), t).toBe(false);
       expect(krInvalidShown(t, true), t).toBe(true);
     }
