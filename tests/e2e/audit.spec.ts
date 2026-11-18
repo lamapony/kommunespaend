@@ -103,6 +103,12 @@ test("30 kommune pairs: every rendered figure equals data/statbank and carries i
       const expected = [a, b].map((code) => kr((b2 * RAW.PSKAT.data[code][series]!) / div));
       expect(shown.map((s) => s.replace(/ /g, " ")), `${label} ${line}`).toEqual(expected);
     }
+    // Care rows with a separate lunch rate show care + lunch as the main figure.
+    for (const [line, care, lunch] of [["barn2-pasning", "F03", "F58"], ["barn3-pasning", "F50", "F59"]] as const) {
+      const shown = (await page.locator(`[data-line="${line}"] [data-computed]`).allTextContents()).map((x) => x.replace(/\u00a0/g, " "));
+      const expected = [a, b].filter((c) => RAW.RES88.data[c][care] !== null).map((c) => kr(RAW.RES88.data[c][care]! + (RAW.RES88.data[c][lunch] ?? 0)));
+      expect(shown, `${label} ${line}`).toEqual(expected);
+    }
     // Every '..' care line is flagged and excluded.
     const excluded = await page.getByTestId("line-excluded").count();
     const careMissing = (["F47", "F03", "F50", "F55"] as const).filter((s) => RAW.RES88.data[a][s] === null || RAW.RES88.data[b][s] === null).length;

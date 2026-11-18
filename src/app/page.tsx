@@ -44,7 +44,13 @@ export default function Home() {
       </div>
       <Comparator />
       <details className="group mt-12 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-        <summary className="flex min-h-11 cursor-pointer items-center text-lg font-semibold">Alle 98 kommuner: satser, takster og normering</summary>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+          <span>Alle 98 kommuner: satser, takster og normering</span>
+          <span className="shrink-0 text-sm font-normal underline">
+            <span className="group-open:hidden">Vis</span>
+            <span className="hidden group-open:inline">Skjul</span>
+          </span>
+        </summary>
         <ul className="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
           {KOMMUNER.map((k) => (
             <li key={k.code}>

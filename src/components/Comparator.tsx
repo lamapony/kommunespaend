@@ -215,7 +215,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <TotalPanel result={result} A={A} B={B} />
-        <TaxBlock result={result} A={A} B={B} advanced={advanced} />
+        <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
@@ -233,13 +233,13 @@ function answer(result: Comparison, A: Area, B: Area) {
   return { cheaper: result.total < 0 ? A : B, tone: result.total < 0 ? ("a" as const) : ("b" as const), amount: Math.abs(result.total) };
 }
 
-function Legend({ A, B }: { A: Area; B: Area }) {
+function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean }) {
   return (
-    <div className="grid grid-cols-2 gap-3 text-sm font-semibold">
-      <span className="flex min-w-0 items-center gap-2 border-t-4 border-ka pt-1.5">
+    <div className={`grid grid-cols-2 gap-3 text-sm ${compact ? "text-muted" : "font-semibold"}`}>
+      <span className={`flex min-w-0 items-center gap-2 border-ka pt-1.5 ${compact ? "border-t-2" : "border-t-4"}`}>
         <span className="truncate">{A.name}</span>
       </span>
-      <span className="flex min-w-0 items-center gap-2 border-t-4 border-kb pt-1.5">
+      <span className={`flex min-w-0 items-center gap-2 border-kb pt-1.5 ${compact ? "border-t-2" : "border-t-4"}`}>
         <span className="truncate">{B.name}</span>
       </span>
     </div>
@@ -254,7 +254,7 @@ function TotalPanel({ result, A, B }: { result: Comparison; A: Area; B: Area }) 
       id="total"
       aria-labelledby="h-total"
       data-testid="total"
-      className="z-10 scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:sticky lg:top-4"
+      className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6"
     >
       <h2 id="h-total" className="mb-3 text-sm font-semibold text-muted">
         Forskel om året
@@ -275,13 +275,13 @@ function TotalPanel({ result, A, B }: { result: Comparison; A: Area; B: Area }) 
               billigere om året
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <p className="num" data-testid="total-a">
-                <span className="sr-only">{A.name}: </span>
-                {kr(result.totalA)}
+              <p>
+                <span className="block text-muted">I alt<span className="sr-only">, {A.name}</span></span>
+                <span className="num text-base font-semibold" data-testid="total-a">{kr(result.totalA)}</span>
               </p>
-              <p className="num" data-testid="total-b">
-                <span className="sr-only">{B.name}: </span>
-                {kr(result.totalB)}
+              <p>
+                <span className="block text-muted">I alt<span className="sr-only">, {B.name}</span></span>
+                <span className="num text-base font-semibold" data-testid="total-b">{kr(result.totalB)}</span>
               </p>
             </div>
           </>
@@ -297,7 +297,7 @@ function TotalPanel({ result, A, B }: { result: Comparison; A: Area; B: Area }) 
   );
 }
 
-/** Phones: the answer stays in view at the bottom while the total panel is off screen. */
+/** The answer stays in view at the bottom of the screen while the total panel is scrolled away. */
 function PhoneTotalBar({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const ans = answer(result, A, B);
   const [panelVisible, setPanelVisible] = useState(true);
@@ -310,7 +310,8 @@ function PhoneTotalBar({ result, A, B }: { result: Comparison; A: Area; B: Area 
   }, []);
   if (!ans || panelVisible) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
+      <div className="mx-auto max-w-6xl">
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink no-underline">
         <span>
           {ans.amount === 0 ? (
@@ -324,16 +325,20 @@ function PhoneTotalBar({ result, A, B }: { result: Comparison; A: Area; B: Area 
         </span>
         <span className="shrink-0 underline">Se summen</span>
       </a>
+      </div>
     </div>
   );
 }
 
-function Block({ id, title, children, testid }: { id: string; title: string; children: React.ReactNode; testid: string }) {
+function Block({ id, title, children, testid, A, B }: { id: string; title: string; children: React.ReactNode; testid: string; A: Area; B: Area }) {
   return (
     <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
       <h2 id={id} className="mb-3 text-lg font-semibold">
         {title}
       </h2>
+      <div className="mb-3" aria-hidden="true">
+        <Legend A={A} B={B} compact />
+      </div>
       {children}
     </section>
   );
@@ -447,11 +452,13 @@ function RateRow({ label, series, A, B }: { label: string; series: "KOM" | "KIRK
   return <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)} />;
 }
 
-function TaxBlock({ result, A, B, advanced }: { result: Comparison; A: Area; B: Area; advanced: boolean }) {
-  const lines = result.lines.filter((l) => l.kind === "kommuneskat" || l.kind === "kirkeskat");
+function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Comparison; A: Area; B: Area; advanced: boolean; churchMembers: number[] }) {
+  const lines = result.lines
+    .filter((l) => l.kind === "kommuneskat" || l.kind === "kirkeskat")
+    .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
   const scale = maxAbs(result.lines);
   return (
-    <Block id="h-skat" title="Skat" testid="block-skat">
+    <Block id="h-skat" title="Skat" testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
         <>
           <RateRow label="Kommuneskat" series="KOM" A={A} B={B} />
@@ -479,38 +486,63 @@ function TaxBlock({ result, A, B, advanced }: { result: Comparison; A: Area; B: 
   );
 }
 
-function lunchText(fig: React.ReactNode) {
-  return <>Frokost: {fig}</>;
+/** Care rate plus lunch for one kommune, from published cells. Lunch '..' is left out (and flagged). */
+function careSum(area: Area, code: CareCode, lunch: CareCode | undefined): { kr: number | null; lunchMissing: boolean } {
+  const c = area.care[code];
+  if (c === null) return { kr: null, lunchMissing: false };
+  if (!lunch) return { kr: c, lunchMissing: false };
+  const l = area.care[lunch];
+  return l === null ? { kr: c, lunchMissing: true } : { kr: c + l, lunchMissing: false };
 }
 
-/** One child: the care rate and, for vuggestue/børnehave, the lunch rate under it. One bar for both. */
+/** Main figure: the yearly amount (care + lunch). Sub line: the published cells it is made of. */
+function careCells({ area, code, lunch, testid }: { area: Area; code: CareCode; lunch?: CareCode; testid?: string }) {
+  const sum = careSum(area, code, lunch);
+  const main =
+    sum.kr === null ? (
+      <Fig table="RES88" area={area.code} series={code} value={null} format="kr" missing={MISSING_CARE} />
+    ) : !lunch ? (
+      <Fig table="RES88" area={area.code} series={code} value={area.care[code]} format="kr" />
+    ) : (
+      <span className="num whitespace-nowrap" data-computed={testid}>
+        {kr(sum.kr)}
+      </span>
+    );
+  const sub =
+    sum.kr !== null && lunch ? (
+      <>
+        takst <Fig table="RES88" area={area.code} series={code} value={area.care[code]} format="kr" />
+        {area.care[lunch] === 0 ? (
+          <>
+            , frokost <Fig table="RES88" area={area.code} series={lunch} value={0} format="lunch" className="lowercase" />
+          </>
+        ) : (
+          <>
+            {" "}
+            + frokost <Fig table="RES88" area={area.code} series={lunch} value={area.care[lunch]} format="kr" missing={NOT_PUBLISHED} />
+          </>
+        )}
+      </>
+    ) : undefined;
+  return { main, sub, sum };
+}
+
+/** One child: care rate plus lunch where the kommune charges it separately. One bar for both. */
 function ChildRow({ care, lunch, A, B, scale }: { care: Line; lunch?: Line; A: Area; B: Area; scale: number }) {
-  const main = (s: Line["a"], area: Area) => <Fig table="RES88" area={area.code} series={care.series} value={s.input} format="kr" missing={MISSING_CARE} />;
-  const sub = (careSide: Line["a"], s: Line["a"] | undefined, area: Area) => {
-    if (!lunch || !s) return undefined;
-    if (careSide.status === "missing") return undefined; // no care type, so no lunch either
-    return lunchText(<Fig table="RES88" area={area.code} series={lunch.series} value={s.input} format="lunch" missing={NOT_PUBLISHED} />);
-  };
+  const code = care.series as CareCode;
+  const l = lunch?.series as CareCode | undefined;
+  const ca = careCells({ area: A, code, lunch: l, testid: care.id });
+  const cb = careCells({ area: B, code, lunch: l, testid: care.id });
   const diff = (care.diff ?? 0) + (lunch?.inTotal ? (lunch.diff ?? 0) : 0);
   return (
-    <PairRow
-      id={care.id}
-      label={care.label}
-      detail={care.detail}
-      A={A}
-      B={B}
-      a={main(care.a, A)}
-      b={main(care.b, B)}
-      aSub={sub(care.a, lunch?.a, A)}
-      bSub={sub(care.b, lunch?.b, B)}
-    >
+    <PairRow id={care.id} label={care.label} detail={care.detail} A={A} B={B} a={ca.main} b={cb.main} aSub={ca.sub} bSub={cb.sub}>
       {care.diff === null ? (
         <Excluded>Ikke med i summen: {care.a.status === "missing" ? A.name : B.name} har ikke denne pasningstype.</Excluded>
       ) : (
         <>
           <DiffBar diff={diff} scale={scale} A={A} B={B} />
           {lunch && !lunch.inTotal && (
-            <Excluded>Frokost er ikke med i summen: ikke offentliggjort for {lunch.a.kr === null ? A.name : B.name}.</Excluded>
+            <Excluded>Frokost er ikke med: frokosttaksten er ikke offentliggjort for {lunch.a.kr === null ? A.name : B.name}.</Excluded>
           )}
         </>
       )}
@@ -527,36 +559,45 @@ const CARE_ROWS: { label: string; detail: string; code: CareCode; lunch?: CareCo
 
 function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const cares = result.lines.filter((l) => l.kind === "pasning");
-  const scale = maxAbs(result.lines);
   const shownCodes = cares.length ? cares.flatMap((l) => [l.series, CARE_TYPES.find((t) => t.code === l.series)?.lunch]) : CARE_ROWS.flatMap((r) => [r.code, r.lunch]);
-  const anyLunchZero = shownCodes.some((c) => c && (A.care[c as CareCode] === 0 || B.care[c as CareCode] === 0) && (c === "F58" || c === "F59"));
+  const anyLunchZero = shownCodes.some((c) => (c === "F58" || c === "F59") && (A.care[c] === 0 || B.care[c] === 0));
   const anyMissing = shownCodes.some((c) => c && (A.care[c as CareCode] === null || B.care[c as CareCode] === null));
+  // Empty state: the rates alone already give a kroner answer per care type, so each row gets its bar.
+  const emptyRows = CARE_ROWS.map((r) => ({ r, a: careSum(A, r.code, r.lunch), b: careSum(B, r.code, r.lunch) }));
+  const emptyScale = Math.max(1, ...emptyRows.map((x) => (x.a.kr !== null && x.b.kr !== null ? Math.abs(x.a.kr - x.b.kr) : 0)));
   return (
-    <Block id="h-pasning" title="Pasning om året" testid="block-pasning">
-      <p className="mb-3 text-sm text-muted">Fuld takst før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
+    <Block id="h-pasning" title="Pasning om året" testid="block-pasning" A={A} B={B}>
+      <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
       {cares.length === 0 ? (
         <>
-          <p className="mb-2 text-sm">Tilføj et barn for at regne pasning med i summen. Taksterne er:</p>
-          {CARE_ROWS.map((r) => (
-            <PairRow
-              key={r.code}
-              label={r.label}
-              detail={r.detail}
-              A={A}
-              B={B}
-              a={<Fig table="RES88" area={A.code} series={r.code} value={A.care[r.code]} format="kr" />}
-              b={<Fig table="RES88" area={B.code} series={r.code} value={B.care[r.code]} format="kr" />}
-              aSub={r.lunch && A.care[r.code] !== null ? lunchText(<Fig table="RES88" area={A.code} series={r.lunch} value={A.care[r.lunch]} format="lunch" missing={NOT_PUBLISHED} />) : undefined}
-              bSub={r.lunch && B.care[r.code] !== null ? lunchText(<Fig table="RES88" area={B.code} series={r.lunch} value={B.care[r.lunch]} format="lunch" missing={NOT_PUBLISHED} />) : undefined}
-            />
-          ))}
+          <p className="mb-3 text-sm">Tilføj et barn i formularen for at regne pasning med i summen.</p>
+          {emptyRows.map(({ r, a, b }) => {
+            const ca = careCells({ area: A, code: r.code, lunch: r.lunch, testid: `takst-${r.code}` });
+            const cb = careCells({ area: B, code: r.code, lunch: r.lunch, testid: `takst-${r.code}` });
+            return (
+              <PairRow key={r.code} label={r.label} detail={r.detail} A={A} B={B} a={ca.main} b={cb.main} aSub={ca.sub} bSub={cb.sub}>
+                {a.kr === null || b.kr === null ? (
+                  <Excluded>Kan ikke sammenlignes: {a.kr === null ? A.name : B.name} har ikke denne pasningstype.</Excluded>
+                ) : (
+                  <>
+                    <DiffBar diff={a.kr - b.kr} scale={emptyScale} A={A} B={B} />
+                    {(a.lunchMissing || b.lunchMissing) && (
+                      <Excluded>Frokost er ikke med: frokosttaksten er ikke offentliggjort for {a.lunchMissing ? A.name : B.name}.</Excluded>
+                    )}
+                  </>
+                )}
+              </PairRow>
+            );
+          })}
         </>
       ) : (
-        cares.map((l) => <ChildRow key={l.id} care={l} lunch={result.lines.find((x) => x.id === l.id.replace("-pasning", "-frokost"))} A={A} B={B} scale={scale} />)
+        cares.map((l) => (
+          <ChildRow key={l.id} care={l} lunch={result.lines.find((x) => x.id === l.id.replace("-pasning", "-frokost"))} A={A} B={B} scale={maxAbs(result.lines)} />
+        ))
       )}
       {(anyLunchZero || anyMissing) && (
         <p className="mt-3 text-sm text-muted">
-          {anyLunchZero && <>&quot;{LUNCH_INCLUDED}&quot; betyder, at frokost er med i den almindelige takst. </>}
+          {anyLunchZero && <>&quot;Frokost {LUNCH_INCLUDED.toLowerCase()}&quot; betyder, at frokost er med i den almindelige takst. </>}
           {anyMissing && <>&quot;{MISSING_CARE}&quot; er Danmarks Statistiks angivelse af, at pasningstypen ikke findes. </>}
         </p>
       )}
@@ -569,7 +610,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
 function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const line = result.lines.find((l) => l.kind === "grundskyld");
   return (
-    <Block id="h-grundskyld" title="Grundskyld" testid="block-grundskyld">
+    <Block id="h-grundskyld" title="Grundskyld" testid="block-grundskyld" A={A} B={B}>
       {line ? (
         <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={maxAbs(result.lines)} />
       ) : (
@@ -597,12 +638,17 @@ const RATIO_ROWS = [
 export function RatioCell({ area, code, care }: { area: Area; code: "1" | "2" | "3"; care: CareCode }) {
   const v = area.ratio[code];
   const zeroNoCare = v === 0 && area.care[care] === null;
-  return (
-    <>
-      <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} className={zeroNoCare ? "font-normal text-muted" : ""} />
-      {zeroNoCare && <span className="block text-sm font-normal text-warn">{MISSING_CARE}</span>}
-    </>
-  );
+  if (zeroNoCare)
+    return (
+      <>
+        <span aria-hidden="true">–</span>
+        <span className="block text-sm font-normal text-warn">{MISSING_CARE}</span>
+        <span className="block text-sm font-normal text-muted">
+          DST: <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />
+        </span>
+      </>
+    );
+  return <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />;
 }
 
 function RatioBlock({ A, B }: { A: Area; B: Area }) {
@@ -610,7 +656,7 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const anyZero = zeros.length > 0;
   const allNoCare = zeros.every((c) => c === null);
   return (
-    <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering">
+    <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
       {RATIO_ROWS.map((r) => (
         <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />} />

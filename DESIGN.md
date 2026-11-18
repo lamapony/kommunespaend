@@ -18,13 +18,13 @@ quiet.
 |---|---|---|---|
 | `paper` | `#F2F5F4` | page background, cool mineral white | |
 | `surface` | `#FFFFFF` | input panel, result panel | |
-| `ink` | `#13201D` | text | 16.4:1 on paper |
-| `muted` | `#4C5C58` | secondary text, source lines | 6.6:1 on paper |
+| `ink` | `#13201D` | text | 15.3:1 on paper |
+| `muted` | `#4C5C58` | secondary text, source lines | 6.4:1 on paper, 7.0:1 on white |
 | `line` | `#D3DDDA` | borders, axis | decorative |
-| `ka` | `#0A6B5C` | kommune A (teal) | 6.2:1 on white |
-| `kb` | `#80366F` | kommune B (plum) | 7.4:1 on white |
+| `ka` | `#0A6B5C` | kommune A (teal) | 6.4:1 on white |
+| `kb` | `#80366F` | kommune B (plum) | 7.9:1 on white |
 | `ka-soft` / `kb-soft` | `#E2F1EE` / `#F4E6F0` | chip and bar backgrounds | |
-| `warn` | `#7A4B00` on `#FFF4DC` | missing / excluded notes | 7.0:1 |
+| `warn` | `#7A4B00` on `#FFF4DC` | missing / excluded notes (amber text, left rule) | 7.4:1 on white, 6.8:1 on soft |
 
 ## Spacing
 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. Panels pad 16 (phone) / 24 (desktop). Tap targets ≥ 44 px.
