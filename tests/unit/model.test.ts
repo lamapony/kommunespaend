@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest";
 import { compare, rankOf, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const PSKAT: { data: Record<string, Record<string, number | null>> } = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../data/statbank/PSKAT.json"), "utf8"),
+);
 
 const area = (code: string, tax: [number | null, number | null, number | null], care: Partial<Area["care"]> = {}): Area => ({
   code,
@@ -13,7 +19,8 @@ const area = (code: string, tax: [number | null, number | null, number | null], 
   ratio: { "1": null, "2": null, "3": null },
 });
 
-// Cells as published in PSKAT 2026 and RES88 2026 (fetched 18 Nov 2026).
+// Fixtures: cells as published in PSKAT 2026 and RES88 2026 (fetched 18 Nov 2026). Frozen on purpose, so the
+// hand-computed cases in docs/MODEL.md keep their numbers when the live data changes.
 const KBH = area("101", [23.39, 0.8, 5.1], { F47: 49140, F03: 50064, F50: 27996, F55: 22462, F58: 8808, F59: 9936 });
 const FRB = area("147", [24.5, 0.5, 3.1]);
 const FANOE = area("563", [26.1, 1.0, 7.0], { F47: null, F03: 37103, F50: 25971, F55: 23210, F58: 0, F59: 0 });
@@ -105,6 +112,18 @@ describe("compare", () => {
     expect(c.lines[1].inTotal).toBe(false);
   });
 
+  it("lunch missing on one side: only the takst is compared, on both sides (review of #1, København vs Haderslev)", () => {
+    // Fixture with the RES88 2026 cells for Haderslev (510): vuggestue 50.523, lunch '..'.
+    const had = area("510", [26, 1, 7], { F03: 50_523, F58: null });
+    const c = compare(KBH, had, hh({ children: ["vuggestue"] }));
+    const [care, lunch] = c.lines;
+    expect(care.diff).toBe(50_064 - 50_523);
+    expect(lunch.inTotal).toBe(false);
+    expect(c.total).toBe(-459); // København's takst is 459 kr. lower; not "Haderslev 8.349 kr. cheaper"
+    expect(c.totalA).toBe(50_064);
+    expect(c.totalB).toBe(50_523);
+  });
+
   it("case 7: grundskyld on 80 % of a 2.000.000 kr land value", () => {
     const c = compare(KBH, FRB, hh({ landValue: 2_000_000 }));
     const g = c.lines[0];
@@ -126,17 +145,21 @@ describe("rankOf", () => {
     expect(rankOf(2, [2, 1, 2])).toEqual({ rank: 2, of: 3, tied: true });
     expect(rankOf(null, [1, 2])).toBeNull();
   });
-  it("København has the lowest kommuneskat in 2026 (real data)", () => {
-    const kbh = byCode("101")!;
-    expect(kbh.tax.KOM).toBe(23.39);
-    expect(rankOf(kbh.tax.KOM, KOMMUNER.map((k) => k.tax.KOM))).toEqual({ rank: 1, of: 98, tied: false });
+  it("ranks the shipped data against the extract (no typed-in live values)", () => {
+    const kom = KOMMUNER.map((k) => k.tax.KOM);
+    const lowest = Math.min(...kom.filter((v): v is number => v !== null));
+    const first = KOMMUNER.filter((k) => k.tax.KOM === lowest);
+    for (const k of first) expect(rankOf(k.tax.KOM, kom)).toEqual({ rank: 1, of: 98, tied: first.length > 1 });
   });
 });
 
+// Live-data checks derive their expectations from the refreshed extract in data/statbank, so the weekly data
+// refresh can correct a rate without a test edit. The fixed arithmetic above uses fixtures.
 describe("real data: København vs Frederiksberg", () => {
-  it("uses the PSKAT 2026 cells unchanged", () => {
+  it("uses the PSKAT cells from data/statbank unchanged", () => {
     const c = compare(byCode("101")!, byCode("147")!, hh({ adults: [{ income: 500_000, church: false }] }));
-    expect(c.lines[0].a.input).toBe(23.39);
-    expect(c.lines[0].b.input).toBe(24.5);
+    expect(c.lines[0].a.input).toBe(PSKAT.data["101"].KOM);
+    expect(c.lines[0].b.input).toBe(PSKAT.data["147"].KOM);
+    expect(c.lines[0].diff).toBeCloseTo((339_500 * (PSKAT.data["101"].KOM! - PSKAT.data["147"].KOM!)) / 100, 6);
   });
 });

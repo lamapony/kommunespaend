@@ -49,6 +49,25 @@ test("axe + tap targets + no overflow: full result with a missing care type", as
   await noHorizontalScroll(page);
 });
 
+test("axe + tap targets + no overflow: invalid amount and a lunch rate missing in one kommune", async ({ page }) => {
+  await openPair(page, "101", "510");
+  await fillHousehold(page, { pay: ["-50.000"], church: [false], children: ["vuggestue", "boernehave"] });
+  await page.getByLabel(/Grundværdi/).click();
+  await expect(page.getByTestId("kr-invalid")).toBeVisible();
+  await axe(page);
+  await tapTargets(page);
+  await noHorizontalScroll(page);
+});
+
+/** A missing-cell text in a half-width column must wrap inside its card, not run past it (375 px). */
+test("missing-cell text wraps inside its column", async ({ page }) => {
+  await openPair(page, "101", "510");
+  const fig = page.locator('[data-figure="RES88:510:F47"]').first();
+  const col = fig.locator("xpath=ancestor::div[contains(@class,'border-l-2')][1]");
+  const [f, c] = await Promise.all([fig.boundingBox(), col.boundingBox()]);
+  expect(f!.x + f!.width).toBeLessThanOrEqual(c!.x + c!.width + 0.5);
+});
+
 test("axe: open combobox list", async ({ page }) => {
   await openPair(page, "101", "147");
   await page.getByRole("combobox", { name: "Kommune A" }).fill("ho");

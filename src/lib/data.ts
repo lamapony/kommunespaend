@@ -1,5 +1,6 @@
 // Typed access to public/data/kommuner.json (built by scripts/build-client-data.mjs from data/statbank).
 import raw from "../../public/data/kommuner.json";
+import { RULES_YEAR } from "./constants";
 
 export type Cell = number | null;
 export type TaxCode = "KOM" | "KIRKE" | "GRUND";
@@ -37,6 +38,15 @@ export type ClientData = {
 };
 
 export const DATA = raw as unknown as ClientData;
+
+// Explicit tax-year guard: the deductions in constants.ts are for RULES_YEAR. Never compute PSKAT rates for
+// another year with them. This fails the build (and dev) loudly instead of silently mixing years.
+if (DATA.sources.PSKAT.period !== String(RULES_YEAR)) {
+  throw new Error(
+    `PSKAT data is for ${DATA.sources.PSKAT.period}, but the tax constants in src/lib/constants.ts are for ${RULES_YEAR}. ` +
+      "Re-verify every constant for the new year, update its value and year, then bump RULES_YEAR.",
+  );
+}
 export const KOMMUNER = DATA.kommuner;
 export const NATIONAL = DATA.national;
 export const SOURCES = DATA.sources;

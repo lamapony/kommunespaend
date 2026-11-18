@@ -41,6 +41,20 @@ for (const s of manifest.sources) {
   assert.ok(t.data["000"], `${t.table}: Hele landet (000) present`);
 }
 
+// Tax year: the deductions in src/lib/constants.ts are verified for one income year (RULES_YEAR). New PSKAT rates
+// for another year must not silently run on those deductions; stop here with what to do instead.
+const constantsSrc = await readFile(new URL("../src/lib/constants.ts", import.meta.url), "utf8");
+const rulesYear = constantsSrc.match(/export const RULES_YEAR = (\d{4});/)?.[1];
+assert.ok(rulesYear, "src/lib/constants.ts: RULES_YEAR not found");
+const constantYears = [...constantsSrc.matchAll(/^\s*year: (\d{4}),/gm)].map((m) => m[1]);
+assert.ok(constantYears.length > 0 && constantYears.every((y) => y === rulesYear), `src/lib/constants.ts: every constant's year must equal RULES_YEAR ${rulesYear}, got ${constantYears}`);
+assert.equal(
+  tables.PSKAT.period,
+  rulesYear,
+  `PSKAT is now ${tables.PSKAT.period}, but the tax constants in src/lib/constants.ts are for ${rulesYear}. ` +
+    "Re-verify every constant (am-bidrag, fradrag, personfradrag) for the new year, update value and year, then bump RULES_YEAR.",
+);
+
 // 98 kommuner, same codes and names in every table.
 const kommuner = (t) => t.areas.filter((a) => isKommuneCode(a.code));
 const ref = kommuner(tables.PSKAT);
@@ -97,5 +111,6 @@ for (const a of [...ref, { code: "000" }]) for (const s of ["1", "2", "3"]) rang
 for (const t of Object.values(tables)) {
   console.log(`ok ${t.table} ${t.period} (updated ${t.updated}): ${kommuner(t).length} kommuner, ${t.stats.present} values, ${t.stats.missing} '..'`);
 }
+console.log(`ok PSKAT ${tables.PSKAT.period} matches the tax constants (RULES_YEAR ${rulesYear})`);
 console.log(`ok PSKAT GRUND = EJDSK2 grundskyldspromille for ${grundChecked} areas`);
 console.log(`ok RES88: ${careMissing} kommuner with at least one care type '..', F58 lunch: ${lunchZero} × 0 (included), ${lunchNull} × '..'`);

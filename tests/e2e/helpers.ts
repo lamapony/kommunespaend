@@ -10,6 +10,23 @@ export const RAW: Record<string, Table> = Object.fromEntries(
 export const KOMMUNER = RAW.PSKAT.areas.filter((a) => /^\d{3}$/.test(a.code) && a.code !== "000" && !/^08[1-5]$/.test(a.code));
 export const nameOf = (code: string) => RAW.PSKAT.areas.find((a) => a.code === code)!.name;
 
+/** Kroner as the app renders them, with a plain space: 50064 → "50.064 kr." */
+export const kr = (n: number) => `${new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 }).format(Math.round(n))} kr.`;
+
+/** A PSKAT rate as the app renders it: 23.39 → "23,39 %" */
+export const pct = (n: number) => `${new Intl.NumberFormat("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} %`;
+
+type Cells = Record<string, number | null>;
+/**
+ * A kommune code whose cells satisfy `pred`, preferring `prefer` when it still qualifies. Live-data tests pick
+ * their example from the refreshed extract, so a corrected rate or a newly published cell does not break them.
+ */
+export function findKommune(pred: (care: Cells, tax: Cells) => boolean, prefer?: string, not: string[] = []): string | null {
+  const ok = (c: string) => !not.includes(c) && pred(RAW.RES88.data[c], RAW.PSKAT.data[c]);
+  if (prefer && ok(prefer)) return prefer;
+  return KOMMUNER.map((k) => k.code).find(ok) ?? null;
+}
+
 /** "23,39 %" → 23.39, "50.064 kr." → 50064, "2,0" → 2 */
 export const num = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));
 

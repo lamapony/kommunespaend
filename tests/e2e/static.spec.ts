@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { KOMMUNER, RAW, pct } from "./helpers";
 
 const out = path.resolve(__dirname, "../../out");
 
@@ -45,8 +46,11 @@ test("titles and descriptions are unique per page type", async ({ page }) => {
 test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", async ({ page }) => {
   await page.goto("/kommune/koebenhavn");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("København Kommune: skat, pasning og normering");
-  await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText("23,39 %");
-  await expect(page.locator('[data-rank="1/98"]').first()).toBeVisible();
+  // Expectations come from the extract, so a refreshed or corrected rate does not need a test edit.
+  const kom = RAW.PSKAT.data["101"].KOM!;
+  const rank = KOMMUNER.filter((k) => RAW.PSKAT.data[k.code].KOM! < kom).length + 1;
+  await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(kom));
+  await expect(page.locator(`[data-rank="${rank}/98"]`).first()).toBeVisible();
   for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
   await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);

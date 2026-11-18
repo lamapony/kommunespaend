@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { KOMMUNER, RAW, fillHousehold, num, openPair } from "./helpers";
+import { KOMMUNER, RAW, fillHousehold, nameOf, num, openPair } from "./helpers";
 
 const SLUGS: { code: string; slug: string }[] = JSON.parse(readFileSync(path.resolve(__dirname, "../../public/data/kommuner.json"), "utf8")).kommuner;
 
@@ -17,6 +17,7 @@ const pairs: [string, string][] = [
   ["101", "563"], // Fanø: dagpleje '..', lunch 0
   ["741", "217"], // Samsø: vuggestue '..'; Helsingør: dagpleje '..'
   ["510", "390"], // Haderslev: dagpleje and both lunch series '..'
+  ["101", "510"], // review of #1: København lunch published, Haderslev lunch '..' (only the takst is compared)
 ];
 while (pairs.length < 30) {
   const a = pick();
@@ -103,11 +104,24 @@ test("30 kommune pairs: every rendered figure equals data/statbank and carries i
       const expected = [a, b].map((code) => kr((b2 * RAW.PSKAT.data[code][series]!) / div));
       expect(shown.map((s) => s.replace(/ /g, " ")), `${label} ${line}`).toEqual(expected);
     }
-    // Care rows with a separate lunch rate show care + lunch as the main figure.
+    // Care rows with a separate lunch rate: the main figure is takst + frokost when both kommuner publish the
+    // lunch rate, and the takst alone on BOTH sides when one does not. The bar states the difference of the two
+    // main figures, so the row adds up to its sentence.
     for (const [line, care, lunch] of [["barn2-pasning", "F03", "F58"], ["barn3-pasning", "F50", "F59"]] as const) {
+      const d = RAW.RES88.data;
+      const compared = d[a][care] !== null && d[b][care] !== null;
+      const lunchBoth = d[a][lunch] !== null && d[b][lunch] !== null;
+      const amount = (c: string) => d[c][care]! + (compared ? (lunchBoth ? d[c][lunch]! : 0) : (d[c][lunch] ?? 0));
       const shown = (await page.locator(`[data-line="${line}"] [data-computed]`).allTextContents()).map((x) => x.replace(/\u00a0/g, " "));
-      const expected = [a, b].filter((c) => RAW.RES88.data[c][care] !== null).map((c) => kr(RAW.RES88.data[c][care]! + (RAW.RES88.data[c][lunch] ?? 0)));
+      const expected = [a, b].filter((c) => d[c][care] !== null).map((c) => kr(amount(c)));
       expect(shown, `${label} ${line}`).toEqual(expected);
+      if (compared) {
+        const gap = amount(a) - amount(b);
+        const bar = await page.locator(`[data-line="${line}"] [data-testid="bar-text"]`).textContent();
+        const who = gap < 0 ? nameOf(a) : nameOf(b);
+        const want = (Math.round(gap) === 0 ? "Samme beløb" : `${who} er ${kr(Math.abs(gap))} billigere`) + (lunchBoth ? "" : " (kun takst)");
+        expect(bar?.replace(/\u00a0/g, " "), `${label} ${line} bar`).toBe(want);
+      }
     }
     // Every '..' care line is flagged and excluded.
     const excluded = await page.getByTestId("line-excluded").count();
