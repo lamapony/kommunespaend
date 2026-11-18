@@ -32,12 +32,12 @@ export default function Metode() {
   return (
     <main id="main" className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-10">
       <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Metode og kilder</h1>
-      <p className="mt-3 text-base text-muted">
+      <p className="mt-3 max-w-[60ch] text-base text-muted">
         Kommunespænd sammenligner de udgifter, der afhænger af, hvilken kommune man bor i. Alle tal kommer fra Danmarks Statistik, og de
         få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
       </p>
 
-      <div className="space-y-3 text-base leading-relaxed [&_p]:max-w-prose">
+      <div className="space-y-3 text-base leading-relaxed [&_blockquote]:max-w-[60ch] [&_li]:max-w-[60ch] [&_p]:max-w-[60ch]">
         <H2 id="skat">Kommuneskat og kirkeskat</H2>
         <p>
           Satserne er Danmarks Statistiks tabel PSKAT (kommunal udskrivningsprocent og kirkeskatteprocent). For hver voksen regner vi et

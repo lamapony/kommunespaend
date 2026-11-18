@@ -27,3 +27,9 @@ export function parseKr(input: string): number | null {
 export const MISSING_CARE = "Findes ikke i kommunen";
 export const NOT_PUBLISHED = "Ikke offentliggjort";
 export const LUNCH_INCLUDED = "Indgår i taksten";
+
+/** Show what was typed with Danish thousand separators ("520000" → "520.000"). Empty stays empty. */
+export function groupKr(input: string): string {
+  const n = parseKr(input);
+  return n === null ? "" : int.format(n);
+}

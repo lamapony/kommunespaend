@@ -7,8 +7,8 @@ export function Wordmark() {
   return (
     <span className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-ink">
       <span aria-hidden="true" className="inline-flex">
-        <span className="block h-4 w-4 rounded-l-[4px] bg-a" />
-        <span className="block h-4 w-4 rounded-r-[4px] bg-b" />
+        <span className="block h-4 w-4 rounded-l-[4px] bg-ka" />
+        <span className="block h-4 w-4 rounded-r-[4px] bg-kb" />
       </span>
       Kommunespænd
     </span>

@@ -34,13 +34,14 @@ export function Fig({
 }) {
   if (value === null) {
     return (
-      <span data-figure={`${table}:${area}:${series}`} data-missing="" className={`text-sm font-normal text-warn ${className}`}>
+      <span data-figure={`${table}:${area}:${series}`} data-missing="" className={`whitespace-nowrap text-sm font-normal text-warn ${className}`}>
         {missing}
       </span>
     );
   }
+  const quiet = format === "lunch" && value === 0 ? "font-normal" : "";
   return (
-    <span data-figure={`${table}:${area}:${series}`} className={`num ${className}`}>
+    <span data-figure={`${table}:${area}:${series}`} className={`num whitespace-nowrap ${quiet} ${className}`}>
       {fmt[format](value)}
     </span>
   );

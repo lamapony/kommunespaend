@@ -84,8 +84,8 @@ export function KommuneCombobox({
     }
   }
 
-  const ring = tone === "a" ? "border-a" : "border-b";
-  const swatch = tone === "a" ? "bg-a" : "bg-b";
+  const ring = tone === "a" ? "border-ka" : "border-kb";
+  const swatch = tone === "a" ? "bg-ka" : "bg-kb";
 
   return (
     <div className="relative">
@@ -143,7 +143,7 @@ export function KommuneCombobox({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(o)}
               onMouseMove={() => setActive(i)}
-              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-a-soft" : "bg-b-soft") : ""} ${o.code === value ? "font-semibold" : ""}`}
+              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-ka-soft" : "bg-kb-soft") : ""} ${o.code === value ? "font-semibold" : ""}`}
             >
               {o.name}
             </li>

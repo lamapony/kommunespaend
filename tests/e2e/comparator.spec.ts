@@ -29,7 +29,7 @@ test("happy path at 375 px: pick København and Frederiksberg by typing, see per
   await expect(k.locator("[data-computed]").nth(1)).toHaveText("83.178 kr.");
 
   const lines = page.getByTestId("line");
-  await expect(lines).toHaveCount(4); // kommuneskat, vuggestue, frokost, grundskyld
+  await expect(lines).toHaveCount(3); // kommuneskat, vuggestue (with its lunch), grundskyld
   const total = page.getByTestId("total");
   await expect(total).toContainText(/(København|Frederiksberg) er/);
   await expect(total).toContainText("billigere om året");
@@ -49,15 +49,16 @@ test("a care type that does not exist ('..') says so and leaves the total", asyn
   await expect(line.locator('[data-figure="RES88:563:F47"]')).toHaveText("Findes ikke i kommunen");
   await expect(line.getByTestId("line-excluded")).toContainText("Ikke med i summen");
   await expect(page.getByTestId("excluded-note")).toContainText("1 linje er ikke med i summen");
-  // Total = kommuneskat line only.
-  await expect(page.getByTestId("total")).toContainText("Summen af den linje");
+  // Total = the kommuneskat line only: grundlag for 450.000 kr. is 299.425 kr. (docs/MODEL.md steps).
+  const expected = Math.round((299_425 * Math.abs(RAW.PSKAT.data["563"].KOM! - RAW.PSKAT.data["101"].KOM!)) / 100);
+  expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(expected);
 });
 
 test("lunch 0 is shown as included, not as a price or as missing", async ({ page }) => {
   expect(RAW.RES88.data["563"].F58).toBe(0);
   await openPair(page, "101", "563");
   await fillHousehold(page, { pay: [], children: ["vuggestue"] });
-  await expect(page.locator('[data-line="barn1-frokost"] [data-figure="RES88:563:F58"]')).toHaveText("Indgår i taksten");
+  await expect(page.locator('[data-line="barn1-pasning"] [data-figure="RES88:563:F58"]')).toHaveText("Indgår i taksten");
 });
 
 test("combobox works with the keyboard and swap keeps the URL in sync", async ({ page }) => {

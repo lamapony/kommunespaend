@@ -21,9 +21,9 @@ quiet.
 | `ink` | `#13201D` | text | 16.4:1 on paper |
 | `muted` | `#4C5C58` | secondary text, source lines | 6.6:1 on paper |
 | `line` | `#D3DDDA` | borders, axis | decorative |
-| `a` | `#0A6B5C` | kommune A (teal) | 6.2:1 on white |
-| `b` | `#80366F` | kommune B (plum) | 7.4:1 on white |
-| `a-soft` / `b-soft` | `#E2F1EE` / `#F4E6F0` | chip and bar backgrounds | |
+| `ka` | `#0A6B5C` | kommune A (teal) | 6.2:1 on white |
+| `kb` | `#80366F` | kommune B (plum) | 7.4:1 on white |
+| `ka-soft` / `kb-soft` | `#E2F1EE` / `#F4E6F0` | chip and bar backgrounds | |
 | `warn` | `#7A4B00` on `#FFF4DC` | missing / excluded notes | 7.0:1 |
 
 ## Spacing

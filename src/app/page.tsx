@@ -31,7 +31,7 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10 lg:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mb-6 max-w-2xl sm:mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
@@ -43,11 +43,9 @@ export default function Home() {
         </p>
       </div>
       <Comparator />
-      <section aria-labelledby="h-alle" className="mt-12">
-        <h2 id="h-alle" className="mb-3 text-lg font-semibold">
-          Alle 98 kommuner
-        </h2>
-        <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
+      <details className="group mt-12 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+        <summary className="flex min-h-11 cursor-pointer items-center text-lg font-semibold">Alle 98 kommuner: satser, takster og normering</summary>
+        <ul className="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
           {KOMMUNER.map((k) => (
             <li key={k.code}>
               <Link href={`/kommune/${k.slug}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
@@ -56,7 +54,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-      </section>
+      </details>
     </main>
   );
 }

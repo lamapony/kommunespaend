@@ -45,7 +45,7 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText("23,39 %");
   await expect(page.locator('[data-rank="1/98"]').first()).toBeVisible();
   for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
-  await page.getByRole("link", { name: "Sammenlign København med en anden kommune" }).click();
+  await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
