@@ -1,0 +1,1009 @@
+{
+ "table": "PSKAT",
+ "title": "Personbeskatningen",
+ "description": "Personbeskatningen efter område, beskatningsprocent og tid",
+ "unit": "-",
+ "footnote": null,
+ "documentationUrl": "https://www.dst.dk/statistikdokumentation/b9d9c159-3561-47cd-8ba5-be51893b33ea",
+ "updated": "2025-12-02T08:00:00",
+ "period": "2026",
+ "sourceUrl": "https://www.statistikbanken.dk/PSKAT",
+ "api": {
+  "tableinfo": "https://api.statbank.dk/v1/tableinfo/PSKAT?format=JSON&lang=da",
+  "data": "https://api.statbank.dk/v1/data",
+  "body": {
+   "table": "PSKAT",
+   "format": "CSV",
+   "lang": "da",
+   "valuePresentation": "Code",
+   "variables": [
+    {
+     "code": "OMRÅDE",
+     "values": [
+      "*"
+     ]
+    },
+    {
+     "code": "SKATPCT",
+     "values": [
+      "*"
+     ]
+    },
+    {
+     "code": "Tid",
+     "values": [
+      "2026"
+     ]
+    }
+   ]
+  }
+ },
+ "fetchedAt": "2026-11-18T13:15:03.678Z",
+ "licence": "CC BY 4.0",
+ "note": "kommuneskat, kirkeskat, grundskyldspromille",
+ "variables": {
+  "area": "OMRÅDE",
+  "series": "SKATPCT"
+ },
+ "areas": [
+  {
+   "code": "000",
+   "name": "Hele landet"
+  },
+  {
+   "code": "084",
+   "name": "Region Hovedstaden"
+  },
+  {
+   "code": "101",
+   "name": "København"
+  },
+  {
+   "code": "147",
+   "name": "Frederiksberg"
+  },
+  {
+   "code": "155",
+   "name": "Dragør"
+  },
+  {
+   "code": "185",
+   "name": "Tårnby"
+  },
+  {
+   "code": "165",
+   "name": "Albertslund"
+  },
+  {
+   "code": "151",
+   "name": "Ballerup"
+  },
+  {
+   "code": "153",
+   "name": "Brøndby"
+  },
+  {
+   "code": "157",
+   "name": "Gentofte"
+  },
+  {
+   "code": "159",
+   "name": "Gladsaxe"
+  },
+  {
+   "code": "161",
+   "name": "Glostrup"
+  },
+  {
+   "code": "163",
+   "name": "Herlev"
+  },
+  {
+   "code": "167",
+   "name": "Hvidovre"
+  },
+  {
+   "code": "169",
+   "name": "Høje-Taastrup"
+  },
+  {
+   "code": "183",
+   "name": "Ishøj"
+  },
+  {
+   "code": "173",
+   "name": "Lyngby-Taarbæk"
+  },
+  {
+   "code": "175",
+   "name": "Rødovre"
+  },
+  {
+   "code": "187",
+   "name": "Vallensbæk"
+  },
+  {
+   "code": "201",
+   "name": "Allerød"
+  },
+  {
+   "code": "240",
+   "name": "Egedal"
+  },
+  {
+   "code": "210",
+   "name": "Fredensborg"
+  },
+  {
+   "code": "250",
+   "name": "Frederikssund"
+  },
+  {
+   "code": "190",
+   "name": "Furesø"
+  },
+  {
+   "code": "270",
+   "name": "Gribskov"
+  },
+  {
+   "code": "260",
+   "name": "Halsnæs"
+  },
+  {
+   "code": "217",
+   "name": "Helsingør"
+  },
+  {
+   "code": "219",
+   "name": "Hillerød"
+  },
+  {
+   "code": "223",
+   "name": "Hørsholm"
+  },
+  {
+   "code": "230",
+   "name": "Rudersdal"
+  },
+  {
+   "code": "400",
+   "name": "Bornholm"
+  },
+  {
+   "code": "085",
+   "name": "Region Sjælland"
+  },
+  {
+   "code": "253",
+   "name": "Greve"
+  },
+  {
+   "code": "259",
+   "name": "Køge"
+  },
+  {
+   "code": "350",
+   "name": "Lejre"
+  },
+  {
+   "code": "265",
+   "name": "Roskilde"
+  },
+  {
+   "code": "269",
+   "name": "Solrød"
+  },
+  {
+   "code": "320",
+   "name": "Faxe"
+  },
+  {
+   "code": "376",
+   "name": "Guldborgsund"
+  },
+  {
+   "code": "316",
+   "name": "Holbæk"
+  },
+  {
+   "code": "326",
+   "name": "Kalundborg"
+  },
+  {
+   "code": "360",
+   "name": "Lolland"
+  },
+  {
+   "code": "370",
+   "name": "Næstved"
+  },
+  {
+   "code": "306",
+   "name": "Odsherred"
+  },
+  {
+   "code": "329",
+   "name": "Ringsted"
+  },
+  {
+   "code": "330",
+   "name": "Slagelse"
+  },
+  {
+   "code": "340",
+   "name": "Sorø"
+  },
+  {
+   "code": "336",
+   "name": "Stevns"
+  },
+  {
+   "code": "390",
+   "name": "Vordingborg"
+  },
+  {
+   "code": "083",
+   "name": "Region Syddanmark"
+  },
+  {
+   "code": "420",
+   "name": "Assens"
+  },
+  {
+   "code": "430",
+   "name": "Faaborg-Midtfyn"
+  },
+  {
+   "code": "440",
+   "name": "Kerteminde"
+  },
+  {
+   "code": "482",
+   "name": "Langeland"
+  },
+  {
+   "code": "410",
+   "name": "Middelfart"
+  },
+  {
+   "code": "480",
+   "name": "Nordfyns"
+  },
+  {
+   "code": "450",
+   "name": "Nyborg"
+  },
+  {
+   "code": "461",
+   "name": "Odense"
+  },
+  {
+   "code": "479",
+   "name": "Svendborg"
+  },
+  {
+   "code": "492",
+   "name": "Ærø"
+  },
+  {
+   "code": "530",
+   "name": "Billund"
+  },
+  {
+   "code": "561",
+   "name": "Esbjerg"
+  },
+  {
+   "code": "563",
+   "name": "Fanø"
+  },
+  {
+   "code": "607",
+   "name": "Fredericia"
+  },
+  {
+   "code": "510",
+   "name": "Haderslev"
+  },
+  {
+   "code": "621",
+   "name": "Kolding"
+  },
+  {
+   "code": "540",
+   "name": "Sønderborg"
+  },
+  {
+   "code": "550",
+   "name": "Tønder"
+  },
+  {
+   "code": "573",
+   "name": "Varde"
+  },
+  {
+   "code": "575",
+   "name": "Vejen"
+  },
+  {
+   "code": "630",
+   "name": "Vejle"
+  },
+  {
+   "code": "580",
+   "name": "Aabenraa"
+  },
+  {
+   "code": "082",
+   "name": "Region Midtjylland"
+  },
+  {
+   "code": "710",
+   "name": "Favrskov"
+  },
+  {
+   "code": "766",
+   "name": "Hedensted"
+  },
+  {
+   "code": "615",
+   "name": "Horsens"
+  },
+  {
+   "code": "707",
+   "name": "Norddjurs"
+  },
+  {
+   "code": "727",
+   "name": "Odder"
+  },
+  {
+   "code": "730",
+   "name": "Randers"
+  },
+  {
+   "code": "741",
+   "name": "Samsø"
+  },
+  {
+   "code": "740",
+   "name": "Silkeborg"
+  },
+  {
+   "code": "746",
+   "name": "Skanderborg"
+  },
+  {
+   "code": "706",
+   "name": "Syddjurs"
+  },
+  {
+   "code": "751",
+   "name": "Aarhus"
+  },
+  {
+   "code": "657",
+   "name": "Herning"
+  },
+  {
+   "code": "661",
+   "name": "Holstebro"
+  },
+  {
+   "code": "756",
+   "name": "Ikast-Brande"
+  },
+  {
+   "code": "665",
+   "name": "Lemvig"
+  },
+  {
+   "code": "760",
+   "name": "Ringkøbing-Skjern"
+  },
+  {
+   "code": "779",
+   "name": "Skive"
+  },
+  {
+   "code": "671",
+   "name": "Struer"
+  },
+  {
+   "code": "791",
+   "name": "Viborg"
+  },
+  {
+   "code": "081",
+   "name": "Region Nordjylland"
+  },
+  {
+   "code": "810",
+   "name": "Brønderslev"
+  },
+  {
+   "code": "813",
+   "name": "Frederikshavn"
+  },
+  {
+   "code": "860",
+   "name": "Hjørring"
+  },
+  {
+   "code": "849",
+   "name": "Jammerbugt"
+  },
+  {
+   "code": "825",
+   "name": "Læsø"
+  },
+  {
+   "code": "846",
+   "name": "Mariagerfjord"
+  },
+  {
+   "code": "773",
+   "name": "Morsø"
+  },
+  {
+   "code": "840",
+   "name": "Rebild"
+  },
+  {
+   "code": "787",
+   "name": "Thisted"
+  },
+  {
+   "code": "820",
+   "name": "Vesthimmerlands"
+  },
+  {
+   "code": "851",
+   "name": "Aalborg"
+  }
+ ],
+ "series": [
+  {
+   "code": "KOM",
+   "label": "Kommunal udskrivningsprocent"
+  },
+  {
+   "code": "KIRKE",
+   "label": "Kirkeskatteprocent"
+  },
+  {
+   "code": "GRUND",
+   "label": "Grundskyldspromille"
+  }
+ ],
+ "data": {
+  "101": {
+   "KOM": 23.39,
+   "KIRKE": 0.8,
+   "GRUND": 5.1
+  },
+  "147": {
+   "KOM": 24.5,
+   "KIRKE": 0.5,
+   "GRUND": 3.1
+  },
+  "151": {
+   "KOM": 25.5,
+   "KIRKE": 0.75,
+   "GRUND": 8.3
+  },
+  "153": {
+   "KOM": 24.3,
+   "KIRKE": 0.8,
+   "GRUND": 4.9
+  },
+  "155": {
+   "KOM": 24.8,
+   "KIRKE": 0.61,
+   "GRUND": 8.1
+  },
+  "157": {
+   "KOM": 24.14,
+   "KIRKE": 0.38,
+   "GRUND": 5.1
+  },
+  "159": {
+   "KOM": 23.6,
+   "KIRKE": 0.75,
+   "GRUND": 5.9
+  },
+  "161": {
+   "KOM": 24.6,
+   "KIRKE": 0.8,
+   "GRUND": 6.5
+  },
+  "163": {
+   "KOM": 23.7,
+   "KIRKE": 0.8,
+   "GRUND": 5.4
+  },
+  "165": {
+   "KOM": 25.6,
+   "KIRKE": 0.8,
+   "GRUND": 9.1
+  },
+  "167": {
+   "KOM": 25.4,
+   "KIRKE": 0.72,
+   "GRUND": 6.5
+  },
+  "169": {
+   "KOM": 24.6,
+   "KIRKE": 0.8,
+   "GRUND": 6.3
+  },
+  "173": {
+   "KOM": 24.38,
+   "KIRKE": 0.6,
+   "GRUND": 6.7
+  },
+  "175": {
+   "KOM": 25.7,
+   "KIRKE": 0.72,
+   "GRUND": 7.8
+  },
+  "183": {
+   "KOM": 25,
+   "KIRKE": 0.9,
+   "GRUND": 6.5
+  },
+  "185": {
+   "KOM": 24.1,
+   "KIRKE": 0.61,
+   "GRUND": 6
+  },
+  "187": {
+   "KOM": 25.6,
+   "KIRKE": 0.8,
+   "GRUND": 8.6
+  },
+  "190": {
+   "KOM": 24.88,
+   "KIRKE": 0.7,
+   "GRUND": 7
+  },
+  "201": {
+   "KOM": 25.3,
+   "KIRKE": 0.58,
+   "GRUND": 8
+  },
+  "210": {
+   "KOM": 25.3,
+   "KIRKE": 0.64,
+   "GRUND": 8.3
+  },
+  "217": {
+   "KOM": 25.82,
+   "KIRKE": 0.63,
+   "GRUND": 9.5
+  },
+  "219": {
+   "KOM": 25.6,
+   "KIRKE": 0.69,
+   "GRUND": 6.6
+  },
+  "223": {
+   "KOM": 23.7,
+   "KIRKE": 0.62,
+   "GRUND": 8.5
+  },
+  "230": {
+   "KOM": 23.47,
+   "KIRKE": 0.57,
+   "GRUND": 9.4
+  },
+  "240": {
+   "KOM": 25.7,
+   "KIRKE": 0.76,
+   "GRUND": 8.8
+  },
+  "250": {
+   "KOM": 25.6,
+   "KIRKE": 0.96,
+   "GRUND": 12
+  },
+  "253": {
+   "KOM": 24.59,
+   "KIRKE": 0.81,
+   "GRUND": 5.5
+  },
+  "259": {
+   "KOM": 25.26,
+   "KIRKE": 0.87,
+   "GRUND": 5.3
+  },
+  "260": {
+   "KOM": 25.7,
+   "KIRKE": 0.85,
+   "GRUND": 10.9
+  },
+  "265": {
+   "KOM": 25.2,
+   "KIRKE": 0.84,
+   "GRUND": 7.4
+  },
+  "269": {
+   "KOM": 24.99,
+   "KIRKE": 0.84,
+   "GRUND": 7.9
+  },
+  "270": {
+   "KOM": 25.4,
+   "KIRKE": 0.85,
+   "GRUND": 11.1
+  },
+  "306": {
+   "KOM": 26.3,
+   "KIRKE": 0.98,
+   "GRUND": 12.3
+  },
+  "316": {
+   "KOM": 25.3,
+   "KIRKE": 0.96,
+   "GRUND": 8.1
+  },
+  "320": {
+   "KOM": 25.8,
+   "KIRKE": 1.08,
+   "GRUND": 8
+  },
+  "326": {
+   "KOM": 24.2,
+   "KIRKE": 1.01,
+   "GRUND": 16.6
+  },
+  "329": {
+   "KOM": 26.1,
+   "KIRKE": 0.95,
+   "GRUND": 7
+  },
+  "330": {
+   "KOM": 26.1,
+   "KIRKE": 0.96,
+   "GRUND": 11.1
+  },
+  "336": {
+   "KOM": 26,
+   "KIRKE": 1.1,
+   "GRUND": 8.3
+  },
+  "340": {
+   "KOM": 26.3,
+   "KIRKE": 0.95,
+   "GRUND": 9.8
+  },
+  "350": {
+   "KOM": 25.31,
+   "KIRKE": 1.05,
+   "GRUND": 9.6
+  },
+  "360": {
+   "KOM": 26.3,
+   "KIRKE": 1.23,
+   "GRUND": 17.4
+  },
+  "370": {
+   "KOM": 25,
+   "KIRKE": 0.98,
+   "GRUND": 9.8
+  },
+  "376": {
+   "KOM": 25.8,
+   "KIRKE": 1.16,
+   "GRUND": 15.9
+  },
+  "390": {
+   "KOM": 26.3,
+   "KIRKE": 1.02,
+   "GRUND": 13.5
+  },
+  "400": {
+   "KOM": 26.2,
+   "KIRKE": 0.93,
+   "GRUND": 10.7
+  },
+  "410": {
+   "KOM": 25.8,
+   "KIRKE": 0.9,
+   "GRUND": 6.8
+  },
+  "420": {
+   "KOM": 26.1,
+   "KIRKE": 0.98,
+   "GRUND": 11.2
+  },
+  "430": {
+   "KOM": 26.1,
+   "KIRKE": 1.05,
+   "GRUND": 8.5
+  },
+  "440": {
+   "KOM": 26.1,
+   "KIRKE": 0.98,
+   "GRUND": 12.4
+  },
+  "450": {
+   "KOM": 26.3,
+   "KIRKE": 1,
+   "GRUND": 12.8
+  },
+  "461": {
+   "KOM": 25.5,
+   "KIRKE": 0.68,
+   "GRUND": 5.7
+  },
+  "479": {
+   "KOM": 26.3,
+   "KIRKE": 1.02,
+   "GRUND": 8.8
+  },
+  "480": {
+   "KOM": 26,
+   "KIRKE": 1.04,
+   "GRUND": 15.1
+  },
+  "482": {
+   "KOM": 26.3,
+   "KIRKE": 1.14,
+   "GRUND": 12.2
+  },
+  "492": {
+   "KOM": 26.1,
+   "KIRKE": 1.07,
+   "GRUND": 11.1
+  },
+  "510": {
+   "KOM": 26.3,
+   "KIRKE": 0.95,
+   "GRUND": 12.7
+  },
+  "530": {
+   "KOM": 24,
+   "KIRKE": 0.89,
+   "GRUND": 7.2
+  },
+  "540": {
+   "KOM": 25.7,
+   "KIRKE": 0.91,
+   "GRUND": 13.5
+  },
+  "550": {
+   "KOM": 25.3,
+   "KIRKE": 1.16,
+   "GRUND": 10.8
+  },
+  "561": {
+   "KOM": 26.1,
+   "KIRKE": 0.81,
+   "GRUND": 9.9
+  },
+  "563": {
+   "KOM": 26.1,
+   "KIRKE": 1.14,
+   "GRUND": 12.5
+  },
+  "573": {
+   "KOM": 25.1,
+   "KIRKE": 0.95,
+   "GRUND": 17.7
+  },
+  "575": {
+   "KOM": 25.8,
+   "KIRKE": 1.06,
+   "GRUND": 9
+  },
+  "580": {
+   "KOM": 25.6,
+   "KIRKE": 0.95,
+   "GRUND": 7.8
+  },
+  "607": {
+   "KOM": 25.5,
+   "KIRKE": 0.88,
+   "GRUND": 13
+  },
+  "615": {
+   "KOM": 25.69,
+   "KIRKE": 0.79,
+   "GRUND": 8.7
+  },
+  "621": {
+   "KOM": 25.5,
+   "KIRKE": 0.92,
+   "GRUND": 11.1
+  },
+  "630": {
+   "KOM": 23.4,
+   "KIRKE": 0.89,
+   "GRUND": 10.5
+  },
+  "657": {
+   "KOM": 25.4,
+   "KIRKE": 0.99,
+   "GRUND": 9.9
+  },
+  "661": {
+   "KOM": 25.5,
+   "KIRKE": 1.08,
+   "GRUND": 11.5
+  },
+  "665": {
+   "KOM": 25.7,
+   "KIRKE": 1.27,
+   "GRUND": 15.4
+  },
+  "671": {
+   "KOM": 25.3,
+   "KIRKE": 1.2,
+   "GRUND": 15.5
+  },
+  "706": {
+   "KOM": 25.9,
+   "KIRKE": 0.98,
+   "GRUND": 14.2
+  },
+  "707": {
+   "KOM": 26,
+   "KIRKE": 1,
+   "GRUND": 16.8
+  },
+  "710": {
+   "KOM": 25.7,
+   "KIRKE": 0.96,
+   "GRUND": 10.6
+  },
+  "727": {
+   "KOM": 25.1,
+   "KIRKE": 0.95,
+   "GRUND": 14.4
+  },
+  "730": {
+   "KOM": 26,
+   "KIRKE": 0.89,
+   "GRUND": 13.9
+  },
+  "740": {
+   "KOM": 25.5,
+   "KIRKE": 0.94,
+   "GRUND": 11
+  },
+  "741": {
+   "KOM": 25.9,
+   "KIRKE": 1.2,
+   "GRUND": 10.5
+  },
+  "746": {
+   "KOM": 26,
+   "KIRKE": 0.86,
+   "GRUND": 8.6
+  },
+  "751": {
+   "KOM": 24.52,
+   "KIRKE": 0.74,
+   "GRUND": 6
+  },
+  "756": {
+   "KOM": 25.1,
+   "KIRKE": 0.97,
+   "GRUND": 9.1
+  },
+  "760": {
+   "KOM": 25,
+   "KIRKE": 1.05,
+   "GRUND": 16.4
+  },
+  "766": {
+   "KOM": 25.52,
+   "KIRKE": 0.98,
+   "GRUND": 7.9
+  },
+  "773": {
+   "KOM": 25.8,
+   "KIRKE": 1.2,
+   "GRUND": 15.3
+  },
+  "779": {
+   "KOM": 25.5,
+   "KIRKE": 1.09,
+   "GRUND": 11.6
+  },
+  "787": {
+   "KOM": 25.5,
+   "KIRKE": 1.27,
+   "GRUND": 11.2
+  },
+  "791": {
+   "KOM": 25.5,
+   "KIRKE": 0.93,
+   "GRUND": 11.5
+  },
+  "810": {
+   "KOM": 26.3,
+   "KIRKE": 1.06,
+   "GRUND": 17.1
+  },
+  "813": {
+   "KOM": 26.2,
+   "KIRKE": 1.03,
+   "GRUND": 13.4
+  },
+  "820": {
+   "KOM": 26.3,
+   "KIRKE": 1.18,
+   "GRUND": 9.3
+  },
+  "825": {
+   "KOM": 26.3,
+   "KIRKE": 1.3,
+   "GRUND": 12.7
+  },
+  "840": {
+   "KOM": 25.83,
+   "KIRKE": 1.2,
+   "GRUND": 8.9
+  },
+  "846": {
+   "KOM": 25.9,
+   "KIRKE": 1.15,
+   "GRUND": 15.7
+  },
+  "849": {
+   "KOM": 25.7,
+   "KIRKE": 1.2,
+   "GRUND": 13.2
+  },
+  "851": {
+   "KOM": 25.6,
+   "KIRKE": 0.98,
+   "GRUND": 7.4
+  },
+  "860": {
+   "KOM": 26.21,
+   "KIRKE": 1.19,
+   "GRUND": 16.5
+  },
+  "000": {
+   "KOM": 25.05,
+   "KIRKE": 0.87,
+   "GRUND": 7.58
+  },
+  "084": {
+   "KOM": 24.32,
+   "KIRKE": 0.7,
+   "GRUND": 6.34
+  },
+  "085": {
+   "KOM": 25.48,
+   "KIRKE": 0.97,
+   "GRUND": 8.81
+  },
+  "083": {
+   "KOM": 25.49,
+   "KIRKE": 0.9,
+   "GRUND": 9.6
+  },
+  "082": {
+   "KOM": 25.29,
+   "KIRKE": 0.91,
+   "GRUND": 8.7
+  },
+  "081": {
+   "KOM": 25.85,
+   "KIRKE": 1.09,
+   "GRUND": 10.22
+  }
+ },
+ "stats": {
+  "cells": 312,
+  "present": 312,
+  "missing": 0,
+  "areas": 104,
+  "kommuner": 98
+ }
+}
