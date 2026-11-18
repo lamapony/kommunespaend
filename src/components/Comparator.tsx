@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { CARE_TYPES, compare, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
@@ -252,8 +252,16 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
   const lunchOnly = result.excluded.filter((l) => l.kind === "frokost" && result.lines.find((x) => x.id === l.id.replace("-frokost", "-pasning"))?.inTotal);
-  // Whole lines left out (a care type with its lunch counts once); a lunch-only gap is told per child below.
-  const excluded = new Set(result.excluded.filter((l) => !lunchOnly.includes(l)).map((l) => l.id.replace(/-frokost$/, "-pasning"))).size;
+  // A child whose takster do not price the same thing (lunch included vs lunch rate not published): told per child.
+  const unlike = result.lines.filter((l) => l.unlike);
+  const unlikeIds = new Set(unlike.map((l) => l.id));
+  // Whole lines left out (a care type with its lunch counts once); lunch-only and unlike gaps are told per child below.
+  const excluded = new Set(
+    result.excluded
+      .filter((l) => !lunchOnly.includes(l))
+      .map((l) => l.id.replace(/-frokost$/, "-pasning"))
+      .filter((id) => !unlikeIds.has(id)),
+  ).size;
   return (
     <section
       id="total"
@@ -305,7 +313,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
-        {excluded + lunchOnly.length > 0 && (
+        {excluded + lunchOnly.length + unlike.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
             {excluded > 0 && (
               <span className="block">
@@ -315,6 +323,11 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             {lunchOnly.map((l) => (
               <span key={l.id} className="block">
                 {l.label.replace(": frokost", "")}: kun taksten er med, fordi {missingIn(l)} ikke offentliggør frokosttaksten.
+              </span>
+            ))}
+            {unlike.map((l) => (
+              <span key={l.id} className="block">
+                {l.label.split(":")[0]}: ikke med i summen. {unlikeReason(lunchFor(result, l)!, A, B)}
               </span>
             ))}
           </p>
@@ -372,7 +385,11 @@ function Block({ id, title, children, testid, A, B }: { id: string; title: strin
   );
 }
 
-const maxAbs = (lines: Line[]) => Math.max(1, ...lines.map((l) => Math.abs(l.diff ?? 0)));
+/** Why a child's takster cannot be compared: lunch is in one takst, and the other kommune's lunch rate is unknown. */
+function unlikeReason(lunch: Line, A: Area, B: Area) {
+  const [incl, unpub] = lunch.a.status === "included" ? [A, B] : [B, A];
+  return `I ${incl.name} er frokost med i taksten, men ${unpub.name} offentliggør ikke frokosttaksten, så taksterne dækker ikke det samme.`;
+}
 
 /** Signed difference bar: grows from the centre towards the cheaper kommune, in that kommune's colour. */
 /** `qualifier` says what is compared when it is not the full price, e.g. "kun takst" when lunch is left out. */
@@ -382,9 +399,9 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
   const same = Math.round(diff) === 0;
   return (
     <div className="mt-2">
-      <div className="relative h-2 rounded-full bg-paper" aria-hidden="true">
+      <div className="relative h-2 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
         <span className="absolute -inset-y-1 left-1/2 w-px bg-ink/40" />
-        {!same && <span className={`absolute inset-y-0 rounded-full ${cheaperA ? "right-1/2 bg-ka" : "left-1/2 bg-kb"}`} style={{ width }} />}
+        {!same && <span data-testid="bar" className={`absolute inset-y-0 rounded-full ${cheaperA ? "right-1/2 bg-ka" : "left-1/2 bg-kb"}`} style={{ width }} />}
       </div>
       <p className="mt-1 text-sm text-muted" data-testid="bar-text">
         {same ? "Samme beløb" : `${cheaperA ? A.name : B.name} er ${kr(Math.abs(diff))} billigere`}
@@ -489,7 +506,7 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
   const lines = result.lines
     .filter((l) => l.kind === "kommuneskat" || l.kind === "kirkeskat")
     .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
-  const scale = maxAbs(result.lines);
+  const scale = barScale([result]);
   return (
     <Block id="h-skat" title="Skat" testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
@@ -584,10 +601,14 @@ function ChildRow({
   const ca = careCells(care, lunch, "a", A);
   const cb = careCells(care, lunch, "b", B);
   const lunchOut = !!lunch && !lunch.inTotal;
-  const diff = (care.diff ?? 0) + (lunch?.inTotal ? (lunch.diff as number) : 0);
+  const diff = rowDiff(care, lunch) ?? 0;
   return (
     <PairRow id={preview ? undefined : care.id} label={label} detail={detail} A={A} B={B} a={ca.main} b={cb.main} aSub={ca.sub} bSub={cb.sub}>
-      {care.diff === null ? (
+      {care.unlike && lunch ? (
+        <Excluded>
+          {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}: {unlikeReason(lunch, A, B)}
+        </Excluded>
+      ) : care.diff === null ? (
         <Excluded>
           {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}: {care.a.status === "missing" ? A.name : B.name} har ikke denne pasningstype.
         </Excluded>
@@ -615,7 +636,7 @@ const CARE_ROWS: { label: string; detail: string; type: CareType }[] = [
 ];
 
 /** The care and lunch lines for one child. */
-const childLines = (c: Comparison, care: Line) => ({ care, lunch: c.lines.find((x) => x.id === care.id.replace("-pasning", "-frokost")) });
+const childLines = (c: Comparison, care: Line) => ({ care, lunch: lunchFor(c, care) });
 
 function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const cares = result.lines.filter((l) => l.kind === "pasning");
@@ -625,7 +646,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
     () =>
       CARE_ROWS.map((r) => {
         const c = compare(A, B, { incomeKind: "gross", adults: [], children: [r.type], landValue: null });
-        return { r, ...childLines(c, c.lines[0]) };
+        return { r, c, ...childLines(c, c.lines[0]) };
       }),
     [A, B],
   );
@@ -634,7 +655,8 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const anyLunchZero = shownCodes.some((c) => (c === "F58" || c === "F59") && (A.care[c] === 0 || B.care[c] === 0));
   // "Findes ikke i kommunen" is only used for a missing care type, not for a missing lunch rate.
   const anyMissing = rows.some(({ care }) => care.a.status === "missing" || care.b.status === "missing");
-  const previewScale = Math.max(1, ...preview.map(({ care, lunch }) => Math.abs((care.diff ?? 0) + (lunch?.inTotal ? (lunch.diff as number) : 0))));
+  // Bars are scaled from the differences the rows show (takst + frokost), not from the individual model lines.
+  const previewScale = barScale(preview.map((p) => p.c));
   return (
     <Block id="h-pasning" title="Pasning om året" testid="block-pasning" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
@@ -646,7 +668,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
           ))}
         </>
       ) : (
-        rows.map(({ care, lunch }) => <ChildRow key={care.id} care={care} lunch={lunch} A={A} B={B} scale={maxAbs(result.lines)} />)
+        rows.map(({ care, lunch }) => <ChildRow key={care.id} care={care} lunch={lunch} A={A} B={B} scale={barScale([result])} />)
       )}
       {(anyLunchZero || anyMissing) && (
         <p className="mt-3 text-sm text-muted">
@@ -665,7 +687,7 @@ function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   return (
     <Block id="h-grundskyld" title="Grundskyld" testid="block-grundskyld" A={A} B={B}>
       {line ? (
-        <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={maxAbs(result.lines)} />
+        <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={barScale([result])} />
       ) : (
         <RateRow label="Grundskyldspromille" series="GRUND" A={A} B={B} />
       )}
