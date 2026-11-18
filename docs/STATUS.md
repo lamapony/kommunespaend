@@ -107,3 +107,8 @@ Second-opinion review of #2 (score 7/10). All three Top Issues confirmed in code
    against its stated amount on 30 pairs.
 Nits: `500 DK` no longer flashes the error while typing; the wrap test takes its missing cell from the extract and
 asserts the missing marker first.
+Design loop (changed elements only, strict-designer critic): round 1 7/10, round 2 8.5/10. The round-2 copy points
+(capital after the colon, "frokosttaksterne" when neither kommune publishes) are fixed. Open: bars have no minimum
+scale, so a lone small difference fills half the track (the amount is always written next to it).
+Tests: lint 0, typecheck 0, data:check ok, unit 79 passed, build 105 pages, e2e 33 passed (audit: 30 pairs incl.
+563/510, 693 figures, 25 missing cells, 0 mismatches; every bar width matches its stated amount).
