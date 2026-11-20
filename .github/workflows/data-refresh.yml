@@ -1,0 +1,78 @@
+name: Data refresh
+
+# Weekly check for new Danmarks Statistik figures (PSKAT, RES88, BOERN8, EJDSK2). If the fetched data differs from
+# the committed data in content (period, DST's "updated" date or any cell; not the fetch timestamps), the workflow
+# re-runs every check against the new data and opens a PR with the diff. Nothing is deployed.
+on:
+  schedule:
+    - cron: "23 6 * * 1" # Mondays 06:23 UTC
+  workflow_dispatch:
+    inputs:
+      simulate:
+        description: "Dry run: pretend RES88 was updated, to prove the comparison and the checks (a PR only if data really changed)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cp -R data "$RUNNER_TEMP/data.old"
+      - run: npm run data
+      # Decides propose | simulated | none. A PR is proposed only when data/ changed in content (the fetch's own
+      # timestamps do not count). A dry run back-dates RES88 in the OLD manifest copy, never in data/, to prove the
+      # comparison detects an update; with nothing to propose it is reported here and no PR is opened.
+      - name: Compare with the committed data
+        id: plan
+        env:
+          SIMULATE: ${{ inputs.simulate }}
+        run: |
+          flag=""
+          if [ "$SIMULATE" = "true" ]; then flag="--simulate"; fi
+          node scripts/refresh-plan.mjs "$RUNNER_TEMP/data.old" data $flag > "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      # A PR opened with GITHUB_TOKEN does not trigger CI, so the full gate runs here, on the new data.
+      - name: Full checks on the new data
+        if: steps.plan.outputs.action != 'none'
+        run: |
+          npm run data:build
+          npm run data:check
+          npm run typecheck
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Open a pull request
+        if: steps.plan.outputs.action == 'propose'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="data-refresh/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
+          title="Update Danmarks Statistik data ($(date -u +%Y-%m-%d))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data
+          git commit -m "$title"
+          git push -u origin "$branch"
+          {
+            echo "Danmarks Statistik changed these tables:"
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "All checks passed on the new data in [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}): data check, typecheck, unit tests, build, e2e including the figure audit."
+            echo
+            echo "Before merging: if PSKAT/RES88 moved to a new year, re-read the method page (/metode) and the 2027 box for year-specific wording. Nothing is deployed by this workflow."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
