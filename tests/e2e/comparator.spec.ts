@@ -178,6 +178,8 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`);
     await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${reason}`);
     await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
+    // Round 2 critic: the headline says what the amount covers when a child is left out.
+    await expect(page.getByTestId("total-sentence")).toContainText(/billigere om året i skat$|Samme beløb i begge kommuner i skat$/);
     const taxGap = Math.abs(Math.round((BASE_500K * TAX[a].KOM!) / 100) - Math.round((BASE_500K * TAX[b].KOM!) / 100));
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }
@@ -285,4 +287,39 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   const line = page.locator('[data-line="barn1-pasning"]');
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
+});
+
+test("the total explains itself: one breakdown line per compared row, adding up to the headline", async ({ page }) => {
+  // Round 2 critic: the headline pointed one way and the first row the other, with nothing in between.
+  await openPair(page, "101", "147");
+  await fillHousehold(page, { pay: ["520000", "410000"], church: [true, false], children: ["vuggestue", "boernehave"], land: "1500000" });
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  const rows = page.getByTestId("breakdown").locator("tbody tr");
+  const lines = page.getByTestId("line");
+  await expect(rows).toHaveCount(await lines.count());
+  let signed = 0;
+  for (let i = 0; i < (await rows.count()); i++) {
+    const cells = rows.nth(i).locator("td");
+    const amount = num((await cells.nth(1).textContent())!);
+    // Same amount and the same cheaper kommune as the row's own bar sentence.
+    const bar = (await lines.nth(i).getByTestId("bar-text").textContent())!.replace(/\u00a0/g, " ");
+    const who = (await cells.nth(0).textContent())!.trim();
+    expect(bar).toContain(`${who} er ${kr(amount)} billigere`);
+    signed += who === nameOf("101") ? -amount : amount;
+  }
+  const net = num((await page.getByTestId("total-diff").textContent())!);
+  expect(Math.abs(signed)).toBe(net);
+  await expect(page.getByTestId("breakdown").locator("tfoot td").nth(1)).toHaveText(kr(net));
+  // Each kommune's "I alt" is the sum of its shown line amounts, and the difference of the two is the headline.
+  expect(Math.abs(num((await page.getByTestId("total-a").textContent())!) - num((await page.getByTestId("total-b").textContent())!))).toBe(net);
+});
+
+test("phone bar: the live answer stays in view while the household is typed below the total", async ({ page }) => {
+  await openPair(page, "101", "147");
+  await fillHousehold(page, { pay: ["520000"], church: [false] });
+  await page.getByTestId("block-normering").scrollIntoViewIfNeeded();
+  const bar = page.getByTestId("phone-total");
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText("billigere om året");
+  expect(num((await bar.locator(".num").textContent())!)).toBe(num((await page.getByTestId("total-diff").textContent())!));
 });
