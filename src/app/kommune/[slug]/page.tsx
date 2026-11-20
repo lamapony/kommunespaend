@@ -66,12 +66,15 @@ const pays = (r: Row) => (a: Area): Cell => {
   return lunch === null ? null : takst + lunch;
 };
 
+/** Strip position inset by the dot's radius, so the lowest and highest dots sit inside the track. */
+const at = (p: number) => `calc(0.5rem + ${p} * (100% - 1rem))`;
+
 /** Position among the kommuner on one shared scale: lowest on the left, highest on the right; tick = hele landet. */
 function RankStrip({ pos, national }: { pos: number; national?: number | null }) {
   return (
     <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true">
-      {national != null && <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-ink/50" style={{ left: `${national * 100}%` }} />}
-      <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: `${pos * 100}%` }} />
+      {national != null && <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
+      <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
     </div>
   );
 }
@@ -85,7 +88,7 @@ function StripKey({ name, national }: { name: string; national: boolean }) {
       </span>
       {national && (
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3 w-0.5 bg-ink/50" /> hele landet
+          <span className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet
         </span>
       )}
       <span>Lavest til venstre, højest til højre</span>
@@ -121,7 +124,7 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
                 {r.label}
                 {r.detail || sumRow || takstOnly ? (
                   <span className="block text-sm font-normal text-muted">
-                    {[r.detail, sumRow && lunch !== 0 ? "takst + frokost" : null, takstOnly ? "kun takst" : null].filter(Boolean).join(", ")}
+                    {[r.detail, takstOnly ? "kun takst" : null].filter(Boolean).join(", ")}
                   </span>
                 ) : null}
               </h3>
@@ -175,8 +178,8 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
             <p className="mt-0.5 text-sm text-muted">
               {!zeroNoCare && takst !== null && n !== null ? (
                 <>
-                  {r.lunch ? "Taksten er " : ""}
-                  {diffText(r, takst - n)} (
+                  {r.lunch ? "Taksten alene: " : ""}
+                  {r.lunch ? diffText(r, takst - n).replace("hele landet", "landets takst") : diffText(r, takst - n)} (
                   <Fig table={r.table} area="000" series={r.series} value={n} format={r.format} />)
                 </>
               ) : (
@@ -267,7 +270,8 @@ export default async function KommunePage({ params }: Props) {
           <p className="mt-3 text-sm text-muted">
             Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Placeringen tæller kun kommuner,
             der har pasningstypen. Vuggestue og børnehave placeres efter takst + frokost blandt kommuner, der har offentliggjort begge.
-            Danmarks Statistik offentliggør ingen frokosttakst for hele landet, så sammenligningen med hele landet gælder taksten.
+            Danmarks Statistik offentliggør ingen frokosttakst for hele landet, så der er intet landstal for prisen med frokost:
+            sammenligningen med hele landet gælder taksten alene, og strimlen har ingen streg for hele landet.
           </p>
           <SourceLine source={SOURCES.RES88} />
         </section>

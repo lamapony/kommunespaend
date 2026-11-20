@@ -119,8 +119,15 @@ a {
     display: block;
     padding-block: 0.125rem;
   }
+  /* Each stacked cell: its column name as a small label line, then the value. Links keep their 44 px tap area. */
+  table.stack-sm td a {
+    text-align: left;
+  }
   table.stack-sm td[data-label]::before {
-    content: attr(data-label) ": ";
+    content: attr(data-label);
+    display: block;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
     color: var(--muted);
   }
 }

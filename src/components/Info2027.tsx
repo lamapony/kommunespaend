@@ -22,7 +22,7 @@ export function Info2027() {
         Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
         {dateDa(reading("2."))} og 3. behandling {dateDa(reading("3."))}.
       </p>
-      <table className="mt-3 w-full max-w-sm text-left text-sm">
+      <table className="mt-3 w-full text-left text-sm">
         <caption className="mb-1 text-left text-sm font-semibold">Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</caption>
         <tbody>
           {MINISTRY_SAVINGS.rows.map((r) => (

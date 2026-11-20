@@ -61,7 +61,7 @@ async function auditFigures(page: Page, allowedAreas: string[], label: string) {
       expect(MISSING_TEXTS, `${where}: missing text`).toContain(f.text);
       missing++;
     } else if (raw === 0 && (series === "F58" || series === "F59")) {
-      expect(f.text, where).toBe("Indgår i taksten");
+      expect(["Indgår i taksten", "inkl. frokost"], where).toContain(f.text);
       checked++;
     } else {
       expect(f.missing, where).toBe(false);

@@ -22,6 +22,18 @@ const valueText = (c: Constant) =>
       ? `${c.value.toLocaleString("da-DK")} kr.`
       : `${(c.value * 100).toLocaleString("da-DK")} %`;
 
+const TOC: [string, string][] = [
+  ["skat", "Skat"],
+  ["pasning", "Pasning"],
+  ["grundskyld", "Grundskyld"],
+  ["normering", "Normering"],
+  ["2027", "2027"],
+  ["satser", "Faste satser"],
+  ["kilder", "Datakilder"],
+  ["begraensninger", "Begrænsninger"],
+  ["privatliv", "Privatliv"],
+];
+
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-10 mb-3 scroll-mt-4 text-lg font-semibold">
     {children}
@@ -37,6 +49,21 @@ export default function Metode() {
         Kommunespænd sammenligner de udgifter, der afhænger af, hvilken kommune man bor i. Alle tal kommer fra Danmarks Statistik, og de
         få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
       </p>
+
+      <nav aria-labelledby="h-toc" className="mt-6 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+        <h2 id="h-toc" className="text-sm font-semibold text-muted">
+          På denne side
+        </h2>
+        <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+          {TOC.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="space-y-3 text-base leading-relaxed [&_blockquote]:max-w-[60ch] [&_li]:max-w-[60ch] [&_p]:max-w-[60ch]">
         <H2 id="skat">Kommuneskat og kirkeskat</H2>
@@ -167,7 +194,7 @@ export default function Metode() {
                 <th scope="col" className="py-2 pr-2 font-normal">Periode</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Opdateret af DST</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Hentet</th>
-                <th scope="col" className="py-2 text-right font-normal">Celler (heraf ..)</th>
+                <th scope="col" className="py-2 text-right font-normal whitespace-nowrap">Celler (heraf ..)</th>
               </tr>
             </thead>
             <tbody>

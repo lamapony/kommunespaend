@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
-import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
+import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -261,7 +261,7 @@ function answer(result: Comparison, A: Area, B: Area) {
  */
 function Names({ A, B }: { A: Area; B: Area }) {
   return (
-    <div className="sticky top-0 z-20 -mb-3 bg-paper/95 pt-2 pb-3 backdrop-blur" data-testid="names">
+    <div className="sticky top-0 z-20 bg-paper/95 py-2 backdrop-blur" data-testid="names">
       <div className="grid grid-cols-2 gap-3 px-4 text-sm font-semibold sm:px-6">
         {[
           [A, "bg-ka", "border-ka"],
@@ -382,7 +382,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink no-underline">
+      <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline">
         <span>
           {ans.amount === 0 ? (
             "Samme beløb i begge kommuner"
@@ -392,9 +392,12 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
               <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
             </>
           )}
-          {incomplete && <span className="block text-warn">Ikke alt er med i summen</span>}
+          {incomplete && <span className="block text-sm text-warn">Ikke alt er med i summen</span>}
         </span>
-        <span className="shrink-0 underline">Se summen</span>
+        <span className="sr-only">. Se summen</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-5 w-5 shrink-0 text-muted">
+          <path d="M3.5 10 8 5.5 12.5 10" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </a>
       </div>
     </div>
@@ -600,17 +603,23 @@ function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: A
   const amount = c.kr + (lunchCounted ? (l.kr as number) : 0);
   const lunchFig =
     l.input === null ? (
-      <Fig table="RES88" area={area.code} series={lunchCode} value={null} format="kr" missing={NOT_PUBLISHED} className="lowercase" />
+      <Fig table="RES88" area={area.code} series={lunchCode} value={null} format="kr" missing={NOT_PUBLISHED} className="lowercase whitespace-nowrap" />
     ) : l.input === 0 ? (
-      <Fig table="RES88" area={area.code} series={lunchCode} value={0} format="lunch" className="lowercase" />
+      <Fig table="RES88" area={area.code} series={lunchCode} value={0} format="lunchShort" />
     ) : (
       <Fig table="RES88" area={area.code} series={lunchCode} value={l.input} format="kr" />
     );
+  // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
   const sub = (
     <>
-      takst <Fig table="RES88" area={area.code} series={code} value={c.input} format="kr" />
-      {lunchCounted && l.input !== 0 ? <> + frokost {lunchFig}</> : <>, frokost {lunchFig}</>}
-      {!lunchCounted && l.input !== null && l.input !== 0 ? " ikke med" : null}
+      <span className="block whitespace-nowrap">
+        takst <Fig table="RES88" area={area.code} series={code} value={c.input} format="kr" />
+      </span>
+      <span className="block">
+        {l.input === 0 ? null : lunchCounted ? "+ frokost " : "frokost "}
+        {lunchFig}
+        {!lunchCounted && l.input !== null && l.input !== 0 ? " ikke med" : null}
+      </span>
     </>
   );
   return {
@@ -753,7 +762,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
       )}
       {(anyLunchZero || anyMissing) && (
         <p className="mt-3 text-sm text-muted">
-          {anyLunchZero && <>&quot;Frokost {LUNCH_INCLUDED.toLowerCase()}&quot; betyder, at frokost er med i den almindelige takst. </>}
+          {anyLunchZero && <>&quot;{LUNCH_INCLUDED_SHORT}&quot; betyder, at frokost er med i den almindelige takst. </>}
           {anyMissing && <>&quot;{MISSING_CARE}&quot; er Danmarks Statistiks angivelse af, at pasningstypen ikke findes. </>}
         </p>
       )}

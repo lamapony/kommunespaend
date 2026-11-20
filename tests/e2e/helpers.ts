@@ -14,6 +14,9 @@ export function sourceText(table: string, extra?: string) {
   const updated = new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" }).format(new Date(t.updated));
   return `Kilde: Danmarks Statistik, ${table}, ${t.period}, opdateret ${updated}.${extra ? ` ${extra}` : ""}`;
 }
+const CLIENT = JSON.parse(readFileSync(path.resolve(__dirname, "../../public/data/kommuner.json"), "utf8")) as { kommuner: { code: string; slug: string }[] };
+/** The kommune page slug the site uses for a code (from the built client data). */
+export const slugOf = (code: string) => CLIENT.kommuner.find((k) => k.code === code)!.slug;
 export const nameOf = (code: string) => RAW.PSKAT.areas.find((a) => a.code === code)!.name;
 
 /** Kroner as the app renders them, with a plain space: 50064 → "50.064 kr." */
