@@ -152,3 +152,99 @@ total panel: "Se summen" lands there, so it keeps the full reason.
    measure whether people tap "Se summen".
 3. Round 1 leftovers still open: metode constants on phones, kommune strip key on 3 lines, metode contents
    "Privatliv" orphan, and the brand-pack items for Dima.
+
+## Round 3 (2026-11-21, PR #7): secondary pages, accessibility, consistency
+
+Scope: kommune pages, metode and 404, then accessibility (contrast, focus, forced colours, reduced motion), a
+performance check and a consistency pass across all pages, home included. The same critic setup as round 2 (one
+separate subagent, a strict senior product designer with a data-journalism background, the taste rules as fixed
+constraints) scored the "before" screenshots of round 2's final build and every iteration after.
+
+### Overall score per page
+| Page | Before | It. 1 | It. 2 | It. 3 | After (it. 4) |
+|---|---|---|---|---|---|
+| 404 | 6 | 7 | 7.5 | 8 | **8** |
+| metode | 6.5 | 7.5 | 8 | 8 | **8** |
+| kommune-kbh | 7 | 8 | 7.5 | 8 | **8** |
+| kommune-fanoe | 7 | 7.5 | 7.5 | 8 | **8** |
+| home-empty | 7 | 7.5 | 7.5 | 7.5 | **7.5** |
+| home-filled | 7.5 | 8 | 8 | 8 | **8** |
+| home-missing | 7.5 | 8 | 8 | 8 | **8** |
+
+After sub-scores (hierarchy / type / spacing / colour / mobile / trust): 404 8/8/7.5/8/8/–; metode 8/7.5/8/7.5/8/8.5;
+kommune pages 8/8/7.5/8/7.5/8.5; home-empty 7.5/7.5/7/7.5/7.5/7; home-filled 8/8/7.5/8/7.5/8.5; home-missing
+8/7.5/7.5/8/7.5/8.5. The 8.5 target was not reached; the round stopped after the 4th iteration, the most a round
+allows. The critic's closing note: "I found no place on any page where a figure, a bar or a strip contradicts the
+sentence next to it." Two small items were fixed after the last score and were not re-scored (last row below).
+
+### What the critic found, and what changed
+| It. | Top issues | Fix |
+|---|---|---|
+| 0 (own audit) | Field borders (`line`, 1.4:1) fail WCAG 1.4.11; forced colours erase every bar, strip dot, tick and the picked "Voksne" option; normering 0,0 nested the amber rule inside the kommune rule | `field` token (#768682, 3.8:1) on kroner fields and selects; forced-colours CSS: `data-mark` marks redrawn in CanvasText, panels and the primary button get an edge, chosen states use Highlight (e2e test); the 0,0 cell is the column's amber note only |
+| 1 | Kommune lunch rows: "58.872 kr." over "Taksten alene: 2.873 kr. over landets takst" did not add up | "Taksten 50.064 kr. er 2.873 kr. over landets takst (47.191 kr.)" |
+| 1 | Normering on kommune pages had no rank or strip and "under/over" without direction | Strip + rank (a 0,0 for a care type that does not exist is left out), "1,0 færre børn pr. voksen end hele landet" |
+| 1 | Strip track invisible (1.1:1), key on 3 lines, 13-line pasning note | Muted end caps; first strip names its ends "lavest"/"højest"; note cut to two sentences + "Sådan placerer vi" (the rest moved to metode `#placering`) |
+| 1 | Primary action in four styles, teal CTA and teal focus ring blur the kommune pair | One ink primary button (`BTN_PRIMARY`) on kommune page, 404 and home; 3 px ink focus ring |
+| 1 | Metode: 7 lines per constant on phones, dates repeated in every row, contents box read row-wise, orphan "Privatliv", three right edges | Value on the title line; "Alle satser kontrolleret ..." / "Alle tabeller hentet ..." captions while the dates agree; ordered list in columns, sticky rail from lg; one measure; 1.386; "Celler (heraf mangler)"; API linked; BOERN8 footnote folded |
+| 1 | 404 had no primary action and no way to recover from a mistyped kommune address | "Find en kommune" combobox, ink button, paths kept on one line |
+| 1 | Home: two amber blocks per left-out child; breakdown header ran past its column | One amber sentence per child with the missing cell inside it; names may wrap |
+| 2 | **Strip dot disagreed with the label for tied ranks** ("15. højeste" drawn at the low end of a 9-place tie) | `rankOf` returns the middle of the tie group; unit test |
+| 2 | Header link wrapped at 375 after the current-page style; 404 paths in a third typeface; finder below the button; titles differ from home; breakdown name hyphenated | Same weight + 2 px rule, nowrap; Public Sans 600 paths, finder first; years on home titles; names 13/600 on phones, no hyphenation; ink "Skriv løn" on the phone bar |
+| 3 | "Samme som hele landet" with dot and tick apart (tick used the low end of the tie); wide ties labelled with one place | National tick uses the same tie rule (e2e: equal means same position); ties wider than 3 name their span "40.–74. laveste" |
+| 4 | 28 px "Pasning 2026: forældrebetaling om året" ran to 3 lines two-up at 768; a span across the middle called "højeste" | "<Topic> <year>" titles with what is measured underneath; "40.–75. af 97 fra lavest (delt plads)" |
+| after | Two stacked muted lines under some titles; metode tie example did not match the pages' wording | One muted line under each title; example in the pages' own format (not re-scored) |
+
+Declined, with reasons: grouping the five Skattestyrelsen rows on metode (each constant keeps its own source link on
+its row); a lighter border on the 404 finder (`field` is the accessible border for every text field); visually
+smaller contents rows on metode phones (would break the 44 px tap targets); the household card height on phones
+(carried to Next: a disclosure for church and advanced options needs usage data first, as round 2 said).
+
+### Checks at the end of round 3
+- Lint 0, typecheck 0, unit 81 passed (1 new: tie position), build ok, e2e 41 passed (4 new: forced colours on the
+  comparator and a kommune page, 404 axe + finder, strips agree with their sentences). Audit unchanged: 30 pairs, 693
+  figures, 25 missing cells, 0 mismatches.
+- No horizontal overflow on any page at 375, 768 or 1440 (screenshot script check); axe 0 serious/critical on `/`
+  (3 states), 2 kommune pages, metode, 404 and the open combobox; tap targets ≥ 44 px.
+- Forced colours checked in Chromium emulation (light and dark contrast themes): bars, strips, the chosen "Voksne"
+  option, the highlighted list option and panel edges stay visible. Reduced motion: no transitions, animations or
+  smooth scrolling (there is no motion to remove).
+- `npx impeccable detect` on `/`, `/kommune/fanoe` and `/metode`: 0 findings (metode measure narrowed to 40rem for a
+  line-length finding).
+- Lighthouse, built with a real-looking `NEXT_PUBLIC_SITE_URL`: 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`,
+  `/kommune/koebenhavn` and `/metode` (LCP 2.0-2.2 s, CLS 0, TBT ≤ 10 ms). First-load JS unchanged at 103 kB shared.
+- Inventory re-checked (`INVENTORY.md`, round 3 row): nothing dropped.
+
+### For a next round (from the final critic pass)
+1. Home-empty on phones is the weakest page (7.5): the household card is about 1.100 px. Test a `<details>` "Flere
+   valg: kirkeskat, skattepligtig indkomst" in the same DOM order, with usage data.
+2. Spacing scores 7-7.5 on every page; a spacing pass on the panels' internal rhythm is the next lever.
+3. Older open items: brand-pack files (`A-mark-on-dark.svg` identical to `A-mark.svg`; dark-tab favicon contrast)
+   need the original pack from Dima; dark mode stays under Next.
+
+## All rounds: summary
+
+Each round had its own critic pass. Round 2's critic scored harder than round 1's: on round 1's final screens it gave
+6 / 7 / 6 where round 1 had ended at 8 / 8 / 8. Round 3 used round 2's critic setup. So the before/after pairs below
+compare within a round; the starting score of each round is the honest baseline for that round.
+
+| Page | Round 1 (before → after) | Round 2 (before → after) | Round 3 (before → after) |
+|---|---|---|---|
+| home-empty | 6 → 8 | 6 → 7 | 7 → 7.5 |
+| home-filled | 6 → 8 | 7 → 8 | 7.5 → 8 |
+| home-missing | 6 → 8 | 6 → 7.5 | 7.5 → 8 |
+| kommune-kbh | 6 → 8 | not in scope | 7 → 8 |
+| kommune-fanoe | 5 → 8 | not in scope | 7 → 8 |
+| metode | 6 → 8 | not in scope | 6.5 → 8 |
+| 404 | 5 → 8 | not in scope | 6 → 8 |
+
+What the three rounds changed, in one line each:
+- **Round 1 (audit and basics):** inventory and reference; the kommune page leads with what a household pays and
+  ranks on it; one sticky names header; one look for missing data; freshness dates on every source line; SEO basics.
+- **Round 2 (the answer):** figures that add up to whole kroner; the total explains itself ("Hvor forskellen kommer
+  fra"); the headline never claims more than was compared; a calmer phone flow.
+- **Round 3 (everything around it):** strips that agree with their sentences (ties, hele landet); normering ranked;
+  one primary action style and an ink focus ring; forced-colours support and 3:1 field borders; metode and 404
+  rebuilt for phones and for recovery; the same block titles on every page.
+
+Every round kept every figure, source line, control and state (`INVENTORY.md` round checks), the audit stayed at 0
+mismatches, and Lighthouse stayed at 99 / 100 / 100 / 100. The 8.5 target was not reached in any round.
