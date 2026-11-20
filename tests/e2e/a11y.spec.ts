@@ -101,3 +101,49 @@ test("reflow at 320 px", async ({ page }) => {
   await fillHousehold(page, { children: ["boernehave"], land: "900000" });
   await noHorizontalScroll(page);
 });
+
+// Round 3: Windows contrast themes drop background colours. The data marks must be redrawn in the system text colour,
+// and chosen states that were only a fill must stay visible.
+test.describe("forced colours", () => {
+  test.use({ forcedColors: "active" });
+  const painted = (loc: import("@playwright/test").Locator) =>
+    loc.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { bg: s.backgroundColor, color: s.color };
+    });
+
+  test("difference bar, axis and the picked option keep their picture", async ({ page }) => {
+    await openPair(page, "101", "147");
+    await fillHousehold(page, { pay: ["500000"], church: [false] });
+    const bar = page.locator('[data-line="kommuneskat"] [data-testid="bar"]');
+    const { bg, color } = await painted(bar);
+    expect(bg).not.toBe("rgba(0, 0, 0, 0)");
+    // Drawn in CanvasText: the same colour as the text around it.
+    expect(bg).toBe(await page.locator('[data-line="kommuneskat"] h3').evaluate((e) => getComputedStyle(e).color));
+    expect(color).toBeTruthy();
+    const picked = page.locator("[data-selected]");
+    await expect(picked).toHaveCount(1);
+    const p = await painted(picked);
+    expect(p.bg).not.toBe(await page.locator("main").evaluate((e) => getComputedStyle(e).backgroundColor));
+  });
+
+  test("kommune page strip dot and national tick stay visible", async ({ page }) => {
+    await page.goto("/kommune/koebenhavn");
+    const dot = page.locator('[data-testid="block-skat"] [data-mark="dot"]').first();
+    expect((await painted(dot)).bg).not.toBe("rgba(0, 0, 0, 0)");
+    const panel = page.getByTestId("block-skat");
+    expect(await panel.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe("1px");
+  });
+});
+
+test("404: axe, tap targets, and the kommune finder goes to the page", async ({ page }) => {
+  await page.goto("/findes-ikke");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Siden findes ikke");
+  await axe(page);
+  await tapTargets(page);
+  await noHorizontalScroll(page);
+  const finder = page.getByRole("combobox", { name: "Find en kommune" });
+  await finder.fill("fan");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/kommune\/fanoe\/?$/);
+});
