@@ -180,6 +180,8 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
     // Round 2 critic: the headline says what the amount covers when a child is left out.
     await expect(page.getByTestId("total-sentence")).toContainText(/billigere om året i skat$|Samme beløb i begge kommuner i skat$/);
+    // The breakdown lists the child too, as left out, so it accounts for everything typed.
+    await expect(page.getByTestId("breakdown-out")).toHaveText(/^Barn 1\s*vuggestue\s*Ikke med i summen$/);
     const taxGap = Math.abs(Math.round((BASE_500K * TAX[a].KOM!) / 100) - Math.round((BASE_500K * TAX[b].KOM!) / 100));
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }
@@ -320,10 +322,14 @@ test("the total explains itself: one breakdown line per compared row, both colum
 
 test("phone bar: the live answer stays in view while the household is typed below the total", async ({ page }) => {
   await openPair(page, "101", "147");
+  // Before any input: a prompt that says where the answer will appear, and takes you to the first field.
+  await page.getByTestId("phone-prompt").click();
+  await expect(page.getByLabel("Voksen 1: løn før skat om året")).toBeFocused();
   await fillHousehold(page, { pay: ["520000"], church: [false] });
   await page.getByTestId("block-normering").scrollIntoViewIfNeeded();
   const bar = page.getByTestId("phone-total");
   await expect(bar).toBeVisible();
   await expect(bar).toContainText("billigere om året");
+  await expect(page.getByTestId("phone-prompt")).toHaveCount(0);
   expect(num((await bar.locator(".num").textContent())!)).toBe(num((await page.getByTestId("total-diff").textContent())!));
 });

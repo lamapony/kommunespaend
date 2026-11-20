@@ -31,11 +31,8 @@ export function KommuneCombobox({
   value,
   onChange,
   tone,
-  aside,
 }: {
   label: string;
-  /** Shown at the end of the label row (outside the label), e.g. the swap button. */
-  aside?: React.ReactNode;
   options: Option[];
   value: string | null;
   onChange: (code: string) => void;
@@ -92,13 +89,10 @@ export function KommuneCombobox({
 
   return (
     <div className="relative">
-      <div className={`mb-1 flex items-end justify-between gap-3 ${aside ? "min-h-11" : ""}`}>
-        <label htmlFor={id} className="flex items-center gap-2 pb-0.5 text-sm font-semibold text-ink">
-          <span aria-hidden="true" className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />
-          {label}
-        </label>
-        {aside}
-      </div>
+      <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
+        <span aria-hidden="true" className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />
+        {label}
+      </label>
       <input
         ref={inputRef}
         id={id}
