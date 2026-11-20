@@ -42,7 +42,15 @@ function rankText(value: Cell, all: Cell[]) {
   // Places counted from the end the label names: low end and high end of the tie group.
   const [first, last] = low ? [r.rank, r.rank + span - 1] : [above + 1, above + span];
   const word = low ? "laveste" : "højeste";
-  const text = span > 3 ? `${first}.\u2013${last}. ${word} af ${r.of} (delt plads)` : `${first}. ${word} af ${r.of}${r.tied ? " (delt plads)" : ""}`;
+  // A wide tie that straddles the middle is neither "laveste" nor "højeste": count it from the bottom and say so.
+  const lo = r.rank;
+  const hi = r.rank + span - 1;
+  const text =
+    span > 3 && lo <= r.of / 2 && hi > r.of / 2
+      ? `${lo}.\u2013${hi}. af ${r.of} fra lavest (delt plads)`
+      : span > 3
+        ? `${first}.\u2013${last}. ${word} af ${r.of} (delt plads)`
+        : `${first}. ${word} af ${r.of}${r.tied ? " (delt plads)" : ""}`;
   return { text, rank: `${r.rank}/${r.of}`, pos: r.pos };
 }
 
@@ -300,7 +308,8 @@ export default async function KommunePage({ params }: Props) {
 
         <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 md:row-span-2">
           <h2 id="h-pasning" className="mb-3 text-lg font-semibold sm:text-xl">
-            Pasning {SOURCES.RES88.period}: forældrebetaling om året
+            Pasning {SOURCES.RES88.period}
+            <span className="block text-sm font-normal text-muted">Forældrebetaling om året</span>
           </h2>
           <StripKey name={k.name} national partial />
           <FigureRows k={k} rows={CARE_ROWS} rank />
@@ -316,7 +325,8 @@ export default async function KommunePage({ params }: Props) {
 
         <section aria-labelledby="h-normering" data-testid="block-normering" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
           <h2 id="h-normering" className="mb-3 text-lg font-semibold sm:text-xl">
-            Normering {SOURCES.BOERN8.period}: børn pr. voksen
+            Normering {SOURCES.BOERN8.period}
+            <span className="block text-sm font-normal text-muted">Børn pr. voksen</span>
           </h2>
           <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
           <StripKey name={k.name} national />

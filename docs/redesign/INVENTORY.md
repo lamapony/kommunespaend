@@ -71,7 +71,7 @@ and swap do nothing; `?a=&b=` is not applied.
 
 ## `/metode`
 Sections (anchors): intro + disclaimer; `#skat` steps with constants (K); `#pasning` + RES88 footnote; `#grundskyld`
-(80 % base, cap not modelled, links to Den juridiske vejledning); `#normering`; `#2027`; `#satser` table of constants
+(80 % base, cap not modelled, links to Den juridiske vejledning); `#normering`; `#placering` (round 3); `#2027` ("2027-priser"); `#satser` table of constants
 with source and verified date; `#kilder` manifest per table (title, period, updated, fetched, link) + licence;
 `#begraensninger`; `#privatliv`.
 
@@ -90,8 +90,8 @@ H1 "Siden findes ikke", one sentence on the address pattern, "Find en kommune" c
 
 Round 3 additions (now part of the inventory): metode section `#placering` (how kommune pages rank, ties, lunch,
 0,0); 404 "Find en kommune" combobox; kommune page normering rank strip and "Sådan placerer vi" links on Pasning and
-Normering; block titles with years on `/` ("Skat 2026", "Pasning 2026: forældrebetaling om året", "Grundskyld 2026",
-"Normering 2025: børn pr. voksen"); forced-colours rendering of all data marks.
+Normering; block titles with years on `/` ("Skat 2026", "Pasning 2026" / "Forældrebetaling om året", "Grundskyld 2026",
+"Normering 2025" / "Børn pr. voksen"); forced-colours rendering of all data marks.
 
 Round 1 additions (now part of the inventory): `<noscript>` note on `/`; `#alle-kommuner` anchor on the list of 98;
 kommune page BreadcrumbList JSON-LD, takst + frokost headline with rank on that figure ("efter takst alene" when the

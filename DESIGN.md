@@ -30,7 +30,7 @@ verb button "Skriv løn" that focuses the first income field; with an answer, th
 "Se summen" (two lines at 375), with an amber ruled "Ikke alt er med" over it when the sum is incomplete. `html` has
 `scroll-padding-bottom: 6rem` so a focused field scrolls clear of the bar. "Byt om" ends the "To kommuner" heading row.
 
-Kommune page: one card per topic in the order Skat, Pasning, Normering, titled "<Topic> <year>: <what>" (Pasning
+Kommune page: one card per topic in the order Skat, Pasning, Normering, titled "<Topic> <year>" with a 15 px muted line saying what is measured (Pasning
 spans two rows from 768 px, where the cards go two-up). Each ranked row, normering included, has a lavest-højest strip
 (dot = the kommune, inset by its radius; 2 px ink tick = hele landet when it is on the same basis; 2 px muted end caps
 so the dot reads against both ends). The first strip of a card names its ends "lavest" / "højest"; the key above
