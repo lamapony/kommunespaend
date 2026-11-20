@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, shownDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
@@ -256,6 +256,29 @@ function answer(result: Comparison, A: Area, B: Area) {
 }
 
 /**
+ * When something the household typed is not in the sum (a missing figure, an unlike child, an unreadable field), the
+ * headline says what the amount covers: "i skat og grundskyld". The one number a person takes away then never claims
+ * more than was compared.
+ */
+function scopeOf(result: Comparison, incomplete: boolean) {
+  return incomplete ? ` i ${inSum(result).toLowerCase()}` : "";
+}
+
+/** The answer as words: "<Cheaper> er <amount> billigere om året[ i ...]". */
+function AnswerSentence({ ans, scope, amountTestId }: { ans: NonNullable<ReturnType<typeof answer>>; scope: string; amountTestId?: string }) {
+  if (ans.amount === 0) return <>Samme beløb i begge kommuner{scope}</>;
+  return (
+    <>
+      <span className={`font-semibold ${ans.tone === "a" ? "text-ka" : "text-kb"}`}>{ans.cheaper!.name}</span> er{" "}
+      <span className="num font-semibold whitespace-nowrap" data-testid={amountTestId}>
+        {kr(ans.amount)}
+      </span>{" "}
+      billigere om året{scope}
+    </>
+  );
+}
+
+/**
  * The two kommune names once, pinned above the result blocks while they scroll, lined up with the two columns of
  * every row (same horizontal padding and gap as the panels), so each row's teal and plum columns are always named.
  */
@@ -292,6 +315,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       .map((l) => l.id.replace(/-frokost$/, "-pasning"))
       .filter((id) => !unlikeIds.has(id)),
   ).size;
+  const scope = scopeOf(result, invalidFields.length > 0 || result.excluded.length > 0);
   return (
     <section
       id="total"
@@ -305,25 +329,20 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <div aria-live="polite">
         {!ans ? (
           <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
-        ) : ans.amount === 0 ? (
-          <p className="mt-2 text-xl font-semibold">Samme beløb i begge kommuner</p>
         ) : (
           <>
-            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl">
-              <span className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</span> er{" "}
-              <span className="num whitespace-nowrap" data-testid="total-diff">
-                {kr(ans.amount)}
-              </span>{" "}
-              billigere om året
+            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
+              <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <p>
+            {/* What each kommune comes to, in the same two columns (and colour rules) as every row below. */}
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <p className="border-l-2 border-ka pl-2">
                 <span className="block text-muted">I alt<span className="sr-only">, {A.name}</span></span>
-                <span className="num text-base font-semibold" data-testid="total-a">{kr(result.totalA)}</span>
+                <span className="num text-lg font-semibold" data-testid="total-a">{kr(result.totalA)}</span>
               </p>
-              <p>
+              <p className="border-l-2 border-kb pl-2">
                 <span className="block text-muted">I alt<span className="sr-only">, {B.name}</span></span>
-                <span className="num text-base font-semibold" data-testid="total-b">{kr(result.totalB)}</span>
+                <span className="num text-lg font-semibold" data-testid="total-b">{kr(result.totalB)}</span>
               </p>
             </div>
           </>
@@ -363,7 +382,62 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
           </p>
         )}
       </div>
+      {ans && <Breakdown result={result} A={A} B={B} />}
     </section>
+  );
+}
+
+/**
+ * Where the yearly difference comes from: one line per compared row (the same figures as the rows below), the
+ * cheaper kommune named in words, then the net. Shown when two or more rows are compared, so a headline that points
+ * one way while the first row points the other is explained before the rows start.
+ */
+function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
+  const rows = result.lines
+    .filter((l) => l.kind !== "frokost" && l.inTotal)
+    .map((l) => ({ l, diff: shownDiff(result, l) as number, onlyTakst: l.kind === "pasning" && !!lunchFor(result, l) && !lunchFor(result, l)!.inTotal }));
+  if (rows.length < 2) return null;
+  const who = (diff: number) =>
+    Math.round(diff) === 0 ? (
+      <span className="text-muted">Samme beløb</span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] ${diff < 0 ? "bg-ka" : "bg-kb"}`} />
+        {diff < 0 ? A.name : B.name}
+      </span>
+    );
+  return (
+    <table className="mt-5 w-full border-collapse text-left text-sm" data-testid="breakdown">
+      <caption className="mb-1 text-left text-sm font-semibold">Hvor forskellen kommer fra</caption>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">Linje</th>
+          <th scope="col">Billigst</th>
+          <th scope="col">Forskel om året</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ l, diff, onlyTakst }) => (
+          <tr key={l.id} className="border-t border-line">
+            <th scope="row" className="py-2 pr-3 font-normal">
+              {l.label}
+              {onlyTakst ? <span className="whitespace-nowrap text-muted"> (kun takst)</span> : null}
+            </th>
+            <td className="py-2 pr-3">{who(diff)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{kr(Math.abs(diff))}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr className="border-t-2 border-ink font-semibold">
+          <th scope="row" className="py-2 pr-3">
+            Samlet
+          </th>
+          <td className="py-2 pr-3">{who(result.total)}</td>
+          <td className="num py-2 text-right whitespace-nowrap">{kr(Math.abs(result.total))}</td>
+        </tr>
+      </tfoot>
+    </table>
   );
 }
 
@@ -385,14 +459,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
       {/* The sentence gets the full width (one line at 375 px for most pairs); the note and "Se summen" share the line under it. */}
       <a href="#total" data-testid="phone-total" className="block min-h-11 text-base text-ink no-underline">
         <span className="block">
-          {ans.amount === 0 ? (
-            "Samme beløb i begge kommuner"
-          ) : (
-            <>
-              <strong className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</strong> er{" "}
-              <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
-            </>
-          )}
+          <AnswerSentence ans={ans} scope={scopeOf(result, incomplete)} />
         </span>
         <span className="flex items-baseline justify-between gap-3 text-sm">
           <span className="text-warn">{incomplete ? "Ikke alt er med i summen" : ""}</span>
@@ -443,7 +510,7 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
         {!same && <span data-testid="bar" className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
         <span className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
       </div>
-      <p className="mt-1.5 text-sm text-ink" data-testid="bar-text">
+      <p className="mt-1.5 text-base text-ink" data-testid="bar-text">
         {same ? (
           "Samme beløb"
         ) : (
@@ -451,7 +518,7 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
             {cheaperA ? A.name : B.name} er <span className="num font-semibold whitespace-nowrap">{kr(Math.abs(diff))}</span> billigere
           </>
         )}
-        {qualifier ? <span className="text-muted"> ({qualifier})</span> : null}
+        {qualifier ? <span className="text-sm text-muted"> ({qualifier})</span> : null}
       </p>
     </div>
   );
@@ -584,23 +651,25 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
 
 /**
  * One side of a care row, built from the model's lines so the figures add up to the bar and the total.
- * - Lunch compared on both sides: main = takst + frokost, sub = the published cells.
- * - Lunch missing on one side: only the takst is compared, on BOTH sides (main = takst); the lunch cell is
- *   shown underneath as "ikke med" or "ikke offentliggjort".
+ * - Lunch compared on both sides: main = takst + frokost, sub = the published cells ("takst X" / "+ frokost Y").
+ * - Lunch adds nothing here (included in the takst, or left out because one side does not publish it): main = the
+ *   published takst itself, sub = only the lunch cell ("inkl. frokost", "frokost Y ikke med", "frokost ikke
+ *   offentliggjort"), so the same amount is not printed twice.
  * - Care type missing on the other side (no comparison): main = what this kommune charges, takst + frokost.
  */
 function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: Area) {
-  // Not compared (lunch in one takst, unknown in the other): the figures stay, but muted, so they do not read as a
-  // verdict next to each other.
-  const muted = care.unlike ? " font-normal text-muted" : "";
+  // Not compared (lunch in one takst, unknown in the other): the figures stay, but smaller and muted, so they do not
+  // read as a verdict next to each other.
+  const muted = care.unlike ? " text-base font-normal text-muted" : "";
   const code = care.series as CareCode;
   const c = care[side];
   if (c.kr === null) return { main: <Fig table="RES88" area={area.code} series={code} value={null} format="kr" missing={MISSING_CARE} />, sub: undefined };
-  if (!lunch) return { main: <Fig table="RES88" area={area.code} series={code} value={c.input} format="kr" />, sub: undefined };
+  const takst = <Fig table="RES88" area={area.code} series={code} value={c.input} format="kr" />;
+  if (!lunch) return { main: takst, sub: undefined };
   const l = lunch[side];
   const lunchCode = lunch.series;
   const lunchCounted = lunch.inTotal || (care.diff === null && l.kr !== null);
-  const amount = c.kr + (lunchCounted ? (l.kr as number) : 0);
+  const added = lunchCounted ? (l.kr as number) : 0;
   const lunchFig =
     l.input === null ? (
       <Fig table="RES88" area={area.code} series={lunchCode} value={null} format="kr" missing={NOT_PUBLISHED} className="lowercase whitespace-nowrap" />
@@ -609,26 +678,35 @@ function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: A
     ) : (
       <Fig table="RES88" area={area.code} series={lunchCode} value={l.input} format="kr" />
     );
-  // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
-  const sub = (
-    <>
-      <span className="block whitespace-nowrap">
-        takst <Fig table="RES88" area={area.code} series={code} value={c.input} format="kr" />
-      </span>
-      <span className="block">
-        {l.input === 0 ? null : lunchCounted ? "+ frokost " : "frokost "}
-        {lunchFig}
-        {!lunchCounted && l.input !== null && l.input !== 0 ? " ikke med" : null}
-      </span>
-    </>
+  const lunchLine = (
+    <span className="block">
+      {l.input === 0 ? null : added ? "+ frokost " : "frokost "}
+      {lunchFig}
+      {!lunchCounted && l.input !== null && l.input !== 0 ? " ikke med" : null}
+    </span>
   );
+  if (!added)
+    return {
+      main: (
+        <span className={`num whitespace-nowrap${muted}`} data-computed={care.id}>
+          {takst}
+        </span>
+      ),
+      sub: lunchLine,
+    };
+  // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
   return {
     main: (
       <span className={`num whitespace-nowrap${muted}`} data-computed={care.id}>
-        {kr(amount)}
+        {kr(c.kr + added)}
       </span>
     ),
-    sub,
+    sub: (
+      <>
+        <span className="block whitespace-nowrap">takst {takst}</span>
+        {lunchLine}
+      </>
+    ),
   };
 }
 
