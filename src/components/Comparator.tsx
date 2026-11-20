@@ -95,18 +95,25 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
           <h2 id="h-kommuner" className="mb-4 text-lg font-semibold">
             To kommuner
           </h2>
-          <div className="space-y-3">
+          {/* "Byt om" sits on the line between the two fields, right-aligned beside the B label, instead of a row of its own. */}
+          <div className="space-y-2">
             <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={(c) => setPair(c, codeB)} />
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setPair(codeB, codeA)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-paper"
-              >
-                <span aria-hidden="true">⇅</span> Byt om
-              </button>
-            </div>
-            <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
+            <KommuneCombobox
+              label="Kommune B"
+              tone="b"
+              options={OPTIONS}
+              value={codeB}
+              onChange={(c) => setPair(codeA, c)}
+              aside={
+                <button
+                  type="button"
+                  onClick={() => setPair(codeB, codeA)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-normal text-ink hover:bg-paper"
+                >
+                  <span aria-hidden="true">⇅</span> Byt om
+                </button>
+              }
+            />
           </div>
         </section>
 
@@ -326,27 +333,31 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <h2 id="h-total" className="mb-1 text-sm font-semibold text-muted">
         Forskel om året
       </h2>
+      {/* Order: the claim, how it is built, what each kommune comes to, then what the sum covers and leaves out. */}
       <div aria-live="polite">
         {!ans ? (
           <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
         ) : (
-          <>
-            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
-              <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
-            </p>
-            {/* What each kommune comes to, in the same two columns (and colour rules) as every row below. */}
-            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <p className="border-l-2 border-ka pl-2">
-                <span className="block text-muted">I alt<span className="sr-only">, {A.name}</span></span>
-                <span className="num text-lg font-semibold" data-testid="total-a">{kr(result.totalA)}</span>
-              </p>
-              <p className="border-l-2 border-kb pl-2">
-                <span className="block text-muted">I alt<span className="sr-only">, {B.name}</span></span>
-                <span className="num text-lg font-semibold" data-testid="total-b">{kr(result.totalB)}</span>
-              </p>
-            </div>
-          </>
+          <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
+            <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
+          </p>
         )}
+      </div>
+      {ans && <Breakdown result={result} A={A} B={B} />}
+      {ans && ans.amount !== 0 && (
+        // What each kommune comes to, in the same two columns (and colour rules) as every row below.
+        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <p className="border-l-2 border-ka pl-2">
+            <span className="block text-muted">I alt i {A.name}</span>
+            <span className="num text-base font-semibold" data-testid="total-a">{kr(result.totalA)}</span>
+          </p>
+          <p className="border-l-2 border-kb pl-2">
+            <span className="block text-muted">I alt i {B.name}</span>
+            <span className="num text-base font-semibold" data-testid="total-b">{kr(result.totalB)}</span>
+          </p>
+        </div>
+      )}
+      <div aria-live="polite">
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
             {inSum(result)} i alt for jeres husstand. Vejledende.
@@ -382,59 +393,70 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
           </p>
         )}
       </div>
-      {ans && <Breakdown result={result} A={A} B={B} />}
     </section>
   );
 }
 
 /**
- * Where the yearly difference comes from: one line per compared row (the same figures as the rows below), the
- * cheaper kommune named in words, then the net. Shown when two or more rows are compared, so a headline that points
- * one way while the first row points the other is explained before the rows start.
+ * Where the yearly difference comes from: one line per compared row (the same figures as the rows below), each amount
+ * in the column of the kommune where that line is cheaper, so both columns add up and the net is their difference.
+ * Shown when two or more rows are compared, so a headline that points one way while the first row points the other is
+ * explained before the rows start.
  */
 function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const rows = result.lines
     .filter((l) => l.kind !== "frokost" && l.inTotal)
-    .map((l) => ({ l, diff: shownDiff(result, l) as number, onlyTakst: l.kind === "pasning" && !!lunchFor(result, l) && !lunchFor(result, l)!.inTotal }));
+    .map((l) => ({ l, diff: Math.round(shownDiff(result, l) as number), onlyTakst: l.kind === "pasning" && !!lunchFor(result, l) && !lunchFor(result, l)!.inTotal }));
   if (rows.length < 2) return null;
-  const who = (diff: number) =>
-    Math.round(diff) === 0 ? (
-      <span className="text-muted">Samme beløb</span>
-    ) : (
-      <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] ${diff < 0 ? "bg-ka" : "bg-kb"}`} />
-        {diff < 0 ? A.name : B.name}
-      </span>
-    );
+  const sumA = rows.reduce((s, r) => s + (r.diff < 0 ? -r.diff : 0), 0);
+  const sumB = rows.reduce((s, r) => s + (r.diff > 0 ? r.diff : 0), 0);
+  const net = Math.round(result.total);
+  const cell = (n: number) => (n ? kr(n) : "");
   return (
-    <table className="mt-5 w-full border-collapse text-left text-sm" data-testid="breakdown">
-      <caption className="mb-1 text-left text-sm font-semibold">Hvor forskellen kommer fra</caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Linje</th>
-          <th scope="col">Billigst</th>
-          <th scope="col">Forskel om året</th>
+    <table className="mt-5 w-full table-fixed border-collapse text-left text-sm" data-testid="breakdown">
+      <caption className="mb-2 text-left text-sm font-semibold">Hvor forskellen kommer fra</caption>
+      <colgroup>
+        <col className="w-[38%]" />
+        <col />
+        <col />
+      </colgroup>
+      <thead>
+        <tr className="align-bottom text-muted">
+          <td />
+          <th scope="col" className="pb-1.5 pl-2 text-right font-normal">
+            Billigere i <span className="font-semibold text-ka">{A.name}</span>
+          </th>
+          <th scope="col" className="pb-1.5 pl-2 text-right font-normal">
+            Billigere i <span className="font-semibold text-kb">{B.name}</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {rows.map(({ l, diff, onlyTakst }) => (
-          <tr key={l.id} className="border-t border-line">
-            <th scope="row" className="py-2 pr-3 font-normal">
+          <tr key={l.id} className="border-t border-line" data-testid="breakdown-row">
+            <th scope="row" className="py-2 pr-2 font-normal">
               {l.label}
-              {onlyTakst ? <span className="whitespace-nowrap text-muted"> (kun takst)</span> : null}
+              {onlyTakst ? <span className="block text-xs text-muted">kun takst</span> : null}
             </th>
-            <td className="py-2 pr-3">{who(diff)}</td>
-            <td className="num py-2 text-right whitespace-nowrap">{kr(Math.abs(diff))}</td>
+            <td className="num py-2 pl-2 text-right whitespace-nowrap">{diff < 0 ? kr(-diff) : diff === 0 ? <span className="text-muted">samme</span> : ""}</td>
+            <td className="num py-2 pl-2 text-right whitespace-nowrap">{diff > 0 ? kr(diff) : diff === 0 ? <span className="text-muted">samme</span> : ""}</td>
           </tr>
         ))}
       </tbody>
       <tfoot>
-        <tr className="border-t-2 border-ink font-semibold">
-          <th scope="row" className="py-2 pr-3">
-            Samlet
+        <tr className="border-t border-ink">
+          <th scope="row" className="py-2 pr-2 font-normal">
+            I alt billigere
           </th>
-          <td className="py-2 pr-3">{who(result.total)}</td>
-          <td className="num py-2 text-right whitespace-nowrap">{kr(Math.abs(result.total))}</td>
+          <td className="num py-2 pl-2 text-right whitespace-nowrap" data-testid="breakdown-sum-a">{cell(sumA)}</td>
+          <td className="num py-2 pl-2 text-right whitespace-nowrap" data-testid="breakdown-sum-b">{cell(sumB)}</td>
+        </tr>
+        <tr className="border-t-2 border-ink font-semibold" data-testid="breakdown-net">
+          <th scope="row" className="py-2 pr-2">
+            Forskel
+          </th>
+          <td className={`num py-2 pl-2 text-right whitespace-nowrap text-ka`}>{net < 0 ? kr(-net) : ""}</td>
+          <td className={`num py-2 pl-2 text-right whitespace-nowrap text-kb`}>{net > 0 ? kr(net) : net === 0 ? <span className="text-muted">samme</span> : ""}</td>
         </tr>
       </tfoot>
     </table>
@@ -456,15 +478,13 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      {/* The sentence gets the full width (one line at 375 px for most pairs); the note and "Se summen" share the line under it. */}
-      <a href="#total" data-testid="phone-total" className="block min-h-11 text-base text-ink no-underline">
-        <span className="block">
+      {/* Two lines at most at 375 px: the balanced sentence (with its scope when something is left out of the sum) beside
+          "Se summen". The scope replaces a separate "not everything is included" note. */}
+      <a href="#total" data-testid="phone-total" className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-3 text-base text-ink no-underline">
+        <span className="text-balance">
           <AnswerSentence ans={ans} scope={scopeOf(result, incomplete)} />
         </span>
-        <span className="flex items-baseline justify-between gap-3 text-sm">
-          <span className="text-warn">{incomplete ? "Ikke alt er med i summen" : ""}</span>
-          <span className="shrink-0 text-muted underline">Se summen</span>
-        </span>
+        <span className="text-sm text-muted underline">Se summen</span>
       </a>
       </div>
     </div>
@@ -692,7 +712,22 @@ function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: A
           {takst}
         </span>
       ),
-      sub: lunchLine,
+      // Both columns say what the figure is ("takst"), so a takst over "frokost ikke offentliggjort" never reads as
+      // a lunch price; the missing lunch rate gets the one missing-data look (amber, 4 px rule).
+      sub:
+        l.input === 0 ? (
+          <span className="block">takst, {lunchFig}</span>
+        ) : l.input === null ? (
+          <>
+            <span className="block">takst</span>
+            <span className="mt-1 block border-l-4 border-warn pl-2 text-warn">frokost {lunchFig}</span>
+          </>
+        ) : (
+          <>
+            <span className="block">takst</span>
+            {lunchLine}
+          </>
+        ),
     };
   // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
   return {

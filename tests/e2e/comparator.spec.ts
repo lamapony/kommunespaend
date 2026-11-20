@@ -289,27 +289,31 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
 
-test("the total explains itself: one breakdown line per compared row, adding up to the headline", async ({ page }) => {
+test("the total explains itself: one breakdown line per compared row, both columns add up to the headline", async ({ page }) => {
   // Round 2 critic: the headline pointed one way and the first row the other, with nothing in between.
   await openPair(page, "101", "147");
   await fillHousehold(page, { pay: ["520000", "410000"], church: [true, false], children: ["vuggestue", "boernehave"], land: "1500000" });
   await page.locator("body").click({ position: { x: 1, y: 1 } });
-  const rows = page.getByTestId("breakdown").locator("tbody tr");
+  const table = page.getByTestId("breakdown");
+  const rows = page.getByTestId("breakdown-row");
   const lines = page.getByTestId("line");
   await expect(rows).toHaveCount(await lines.count());
-  let signed = 0;
+  const sums = [0, 0];
   for (let i = 0; i < (await rows.count()); i++) {
-    const cells = rows.nth(i).locator("td");
-    const amount = num((await cells.nth(1).textContent())!);
+    const cells = (await rows.nth(i).locator("td").allTextContents()).map((t) => t.replace(/\u00a0/g, " ").trim());
+    const side = cells[0] ? 0 : 1; // the amount sits in the column of the kommune where the line is cheaper
+    const amount = num(cells[side]);
+    expect(cells[1 - side]).toBe("");
+    sums[side] += amount;
     // Same amount and the same cheaper kommune as the row's own bar sentence.
     const bar = (await lines.nth(i).getByTestId("bar-text").textContent())!.replace(/\u00a0/g, " ");
-    const who = (await cells.nth(0).textContent())!.trim();
-    expect(bar).toContain(`${who} er ${kr(amount)} billigere`);
-    signed += who === nameOf("101") ? -amount : amount;
+    expect(bar).toContain(`${nameOf(side ? "147" : "101")} er ${kr(amount)} billigere`);
   }
+  await expect(table.getByTestId("breakdown-sum-a")).toHaveText(sums[0] ? kr(sums[0]) : "");
+  await expect(table.getByTestId("breakdown-sum-b")).toHaveText(sums[1] ? kr(sums[1]) : "");
   const net = num((await page.getByTestId("total-diff").textContent())!);
-  expect(Math.abs(signed)).toBe(net);
-  await expect(page.getByTestId("breakdown").locator("tfoot td").nth(1)).toHaveText(kr(net));
+  expect(Math.abs(sums[0] - sums[1])).toBe(net);
+  await expect(table.getByTestId("breakdown-net")).toContainText(kr(net));
   // Each kommune's "I alt" is the sum of its shown line amounts, and the difference of the two is the headline.
   expect(Math.abs(num((await page.getByTestId("total-a").textContent())!) - num((await page.getByTestId("total-b").textContent())!))).toBe(net);
 });
