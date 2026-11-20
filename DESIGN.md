@@ -13,9 +13,22 @@ The memorable element is the **signed difference bar** on each line: a 12 px tra
 that overhangs it, teal to the left when kommune A is cheaper, plum to the right when kommune B is cheaper, scaled
 to the largest line; the sentence under it is ink with the amount in 600. Everything else is quiet.
 
+**Total panel** (round 2), in this order: the answer sentence (40/600 on desktop; when something the household typed
+is not in the sum it ends with what the amount covers, "... billigere om året i skat og grundskyld"); the table
+"Hvor forskellen kommer fra" (one line per row asked about, each amount in the column "Billigere i <kommune>" where
+that line is cheaper, a row left out of the sum says so in amber in its label cell, then "I alt billigere" per column
+and "Forskel" under a 2 px ink rule, 17/600 in the cheaper kommune's colour; from 640 px the two amount columns are the
+halves of the panel, the same grid as the names header and the rows; shown when two or more rows are listed); "I alt
+i <kommune>" per kommune with the kommune rules (15/600); what the sum covers; amber notes.
+
 The two kommune names appear **once**, in a sticky header above the result column (colour square, name, 4 px rule
 in the kommune colour), lined up with the two columns of every row. No per-card legends. On wide screens the form
 column is sticky too; when it is taller than the window it scrolls until its bottom is in view, then sticks.
+
+Phone bottom bar (fixed, appears when the total panel is out of view): before any input, below `lg`, a prompt with a
+verb button "Skriv løn" that focuses the first income field; with an answer, the balanced answer sentence beside
+"Se summen" (two lines at 375), with an amber ruled "Ikke alt er med" over it when the sum is incomplete. `html` has
+`scroll-padding-bottom: 6rem` so a focused field scrolls clear of the bar. "Byt om" ends the "To kommuner" heading row.
 
 Kommune page: one card per topic in the order Skat, Pasning, Normering (Pasning spans two rows on wide screens).
 Each ranked row has a lavest-højest strip (dot = the kommune, inset by its radius; 2 px ink tick = hele landet when

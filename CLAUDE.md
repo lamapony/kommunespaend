@@ -31,6 +31,16 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   the strip has no national tick there. Lunch not published in this kommune: takst, "kun takst", rank "efter takst alene".
 - One look for missing data everywhere: amber text with a 4 px amber left rule. No dash glyph next to a published 0,0.
 - Source lines carry the date Danmarks Statistik last updated the table ("opdateret ..."): the freshness cue.
+- Figures add up exactly: each kommune's yearly line amount is rounded to whole kroner once (in the model), and every
+  difference and total is a sum of those shown amounts (round 2: 2.863 − 1.790 was stated as 1.074).
+- The total explains itself: under the answer, "Hvor forskellen kommer fra" puts each row's amount in the column of
+  the kommune where it is cheaper ("Billigere i ..."), both columns add up, the net is "Forskel". Rows left out of the
+  sum are listed there too, in amber. No signed numbers, no colour-only direction.
+- The headline never claims more than was compared: when something typed is not in the sum, the sentence ends with
+  what it covers ("... om året i skat og grundskyld"), on the panel and on the phone bar.
+- Care cells always say what the figure is ("takst", "takst, inkl. frokost"); the same amount is never printed twice
+  in one cell; a missing lunch rate is an amber ruled note under the column, after the kommune rule (rules never nest).
+- Empty state gives a verb, not only an instruction ("Skriv jeres løn" focuses the first field).
 - Round reference: ONS Design System rules (docs/redesign/REFERENCE.md); rules only, never its look.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).

@@ -476,16 +476,12 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
       <tbody>
         {rows.map(({ l, diff, onlyTakst }) => (
           <tr key={l.id} className="border-t border-line align-top" data-testid={diff === null ? "breakdown-out" : "breakdown-row"}>
-            <th scope="row" className="py-2 pr-2 font-normal">
+            {/* A left-out row spans the table, so its amber line does not wrap in the narrow label column. */}
+            <th scope="row" colSpan={diff === null ? 3 : undefined} className="py-2 pr-2 font-normal">
               <RowLabel label={l.label} out={diff === null} />
               {onlyTakst ? <span className="block text-xs text-muted">kun takst</span> : null}
             </th>
-            {diff === null ? (
-              <>
-                <td />
-                <td />
-              </>
-            ) : (
+            {diff === null ? null : (
               <>
                 <td className={aCell}>{amount(diff, "a")}</td>
                 <td className={bCell}>{amount(diff, "b")}</td>
@@ -558,7 +554,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
           <AnswerSentence ans={ans} scope={scopeOf(result, incomplete)} />
         </span>
         <span className="text-right text-sm">
-          {incomplete && <span className="block text-warn">Ikke alt er med</span>}
+          {incomplete && <span className="mb-0.5 block border-l-4 border-warn pl-2 text-left text-warn">Ikke alt er med</span>}
           <span className="block text-muted underline">Se summen</span>
         </span>
       </a>

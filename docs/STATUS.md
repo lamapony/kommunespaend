@@ -132,3 +132,14 @@ round log with critic scores (`docs/redesign/ROUNDS.md`).
   (a real dark export needs the original pack; nothing shipped uses it). `favicon-32/64.png` are transparent, so on a
   dark tab without SVG favicon support the mark sits under 3:1 (the approved PNGs were left as approved; the
   apple-touch icon has an opaque paper background).
+
+## Redesign round 2 (PR #6, 2026-11-20)
+Core flow (`/`). Round log with critic scores: `docs/redesign/ROUNDS.md` (home-empty 6 → 7, home-filled 7 → 8,
+home-missing 6 → 7.5 on a stricter critic; 8.5 not reached in 4 iterations).
+- Correctness: line amounts are whole kroner before any difference or total (`docs/MODEL.md` "Whole kroner"); the
+  screen showed kirkeskat 2.863 vs 1.790 kr. as 1.074 kr. cheaper.
+- Result screen: breakdown table "Hvor forskellen kommer fra" in the total panel, scoped headline when something is
+  not in the sum, care cells that say "takst" and never print the same amount twice, verb buttons in the empty state,
+  phone prompt bar before any answer, "Byt om" on the heading row.
+- Tests: lint 0, typecheck 0, unit 80, build ok, e2e 37 (audit unchanged: 30 pairs, 693 figures, 25 missing, 0
+  mismatches). Lighthouse 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`, `/metode` (real-looking site URL).

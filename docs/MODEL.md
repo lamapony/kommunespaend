@@ -104,13 +104,14 @@ Cells as published (PSKAT 2026): København 23,39 / 0,80 / 5,10; Frederiksberg 2
 AM-bidrag 40.000 → personlig indkomst 460.000. Beskæftigelsesfradrag 12,75 % × 500.000 = 63.750 → capped 63.300.
 Jobfradrag 4,5 % × (500.000 − 235.200) = 11.916 → capped 3.100. Skattepligtig 460.000 − 63.300 − 3.100 = 393.600.
 Grundlag 393.600 − 54.100 = 339.500. København 339.500 × 23,39 % = 79.409,05 kr.; Frederiksberg × 24,50 % =
-83.177,50 kr. Difference A − B = −3.768,45 kr. (København is 3.768 kr. cheaper).
+83.177,50 kr. Shown and used as 79.409 and 83.178 kr., so the difference A − B is −3.769 kr. (København is 3.769 kr.
+cheaper; see "Whole kroner" below).
 
 **Case 2. 200.000 kr. gross.** AM 16.000 → 184.000. Beskæftigelsesfradrag 25.500. Jobfradrag 0 (below 235.200).
 Skattepligtig 158.500. Grundlag 104.400.
 
-**Case 3. Advanced mode, skattepligtig 400.000 kr., 23,39 % vs 26,30 %.** Grundlag 345.900. 345.900 × 2,91 % =
-10.065,69 kr.
+**Case 3. Advanced mode, skattepligtig 400.000 kr., 23,39 % vs 26,30 %.** Grundlag 345.900. 80.906,01 kr. vs
+90.971,70 kr., shown as 80.906 and 90.972 kr.: difference 10.066 kr. (unrounded 345.900 × 2,91 % = 10.065,69).
 
 **Case 4. Two adults, 500.000 kr. each, both members.** Grundlag 339.500 each, 679.000 together. Kirkeskat
 København 679.000 × 0,80 % = 5.432 kr.; Frederiksberg × 0,50 % = 3.395 kr. Difference 2.037 kr. If only one adult is
@@ -125,6 +126,12 @@ kommunen" and is excluded. Total = børnehave (27.996 − 25.971) + København's
 
 **Case 7. Grundværdi 2.000.000 kr.** Base 1.600.000. København 5,10 ‰ → 8.160 kr.; Frederiksberg 3,10 ‰ →
 4.960 kr. Difference 3.200 kr.
+
+## Whole kroner (round 2, 2026-11-20)
+Each kommune's yearly amount on a line (kommuneskat, kirkeskat, grundskyld; care and lunch cells are whole kroner
+already) is rounded to whole kroner once, in the model, and every difference, "I alt" and the total are sums of those
+whole-kroner amounts. So the figures on screen always add up: 2.863 kr. against 1.790 kr. is 1.073 kr. cheaper, never
+1.074 kr. from the unrounded amounts. The effect on any difference is at most 1 kr. per line.
 
 ## Tax year
 The constants in `src/lib/constants.ts` are verified for one income year, `RULES_YEAR` (2026). PSKAT rates for any
