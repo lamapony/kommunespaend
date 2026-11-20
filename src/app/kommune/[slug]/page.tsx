@@ -27,25 +27,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 type Row = { label: string; detail?: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; missing?: string; care?: CareCode; lunch?: CareCode; rankGet?: (a: Area) => Cell };
 
-/** "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. Ties say so. */
+/**
+ * "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. A tie of 2-3 kommuner says "(delt
+ * plads)"; a wider tie names the places it spans ("40.-74. laveste af 97"), because one place number cannot describe
+ * a dot drawn at the middle of a 35-place group.
+ */
 function rankText(value: Cell, all: Cell[]) {
   const r = rankOf(value, all);
   if (r === null || value === null) return null;
   const nums = all.filter((v): v is number => v !== null);
-  const fromTop = nums.filter((v) => v > value).length + 1;
-  const low = r.rank <= Math.ceil(r.of / 2);
-  return {
-    text: `${low ? r.rank : fromTop}. ${low ? "laveste" : "højeste"} af ${r.of}${r.tied ? " (delt plads)" : ""}`,
-    rank: `${r.rank}/${r.of}`,
-    pos: r.pos,
-  };
+  const above = nums.filter((v) => v > value).length;
+  const span = nums.length - (r.rank - 1) - above;
+  const low = r.pos <= 0.5;
+  // Places counted from the end the label names: low end and high end of the tie group.
+  const [first, last] = low ? [r.rank, r.rank + span - 1] : [above + 1, above + span];
+  const word = low ? "laveste" : "højeste";
+  const text = span > 3 ? `${first}.\u2013${last}. ${word} af ${r.of} (delt plads)` : `${first}. ${word} af ${r.of}${r.tied ? " (delt plads)" : ""}`;
+  return { text, rank: `${r.rank}/${r.of}`, pos: r.pos };
 }
 
-/** Where a value (e.g. the national figure) falls on the same lowest-highest strip as the 98 kommuner. */
+/** Where a value (e.g. the national figure) falls on the same strip: the same rule as the dots, so equal values meet. */
 function stripPos(value: Cell, all: Cell[]) {
   const nums = all.filter((v): v is number => v !== null);
   if (value === null || nums.length < 2) return null;
-  return nums.filter((v) => v < value).length / (nums.length - 1);
+  return rankOf(value, nums)!.pos;
 }
 
 const diffText = (r: Row, d: number) => {
@@ -284,7 +289,7 @@ export default async function KommunePage({ params }: Props) {
 
       <div className="mt-8 grid gap-6 md:grid-cols-2 md:items-start">
         <section aria-labelledby="h-skat" data-testid="block-skat" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-          <h2 id="h-skat" className="mb-3 text-lg font-semibold">
+          <h2 id="h-skat" className="mb-3 text-lg font-semibold sm:text-xl">
             Skat {SOURCES.PSKAT.period}
           </h2>
           <StripKey name={k.name} national />
@@ -294,7 +299,7 @@ export default async function KommunePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 md:row-span-2">
-          <h2 id="h-pasning" className="mb-3 text-lg font-semibold">
+          <h2 id="h-pasning" className="mb-3 text-lg font-semibold sm:text-xl">
             Pasning {SOURCES.RES88.period}: forældrebetaling om året
           </h2>
           <StripKey name={k.name} national partial />
@@ -310,7 +315,7 @@ export default async function KommunePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="h-normering" data-testid="block-normering" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-          <h2 id="h-normering" className="mb-3 text-lg font-semibold">
+          <h2 id="h-normering" className="mb-3 text-lg font-semibold sm:text-xl">
             Normering {SOURCES.BOERN8.period}: børn pr. voksen
           </h2>
           <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>

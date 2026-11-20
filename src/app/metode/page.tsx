@@ -195,7 +195,7 @@ export default function Metode() {
               {CONSTANTS.map((c) => (
                 <tr key={c.id} className="border-t border-line align-top">
                   <td className="py-2 pr-2 font-semibold sm:font-normal">{c.label} ({c.year})</td>
-                  <td data-label="Værdi" className="num py-2 pr-2 whitespace-nowrap sm:text-right">{valueText(c)}</td>
+                  <td data-label="Værdi" className="num py-2 whitespace-nowrap sm:pr-2 sm:text-right">{valueText(c)}</td>
                   <td data-label="Kilde" className={CHECKED_ONCE ? "py-2" : "py-2 pr-2"}>
                     <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
                       {c.source.name}

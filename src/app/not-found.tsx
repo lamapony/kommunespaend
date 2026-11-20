@@ -9,8 +9,8 @@ export default function NotFound() {
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Siden findes ikke</h1>
         <p className="mt-3 text-base text-muted">
           Adressen er forkert, eller siden er flyttet. Kommunesider har adressen{" "}
-          <code className="font-sans whitespace-nowrap text-ink">/kommune/</code> og navnet med ae, oe og aa for æ, ø og å, fx{" "}
-          <code className="font-sans whitespace-nowrap text-ink">/kommune/koebenhavn</code>.
+          <code className="font-sans font-semibold whitespace-nowrap text-ink">/kommune/</code> og navnet med ae, oe og aa for æ, ø og å, fx{" "}
+          <code className="font-sans font-semibold whitespace-nowrap text-ink">/kommune/koebenhavn</code>.
         </p>
         {/* The likeliest cause is a mistyped kommune address: finding the page by name comes first. */}
         <div className="mt-6 max-w-sm">

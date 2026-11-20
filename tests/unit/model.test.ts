@@ -218,6 +218,8 @@ describe("rankOf", () => {
     expect(rankOf(9, all)).toEqual({ rank: 6, of: 10, tied: true, pos: 7 / 9 });
     expect(rankOf(5, all)!.pos).toBe(4 / 9);
     expect(rankOf(1, all)!.pos).toBe(0);
+    // A value that is not in the list but equals a tie group (hele landet) lands on the same spot as the group.
+    expect(rankOf(9, [1, 2, 3, 4, 5, 9, 9, 9, 9, 9])!.pos).toBe(rankOf(9, all)!.pos);
   });
   it("1 = lowest, ties share the rank, nulls are not ranked", () => {
     expect(rankOf(1, [3, 1, 2, null])).toEqual({ rank: 1, of: 3, tied: false, pos: 0 });
