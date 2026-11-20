@@ -81,3 +81,9 @@ H1 "Siden findes ikke", one sentence, link "Sammenlign to kommuner". Danish, sta
 | Round | Date | Routes | Controls | Figures / source lines | Result |
 |---|---|---|---|---|---|
 | 1 (start) | 2026-11-20 | 4 types, 101 pages + 404 | as above | audit: 30 pairs, 693 figures, 25 missing, 0 mismatches | baseline |
+| 1 (end) | 2026-11-20 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; per-card legends replaced by one sticky names header (same names, same colours); "Se summen" kept on the phone bar | audit unchanged: 30 pairs, 693 figures, 25 missing, 0 mismatches; source lines: 5 on `/`, 3 per kommune page (each now with the DST update date); kommune care rows add a takst + frokost headline, every published cell still shown | nothing dropped |
+
+Round 1 additions (now part of the inventory): `<noscript>` note on `/`; `#alle-kommuner` anchor on the list of 98;
+kommune page BreadcrumbList JSON-LD, takst + frokost headline with rank on that figure ("efter takst alene" when the
+kommune's lunch rate is missing), strip key per card with a national tick; metode "På denne side" contents and a
+"Kontrolleret" column; 404 links to the list and the method page; sitemap `lastModified`.

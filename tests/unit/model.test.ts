@@ -140,7 +140,7 @@ describe("compare", () => {
         expect(care.unlike).toBe("lunch-unlike");
         expect(care.diff).toBeNull();
         expect(care.inTotal).toBe(false);
-        expect([care.a.kr, care.b.kr].sort()).toEqual([37_103, 50_523]); // published takster are kept
+        expect([care.a.kr as number, care.b.kr as number].sort((x, y) => x - y)).toEqual([37_103, 50_523]); // published takster are kept
         expect(lunch.inTotal).toBe(false);
         expect(c.excluded.map((l) => l.id)).toEqual(["barn1-pasning", "barn1-frokost"]);
         // Only the income tax is in the total; no "billigere" verdict from the care takster.

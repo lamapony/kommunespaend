@@ -394,10 +394,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
           )}
           {incomplete && <span className="block text-sm text-warn">Ikke alt er med i summen</span>}
         </span>
-        <span className="sr-only">. Se summen</span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-5 w-5 shrink-0 text-muted">
-          <path d="M3.5 10 8 5.5 12.5 10" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span className="shrink-0 self-end text-sm text-muted underline">Se summen</span>
       </a>
       </div>
     </div>

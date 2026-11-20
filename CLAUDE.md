@@ -25,5 +25,12 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compare that child: both published takster, no bar, no "billigere", and one plain sentence saying why.
 - One bar scale per screen, from the differences the rows show (a care row is takst + frokost), so bar widths can be
   compared across rows.
+- Kommune names once per result screen, in a sticky header aligned with the row columns; never a legend per card.
+- Kommune page care rows lead with what the household pays (takst + frokost) and rank on that same figure among
+  kommuner that publish both; hele landet has no lunch figure, so the national comparison says "Taksten alene" and
+  the strip has no national tick there. Lunch not published in this kommune: takst, "kun takst", rank "efter takst alene".
+- One look for missing data everywhere: amber text with a 4 px amber left rule. No dash glyph next to a published 0,0.
+- Source lines carry the date Danmarks Statistik last updated the table ("opdateret ..."): the freshness cue.
+- Round reference: ONS Design System rules (docs/redesign/REFERENCE.md); rules only, never its look.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).

@@ -23,14 +23,14 @@ const valueText = (c: Constant) =>
       : `${(c.value * 100).toLocaleString("da-DK")} %`;
 
 const TOC: [string, string][] = [
-  ["skat", "Skat"],
+  ["skat", "Kommuneskat og kirkeskat"],
   ["pasning", "Pasning"],
   ["grundskyld", "Grundskyld"],
   ["normering", "Normering"],
   ["2027", "2027"],
-  ["satser", "Faste satser"],
+  ["satser", "Faste satser, vi bruger"],
   ["kilder", "Datakilder"],
-  ["begraensninger", "Begrænsninger"],
+  ["begraensninger", "Kendte begrænsninger"],
   ["privatliv", "Privatliv"],
 ];
 
@@ -50,11 +50,11 @@ export default function Metode() {
         få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
       </p>
 
-      <nav aria-labelledby="h-toc" className="mt-6 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      <nav aria-labelledby="h-toc" className="mt-6 max-w-[60ch] rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
         <h2 id="h-toc" className="text-sm font-semibold text-muted">
           På denne side
         </h2>
-        <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+        <ul className="mt-1 grid grid-cols-2 gap-x-4">
           {TOC.map(([id, label]) => (
             <li key={id}>
               <a href={`#${id}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
@@ -154,7 +154,8 @@ export default function Metode() {
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Sats</th>
                 <th scope="col" className="py-2 pr-2 text-right font-normal">Værdi</th>
-                <th scope="col" className="py-2 font-normal">Kilde</th>
+                <th scope="col" className="py-2 pr-2 font-normal">Kilde</th>
+                <th scope="col" className="py-2 font-normal">Kontrolleret</th>
               </tr>
             </thead>
             <tbody>
@@ -162,11 +163,13 @@ export default function Metode() {
                 <tr key={c.id} className="border-t border-line align-top">
                   <td className="py-2 pr-2 font-semibold sm:font-normal">{c.label} ({c.year})</td>
                   <td data-label="Værdi" className="num py-2 pr-2 whitespace-nowrap sm:text-right">{valueText(c)}</td>
-                  <td data-label="Kilde" className="py-2">
+                  <td data-label="Kilde" className="py-2 pr-2">
                     <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
                       {c.source.name}
                     </a>
-                    , <span className="whitespace-nowrap">kontrolleret {dateDa(c.verifiedOn)}</span>
+                  </td>
+                  <td data-label="Kontrolleret" className="py-2 whitespace-nowrap">
+                    {dateDa(c.verifiedOn)}
                   </td>
                 </tr>
               ))}

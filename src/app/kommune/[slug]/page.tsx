@@ -80,7 +80,7 @@ function RankStrip({ pos, national }: { pos: number; national?: number | null })
 }
 
 /** Once per block, above the rows: how to read the strips. */
-function StripKey({ name, national }: { name: string; national: boolean }) {
+function StripKey({ name, national, partial = false }: { name: string; national: boolean; partial?: boolean }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
       <span className="inline-flex items-center gap-1.5">
@@ -88,7 +88,7 @@ function StripKey({ name, national }: { name: string; national: boolean }) {
       </span>
       {national && (
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet
+          <span className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet{partial ? ", hvor der er et landstal" : ""}
         </span>
       )}
       <span>Lavest til venstre, højest til højre</span>
@@ -265,7 +265,7 @@ export default async function KommunePage({ params }: Props) {
           <h2 id="h-pasning" className="mb-3 text-lg font-semibold">
             Pasning: forældrebetaling om året, {SOURCES.RES88.period}
           </h2>
-          <StripKey name={k.name} national />
+          <StripKey name={k.name} national partial />
           <FigureRows k={k} rows={CARE_ROWS} rank />
           <p className="mt-3 text-sm text-muted">
             Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Placeringen tæller kun kommuner,

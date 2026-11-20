@@ -1,6 +1,6 @@
 # Kommunespænd: status
 
-_Last updated: 2026-11-18 (track ks-mvp, PR #1; review fix passes ks-review-fixes, PR #2, and ks-2-review-fixes)._
+_Last updated: 2026-11-20 (redesign round 1, track ks-redesign-r1, PR #5; earlier: ks-mvp #1, review fixes #2/#3, logo #4)._
 
 ## Done
 - Scaffold mirroring the house blueprint: Next.js 15 App Router, `output: "export"` to `out/`, React 19, TypeScript
@@ -112,3 +112,23 @@ Design loop (changed elements only, strict-designer critic): round 1 7/10, round
 scale, so a lone small difference fills half the track (the amount is always written next to it).
 Tests: lint 0, typecheck 0, data:check ok, unit 79 passed, build 105 pages, e2e 33 passed (audit: 30 pairs incl.
 563/510, 693 figures, 25 missing cells, 0 mismatches; every bar width matches its stated amount).
+
+## Redesign round 1 (PR #5, 2026-11-20)
+Inventory (`docs/redesign/INVENTORY.md`), reference (`docs/redesign/REFERENCE.md`, ONS Design System rules) and the
+round log with critic scores (`docs/redesign/ROUNDS.md`).
+- Live re-check 2026-11-20: L 35 (`oda.ft.dk/api/Sag(106031)`, HTTP 200) still statusid 19 "Betænkning afgivet",
+  Sagstrin unchanged (2. behandling 2026-11-24, 3. behandling 2026-12-03). `L35.checkedOn` moved to 2026-11-20. The
+  2027 box takes the reading dates from `L35.steps` (they were hard-coded in the component).
+- Freshness: every source line now names the date Danmarks Statistik last updated the table; `sitemap.xml` has
+  `lastModified` from those dates and the verified constants (never the build time).
+- SEO: BreadcrumbList JSON-LD on kommune pages. Lighthouse (local, `out/`): with the default domain 98-99 / 100 /
+  100 / 66 (SEO 66 is only `is-crawlable`, the deliberate noindex); built with a real-looking
+  `NEXT_PUBLIC_SITE_URL`: 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`, `/metode`.
+- No-JS: a `<noscript>` note on `/` says which pair is shown and what does not work. 404 links to the comparator,
+  the list of 98 and the method page.
+- Kommune page care rows lead with takst + frokost and rank on it (consistency with the comparator's care rows).
+- `E2E_PORT` overrides the Playwright port (several checkouts on one machine).
+- Open from earlier reviews, not changed here: `docs/brand/A-mark-on-dark.svg` is byte-identical to `A-mark.svg`
+  (a real dark export needs the original pack; nothing shipped uses it). `favicon-32/64.png` are transparent, so on a
+  dark tab without SVG favicon support the mark sits under 3:1 (the approved PNGs were left as approved; the
+  apple-touch icon has an opaque paper background).
