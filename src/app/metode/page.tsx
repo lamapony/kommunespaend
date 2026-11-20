@@ -49,7 +49,7 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 export default function Metode() {
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
-      <div className="max-w-2xl">
+      <div className="max-w-[40rem]">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Metode og kilder</h1>
         <p className="mt-3 text-base text-muted">
           Kommunespænd sammenligner de udgifter, der afhænger af, hvilken kommune man bor i. Alle tal kommer fra Danmarks Statistik, og de
@@ -57,8 +57,8 @@ export default function Metode() {
         </p>
       </div>
 
-      {/* One measure (42rem) for prose, tables and footnotes; from lg the contents sit in a sticky rail to the right. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-12">
+      {/* One measure (40rem, under 80 characters a line) for prose, tables and footnotes; from lg the contents sit in a sticky rail to the right. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-12">
       <nav aria-labelledby="h-toc" className="mt-6 max-w-2xl rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:sticky lg:top-6 lg:order-2 lg:max-w-xs lg:self-start">
         <h2 id="h-toc" className="text-sm font-semibold text-muted">
           På denne side
@@ -74,7 +74,7 @@ export default function Metode() {
         </ol>
       </nav>
 
-      <div className="max-w-2xl space-y-3 text-base leading-relaxed lg:order-1">
+      <div className="max-w-[40rem] space-y-3 text-base leading-relaxed lg:order-1">
         <H2 id="skat">Kommuneskat og kirkeskat</H2>
         <p>
           Satserne er Danmarks Statistiks tabel PSKAT (kommunal udskrivningsprocent og kirkeskatteprocent). For hver voksen regner vi et
@@ -104,7 +104,7 @@ export default function Metode() {
           Beløbet er den fulde takst før søskendetilskud og økonomisk fripladstilskud. Søskendetilskud er ikke med i denne version, fordi det
           beregnes efter fripladstilskud og ud fra kommunens tilskud, som tabellen ikke viser.
         </p>
-        <blockquote className="border-l-4 border-line pl-4 text-sm text-muted">
+        <blockquote className="max-w-[60ch] border-l-4 border-line pl-4 text-sm text-muted">
           Fodnote fra Danmarks Statistik ({res88.table}): {res88.footnote?.text}
         </blockquote>
 
@@ -136,7 +136,7 @@ export default function Metode() {
           Tallet vises ved siden af beløbene og regnes ikke om til kroner.
         </p>
         {/* A long footnote (about 1.000 characters): folded, one tap to read. It is a footnote, not the source line. */}
-        <details className="border-l-4 border-line pl-4 text-sm text-muted">
+        <details className="max-w-[60ch] border-l-4 border-line pl-4 text-sm text-muted">
           <summary className="flex min-h-11 cursor-pointer items-center text-ink underline">Fodnote fra Danmarks Statistik ({boern8.table})</summary>
           <p className="pb-2 whitespace-pre-line">{boern8.footnote?.text?.trim()}</p>
         </details>
