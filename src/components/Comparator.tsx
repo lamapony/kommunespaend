@@ -11,6 +11,7 @@ import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
 import { Info2027 } from "./Info2027";
 import { KrField } from "./KrField";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./ui";
 
 const OPTIONS = KOMMUNER.map((k) => ({ code: k.code, name: k.name }));
 const MAX_CHILDREN = 4;
@@ -206,7 +207,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
               <button
                 type="button"
                 onClick={() => setChildren((xs) => [...xs, "vuggestue"])}
-                className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+                className={`mt-3 ${BTN_SECONDARY}`}
               >
                 Tilføj barn
               </button>
@@ -342,7 +343,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
                 e.preventDefault();
                 field.focus();
               }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink no-underline hover:bg-paper"
+              className={`mt-3 ${BTN_PRIMARY}`}
             >
               Skriv jeres løn
             </a>
@@ -467,10 +468,10 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
         <tr className="align-bottom text-muted">
           <td />
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pr-1.5">
-            Billigere i <span className="block font-semibold text-ka">{A.name}</span>
+            Billigere i <span className="block font-semibold text-ka [overflow-wrap:anywhere] hyphens-auto">{A.name}</span>
           </th>
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pl-1.5">
-            Billigere i <span className="block font-semibold text-kb">{B.name}</span>
+            Billigere i <span className="block font-semibold text-kb [overflow-wrap:anywhere] hyphens-auto">{B.name}</span>
           </th>
         </tr>
       </thead>
@@ -589,6 +590,29 @@ function unlikeGroups(result: Comparison, A: Area, B: Area): [string, string[]][
 function unlikeReason(lunch: Line, A: Area, B: Area) {
   const [incl, unpub] = lunch.a.status === "included" ? [A, B] : [B, A];
   return `I ${incl.name} er frokost med i taksten, men frokosttaksten for ${unpub.name} er ikke offentliggjort, så taksterne dækker ikke det samme.`;
+}
+
+/**
+ * The one amber sentence for a child that is not compared. The unpublished lunch cell is rendered as its audited figure
+ * inside the sentence ("... er ikke offentliggjort ..."), so the row needs no second missing-data note.
+ */
+function UnlikeSentence({ lunch, A, B, lead, sameReasonAbove }: { lunch: Line; A: Area; B: Area; lead: string; sameReasonAbove: boolean }) {
+  const unpub = lunch.a.status === "included" ? B : A;
+  const fig = <Fig table="RES88" area={unpub.code} series={lunch.series} value={null} format="kr" missing={NOT_PUBLISHED} className="lowercase" />;
+  if (sameReasonAbove)
+    return (
+      <>
+        {lead}, af samme grund som ovenfor: frokosttaksten for {unpub.name} er {fig}.
+      </>
+    );
+  const [pre, post] = unlikeReason(lunch, A, B).split("ikke offentliggjort");
+  return (
+    <>
+      {lead}: {pre}
+      {fig}
+      {post}
+    </>
+  );
 }
 
 /** Signed difference bar: grows from the centre towards the cheaper kommune, in that kommune's colour. */
@@ -813,7 +837,9 @@ function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: A
             {lunchLine}
           </>
         ),
-      note: l.input === null ? <>frokost {lunchFig}</> : undefined,
+      // In a row that is not compared (lunch in one takst, unknown in the other) the missing lunch cell is part of the
+      // row's one amber sentence instead, so each child has a single missing-data block.
+      note: l.input === null && !care.unlike ? <>frokost {lunchFig}</> : undefined,
     };
   // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
   return {
@@ -876,8 +902,7 @@ function ChildRow({
     >
       {care.unlike && lunch ? (
         <Excluded>
-          {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}
-          {sameReasonAbove ? ", af samme grund som ovenfor." : `: ${unlikeReason(lunch, A, B)}`}
+          <UnlikeSentence lunch={lunch} A={A} B={B} lead={preview ? "Kan ikke sammenlignes" : "Ikke med i summen"} sameReasonAbove={sameReasonAbove} />
         </Excluded>
       ) : care.diff === null ? (
         <Excluded>
@@ -1040,11 +1065,8 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
         const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];
         return <PairRow key={r.code} label={r.label} A={A} B={B} a={a.main} b={b.main} aNote={a.note} bNote={b.note} />;
       })}
-      {anyZero && (
-        <p className="mt-3 text-sm text-muted">
-          0,0 er det tal, Danmarks Statistik offentliggør.{allNoCare ? " Ifølge taksttabellen RES88 findes pasningstypen ikke i kommunen." : ""}
-        </p>
-      )}
+      {/* A 0,0 where RES88 says the care type does not exist is explained in its cell; any other 0,0 is noted here. */}
+      {anyZero && !allNoCare && <p className="mt-3 text-sm text-muted">0,0 er det tal, Danmarks Statistik offentliggør.</p>}
       <SourceLine source={SOURCES.BOERN8} extra="Opgjort i den kommune, hvor institutionen ligger." />
     </Block>
   );

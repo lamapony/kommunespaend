@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DISCLAIMER } from "@/lib/site";
 import { DATA } from "@/lib/data";
 import { dateDa } from "@/lib/format";
+import { NavLink } from "./NavLink";
 
 // The approved logo mark (direction A, two adjoining squares; docs/brand/A-mark.svg). Same paths as the pack, with the
 // viewBox cropped to the drawing so it sits on the text line; fills come from the ka/kb tokens.
@@ -34,9 +35,7 @@ export function Header() {
           <Wordmark />
         </Link>
         <nav aria-label="Hovedmenu">
-          <Link href="/metode" className="inline-flex min-h-11 items-center px-2 text-sm text-ink underline">
-            Metode og kilder
-          </Link>
+          <NavLink href="/metode">Metode og kilder</NavLink>
         </nav>
       </div>
     </header>
@@ -58,7 +57,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl space-y-2 px-4 py-8 text-sm text-muted sm:px-6">
         <p className="font-semibold text-ink">{DISCLAIMER}</p>
         <p>
-          Tal fra Danmarks Statistik (Statistikbanken), {DATA.licence.name}. Data hentet {dateDa(DATA.sources.PSKAT.fetchedAt)}.
+          Tal fra Danmarks Statistik (Statistikbanken), {DATA.licence.name.replace(/ /g, "\u00a0")}. Data hentet {dateDa(DATA.sources.PSKAT.fetchedAt)}.
           Alt, du skriver, bliver i din browser.
         </p>
         <p>

@@ -36,7 +36,8 @@ export function KommuneCombobox({
   options: Option[];
   value: string | null;
   onChange: (code: string) => void;
-  tone: "a" | "b";
+  /** a = teal (kommune A), b = plum (kommune B), n = neutral (a lookup that is not one of the pair). */
+  tone: "a" | "b" | "n";
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -84,13 +85,13 @@ export function KommuneCombobox({
     }
   }
 
-  const ring = tone === "a" ? "border-ka" : "border-kb";
-  const swatch = tone === "a" ? "bg-ka" : "bg-kb";
+  const ring = tone === "a" ? "border-ka" : tone === "b" ? "border-kb" : "border-field";
+  const swatch = tone === "a" ? "bg-ka" : tone === "b" ? "bg-kb" : null;
 
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
-        <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />
+        {swatch && <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />}
         {label}
       </label>
       <input
@@ -144,7 +145,7 @@ export function KommuneCombobox({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(o)}
               onMouseMove={() => setActive(i)}
-              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-ka-soft" : "bg-kb-soft") : ""} ${o.code === value ? "font-semibold" : ""}`}
+              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-ka-soft" : tone === "b" ? "bg-kb-soft" : "bg-paper") : ""} ${o.code === value ? "font-semibold" : ""}`}
             >
               {o.name}
             </li>

@@ -82,7 +82,8 @@ a {
   text-underline-offset: 0.18em;
 }
 :focus-visible {
-  outline: 3px solid var(--ka);
+  /* Ink, not teal: a teal ring on the plum kommune B field would read as kommune A. */
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -102,7 +103,7 @@ a {
    words, never by colour alone. */
 @media (forced-colors: active) {
   .shadow-panel,
-  a.bg-ka {
+  a.bg-ink {
     border: 1px solid CanvasText;
   }
   [data-mark] {
@@ -134,6 +135,13 @@ a {
     text-align: center;
     padding-block: calc((44px - 1lh) / 2);
     margin-block: calc((44px - 1lh) / -2);
+  }
+}
+
+/* Links inside table cells line up with the cell text (the 44 px tap box would otherwise centre a wrapped link). */
+@layer base {
+  td a:not([class*="min-h"]):not(.sr-only) {
+    text-align: left;
   }
 }
 

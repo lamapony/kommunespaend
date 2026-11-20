@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
+import { BTN_PRIMARY } from "@/components/ui";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
 import { kr, MISSING_CARE, NOT_PUBLISHED } from "@/lib/format";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: openGraph(title, description, `/kommune/${k.slug}`) };
 }
 
-type Row = { label: string; detail?: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; missing?: string; care?: CareCode; lunch?: CareCode };
+type Row = { label: string; detail?: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; missing?: string; care?: CareCode; lunch?: CareCode; rankGet?: (a: Area) => Cell };
 
 /** "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. Ties say so. */
 function rankText(value: Cell, all: Cell[]) {
@@ -49,9 +50,10 @@ function stripPos(value: Cell, all: Cell[]) {
 
 const diffText = (r: Row, d: number) => {
   const n = (x: number, f: number) => Math.abs(x).toLocaleString("da-DK", { minimumFractionDigits: f, maximumFractionDigits: f });
-  const amount =
-    r.format === "pct" ? `${n(d, 2)} procentpoint` : r.format === "promille" ? `${n(d, 2)} promillepoint` : r.format === "ratio" ? `${n(d, 1)}` : kr(Math.abs(d));
-  if (Math.abs(d) < 1e-9) return "lig med hele landet";
+  if (Math.abs(d) < 1e-9) return "samme som hele landet";
+  // Normering: say which way it goes in words ("færre børn pr. voksen"), not only "under/over".
+  if (r.format === "ratio") return `${n(d, 1)} ${d < 0 ? "færre" : "flere"} børn pr. voksen end hele landet`;
+  const amount = r.format === "pct" ? `${n(d, 2)} procentpoint` : r.format === "promille" ? `${n(d, 2)} promillepoint` : kr(Math.abs(d));
   return `${amount} ${d < 0 ? "under" : "over"} hele landet`;
 };
 
@@ -69,17 +71,29 @@ const pays = (r: Row) => (a: Area): Cell => {
 /** Strip position inset by the dot's radius, so the lowest and highest dots sit inside the track. */
 const at = (p: number) => `calc(0.5rem + ${p} * (100% - 1rem))`;
 
-/** Position among the kommuner on one shared scale: lowest on the left, highest on the right; tick = hele landet. */
-function RankStrip({ pos, national }: { pos: number; national?: number | null }) {
+/**
+ * Position among the kommuner on one shared scale: lowest on the left, highest on the right; tick = hele landet. The
+ * track has muted end caps, so the dot's place can be read against both ends. The first strip of a card names its
+ * ends ("lavest", "højest") instead of a key sentence.
+ */
+function RankStrip({ pos, national, ends = false }: { pos: number; national?: number | null; ends?: boolean }) {
   return (
-    <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true" data-mark="track">
-      {national != null && <span data-mark className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
-      <span data-mark="dot" className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+    <div aria-hidden="true">
+      {ends && (
+        <div className="mt-2 flex justify-between text-xs text-muted">
+          <span>lavest</span>
+          <span>højest</span>
+        </div>
+      )}
+      <div className={`relative ${ends ? "mt-1" : "mt-2"} h-3 rounded-[2px] border-x-2 border-muted bg-paper`} data-mark="track">
+        {national != null && <span data-mark className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
+        <span data-mark="dot" className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+      </div>
     </div>
   );
 }
 
-/** Once per block, above the rows: how to read the strips. */
+/** Once per block, above the rows: what the dot and the tick are. */
 function StripKey({ name, national, partial = false }: { name: string; national: boolean; partial?: boolean }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
@@ -91,7 +105,6 @@ function StripKey({ name, national, partial = false }: { name: string; national:
           <span data-mark className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet{partial ? ", hvor der er et landstal" : ""}
         </span>
       )}
-      <span>Lavest til venstre, højest til højre</span>
     </div>
   );
 }
@@ -102,6 +115,8 @@ function Missing({ children }: { children: React.ReactNode }) {
 }
 
 function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) {
+  // The first strip in the card names its ends ("lavest", "højest"); rows without a strip (missing cell) are skipped.
+  let endsShown = false;
   return (
     <div>
       {rows.map((r) => {
@@ -110,13 +125,14 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
         const lunch = r.lunch ? k.care[r.lunch] : undefined;
         // Care with a separate lunch row: rank on what the household pays (takst + frokost) among the kommuner where
         // both cells are published. If this kommune's lunch rate is missing, rank on the takst alone and say so.
+        const zeroNoCare = r.table === "BOERN8" && takst === 0 && !!r.care && k.care[r.care] === null;
         const sumRow = !!r.lunch && lunch !== null && takst !== null;
         const takstOnly = !!r.lunch && lunch === null && takst !== null;
         const value = sumRow ? pays(r)(k) : takst;
-        const rk = rank ? rankText(value, KOMMUNER.map(sumRow ? pays(r) : r.get)) : null;
+        const rankGet = sumRow ? pays(r) : (r.rankGet ?? r.get);
+        const rk = rank && !zeroNoCare ? rankText(value, KOMMUNER.map(rankGet)) : null;
         // The national cell has no lunch figure, so it sits on the strip only when the strip is on the takst.
-        const nPos = rank && !sumRow ? stripPos(n, KOMMUNER.map(r.get)) : null;
-        const zeroNoCare = r.table === "BOERN8" && takst === 0 && r.care && k.care[r.care] === null;
+        const nPos = rank && !sumRow ? stripPos(n, KOMMUNER.map(r.rankGet ?? r.get)) : null;
         return (
           <div key={r.series} className="border-t border-line py-4 first:border-t-0 first:pt-0">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
@@ -168,7 +184,7 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
             )}
             {rk && (
               <>
-                <RankStrip pos={rk.pos} national={nPos} />
+                <RankStrip pos={rk.pos} national={nPos} ends={!endsShown && (endsShown = true)} />
                 <p className="mt-1.5 text-sm" data-rank={rk.rank}>
                   <span className="font-semibold">{rk.text}</span>
                   {takstOnly ? <span className="text-muted"> efter takst alene</span> : null}
@@ -178,7 +194,14 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
             <p className="mt-0.5 text-sm text-muted">
               {!zeroNoCare && takst !== null && n !== null ? (
                 <>
-                  {r.lunch ? "Taksten alene: " : ""}
+                  {/* Hele landet has no lunch figure, so a row that leads with takst + frokost names the takst it compares. */}
+                  {r.lunch && sumRow && lunch !== 0 ? (
+                    <>
+                      Taksten <Fig table={r.table} area={k.code} series={r.series} value={takst} format={r.format} /> er{" "}
+                    </>
+                  ) : r.lunch ? (
+                    "Taksten er "
+                  ) : null}
                   {r.lunch ? diffText(r, takst - n).replace("hele landet", "landets takst") : diffText(r, takst - n)} (
                   <Fig table={r.table} area="000" series={r.series} value={n} format={r.format} />)
                 </>
@@ -208,11 +231,19 @@ const CARE_ROWS: Row[] = [
   { label: "SFO", detail: "6-9 år", table: "RES88", series: "F55", get: (a) => a.care.F55, format: "kr", missing: MISSING_CARE },
 ];
 
-const RATIO_ROWS: Row[] = [
-  { label: "Dagpleje", table: "BOERN8", series: "1", get: (a) => a.ratio["1"], format: "ratio", missing: NOT_PUBLISHED, care: "F47" },
-  { label: "Daginstitution 0-2 år", table: "BOERN8", series: "2", get: (a) => a.ratio["2"], format: "ratio", missing: NOT_PUBLISHED, care: "F03" },
-  { label: "Daginstitution 3-5 år", table: "BOERN8", series: "3", get: (a) => a.ratio["3"], format: "ratio", missing: NOT_PUBLISHED, care: "F50" },
-];
+/** A published 0,0 where the care type does not exist (RES88 '..') is not a ratio, so it is left out of the ranking. */
+const ratioRow = (label: string, series: "1" | "2" | "3", care: CareCode): Row => ({
+  label,
+  table: "BOERN8",
+  series,
+  get: (a) => a.ratio[series],
+  rankGet: (a) => (a.ratio[series] === 0 && a.care[care] === null ? null : a.ratio[series]),
+  format: "ratio",
+  missing: NOT_PUBLISHED,
+  care,
+});
+
+const RATIO_ROWS: Row[] = [ratioRow("Dagpleje", "1", "F47"), ratioRow("Daginstitution 0-2 år", "2", "F03"), ratioRow("Daginstitution 3-5 år", "3", "F50")];
 
 export default async function KommunePage({ params }: Props) {
   const k = bySlug((await params).slug);
@@ -243,14 +274,14 @@ export default async function KommunePage({ params }: Props) {
         <p className="mt-4">
           <Link
             href={`/?a=${k.code}&b=${other}`}
-            className="inline-flex min-h-12 items-center rounded-[10px] bg-ka px-5 text-base font-semibold text-surface no-underline hover:opacity-90"
+            className={BTN_PRIMARY}
           >
             Sammenlign {k.name}
           </Link>
         </p>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 md:items-start">
         <section aria-labelledby="h-skat" data-testid="block-skat" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
           <h2 id="h-skat" className="mb-3 text-lg font-semibold">
             Skat {SOURCES.PSKAT.period}
@@ -261,17 +292,18 @@ export default async function KommunePage({ params }: Props) {
           <SourceLine source={SOURCES.PSKAT} />
         </section>
 
-        <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:row-span-2">
+        <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 md:row-span-2">
           <h2 id="h-pasning" className="mb-3 text-lg font-semibold">
-            Pasning: forældrebetaling om året, {SOURCES.RES88.period}
+            Pasning {SOURCES.RES88.period}: forældrebetaling om året
           </h2>
           <StripKey name={k.name} national partial />
           <FigureRows k={k} rows={CARE_ROWS} rank />
           <p className="mt-3 text-sm text-muted">
-            Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Placeringen tæller kun kommuner,
-            der har pasningstypen. Vuggestue og børnehave placeres efter takst + frokost blandt kommuner, der har offentliggjort begge.
-            Danmarks Statistik offentliggør ingen frokosttakst for hele landet, så der er intet landstal for prisen med frokost:
-            sammenligningen med hele landet gælder taksten alene, og strimlen har ingen streg for hele landet.
+            Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Vuggestue og børnehave placeres efter
+            takst + frokost blandt kommuner, der har offentliggjort begge; for hele landet findes kun taksten.{" "}
+            <Link href="/metode#placering" className="underline">
+              Sådan placerer vi
+            </Link>
           </p>
           <SourceLine source={SOURCES.RES88} />
         </section>
@@ -280,8 +312,9 @@ export default async function KommunePage({ params }: Props) {
           <h2 id="h-normering" className="mb-3 text-lg font-semibold">
             Normering {SOURCES.BOERN8.period}: børn pr. voksen
           </h2>
-          <FigureRows k={k} rows={RATIO_ROWS} rank={false} />
-          <p className="mt-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
+          <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
+          <StripKey name={k.name} national />
+          <FigureRows k={k} rows={RATIO_ROWS} rank />
           <SourceLine source={SOURCES.BOERN8} />
         </section>
       </div>
