@@ -31,15 +31,16 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10">
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mb-6 max-w-2xl sm:mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
           Hvad koster det at bo i den ene kommune frem for den anden?
         </h1>
-        <p className="mt-3 text-base text-muted">
-          Vælg to kommuner og jeres husstand. Du ser forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld, med tal fra
-          Danmarks Statistik.
+        {/* Phones: one short sentence, so the household controls start sooner (the source shows on every block). */}
+        <p className="mt-3 text-sm text-muted sm:text-base">
+          Se forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld for jeres husstand.
+          <span className="hidden sm:inline"> Tal fra Danmarks Statistik.</span>
         </p>
       </div>
       <noscript>

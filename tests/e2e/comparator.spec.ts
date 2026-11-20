@@ -181,7 +181,7 @@ test("lunch included opposite lunch not published: the child is not compared, in
     // Round 2 critic: the headline says what the amount covers when a child is left out.
     await expect(page.getByTestId("total-sentence")).toContainText(/billigere om året i skat$|Samme beløb i begge kommuner i skat$/);
     // The breakdown lists the child too, as left out, so it accounts for everything typed.
-    await expect(page.getByTestId("breakdown-out")).toHaveText(/^Barn 1\s*vuggestue\s*Ikke med i summen$/);
+    await expect(page.getByTestId("breakdown-out")).toHaveText(/^Barn 1\s*vuggestue: ikke med i summen$/);
     const taxGap = Math.abs(Math.round((BASE_500K * TAX[a].KOM!) / 100) - Math.round((BASE_500K * TAX[b].KOM!) / 100));
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }

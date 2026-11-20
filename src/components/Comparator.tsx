@@ -331,7 +331,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       {/* Order: the claim, how it is built, what each kommune comes to, then what the sum covers and leaves out. */}
       <div aria-live="polite">
         {!ans ? (
-          <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+          <>
+            <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+            <a
+              href="#income-0"
+              onClick={(e) => {
+                const field = document.getElementById("income-0");
+                if (!field) return;
+                e.preventDefault();
+                field.focus();
+              }}
+              className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink no-underline hover:bg-paper"
+            >
+              Skriv jeres løn
+            </a>
+          </>
         ) : (
           <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
             <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
@@ -392,9 +406,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   );
 }
 
-/** "Barn 1: vuggestue" as two deliberate lines in a narrow cell: "Barn 1", then a small "vuggestue". */
-function RowLabel({ label }: { label: string }) {
+/**
+ * "Barn 1: vuggestue" as two deliberate lines in a narrow cell: "Barn 1", then a small "vuggestue". A row left out of
+ * the sum says so on that second line, amber with the 4 px rule, at the label's x (its amount cells stay empty).
+ */
+function RowLabel({ label, out }: { label: string; out?: boolean }) {
   const [head, tail] = label.split(": ");
+  if (out)
+    return (
+      <>
+        {tail ? head : label}
+        <span className="mt-0.5 block border-l-4 border-warn pl-2 text-xs text-warn">
+          {tail ? `${tail}: ` : ""}ikke med i summen
+        </span>
+      </>
+    );
   if (!tail) return <>{label}</>;
   return (
     <>
@@ -451,13 +477,14 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
         {rows.map(({ l, diff, onlyTakst }) => (
           <tr key={l.id} className="border-t border-line align-top" data-testid={diff === null ? "breakdown-out" : "breakdown-row"}>
             <th scope="row" className="py-2 pr-2 font-normal">
-              <RowLabel label={l.label} />
+              <RowLabel label={l.label} out={diff === null} />
               {onlyTakst ? <span className="block text-xs text-muted">kun takst</span> : null}
             </th>
             {diff === null ? (
-              <td colSpan={2} className="py-2 pl-2">
-                <span className="block border-l-4 border-warn pl-2 text-warn">Ikke med i summen</span>
-              </td>
+              <>
+                <td />
+                <td />
+              </>
             ) : (
               <>
                 <td className={aCell}>{amount(diff, "a")}</td>
@@ -513,11 +540,10 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
               e.preventDefault();
               field.focus();
             }}
-            className="flex min-h-11 items-center text-sm text-muted no-underline"
+            className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted no-underline"
           >
-            <span>
-              Skriv jeres løn eller tilføj et barn, så ser du <span className="text-ink underline">forskellen om året</span> her.
-            </span>
+            <span>Skriv jeres løn eller tilføj et barn, så ser du forskellen her.</span>
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-ink px-3 font-semibold text-ink">Skriv løn</span>
           </a>
         </div>
       </div>
@@ -526,12 +552,15 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
       {/* Two lines at most at 375 px: the balanced sentence (with its scope when something is left out of the sum) beside
-          "Se summen". The scope replaces a separate "not everything is included" note. */}
+          "Se summen", with the amber "Ikke alt er med" stacked over it when the sum is incomplete. */}
       <a href="#total" data-testid="phone-total" className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-3 text-base text-ink no-underline">
         <span className="text-balance">
           <AnswerSentence ans={ans} scope={scopeOf(result, incomplete)} />
         </span>
-        <span className="text-sm text-muted underline">Se summen</span>
+        <span className="text-right text-sm">
+          {incomplete && <span className="block text-warn">Ikke alt er med</span>}
+          <span className="block text-muted underline">Se summen</span>
+        </span>
       </a>
       </div>
     </div>
