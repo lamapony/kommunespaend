@@ -110,8 +110,14 @@ export type Line = {
   b: Side;
   /** a.kr - b.kr; positive means kommune A costs more. Null when either side is missing. */
   diff: number | null;
-  /** Part of the total only when both sides have a published figure. */
+  /** Part of the total only when both sides have a published figure that prices the same thing. */
   inTotal: boolean;
+  /**
+   * Set when both sides publish a figure but the figures do not price the same service, so the line is left out of
+   * the total. "lunch-unlike": lunch is included in one kommune's takst (RES88 0), while the other kommune does
+   * not publish its lunch rate, so one takst includes lunch and the other may not.
+   */
+  unlike?: "lunch-unlike";
 };
 
 export type Comparison = {
@@ -168,21 +174,23 @@ export function compare(a: Area, b: Area, h: Household): Comparison {
     const n = i + 1;
     const careA = side(a.care[type.code], (v) => v);
     const careB = side(b.care[type.code], (v) => v);
-    lines.push(
-      line(
-        { id: `barn${n}-pasning`, kind: "pasning", label: `Barn ${n}: ${type.label.toLowerCase()}`, detail: type.age, table: "RES88", series: type.code },
-        careA,
-        careB,
-      ),
+    const careLine = line(
+      { id: `barn${n}-pasning`, kind: "pasning", label: `Barn ${n}: ${type.label.toLowerCase()}`, detail: type.age, table: "RES88", series: type.code },
+      careA,
+      careB,
     );
-    if (type.lunch) {
-      // Lunch only means something where the care type exists. If the care rate is missing, so is the lunch line.
-      const la = careA.status === "missing" ? { input: a.care[type.lunch], kr: null, status: "missing" as const } : side(a.care[type.lunch], (v) => v, true);
-      const lb = careB.status === "missing" ? { input: b.care[type.lunch], kr: null, status: "missing" as const } : side(b.care[type.lunch], (v) => v, true);
-      lines.push(
-        line({ id: `barn${n}-frokost`, kind: "frokost", label: `Barn ${n}: frokost`, table: "RES88", series: type.lunch }, la, lb),
-      );
+    if (!type.lunch) {
+      lines.push(careLine);
+      return;
     }
+    // Lunch only means something where the care type exists. If the care rate is missing, so is the lunch line.
+    const la = careA.status === "missing" ? { input: a.care[type.lunch], kr: null, status: "missing" as const } : side(a.care[type.lunch], (v) => v, true);
+    const lb = careB.status === "missing" ? { input: b.care[type.lunch], kr: null, status: "missing" as const } : side(b.care[type.lunch], (v) => v, true);
+    // Lunch included in one takst, lunch rate not published in the other: the two takster do not price the same
+    // thing, so neither "takst + frokost" nor "kun takst" is like with like. The child stays out of the total.
+    const unlike = careLine.inTotal && ((la.status === "included" && lb.status === "missing") || (la.status === "missing" && lb.status === "included"));
+    lines.push(unlike ? { ...careLine, diff: null, inTotal: false, unlike: "lunch-unlike" } : careLine);
+    lines.push(line({ id: `barn${n}-frokost`, kind: "frokost", label: `Barn ${n}: frokost`, table: "RES88", series: type.lunch }, la, lb));
   });
 
   if (h.landValue !== null && Number.isFinite(h.landValue) && h.landValue > 0) {
@@ -204,6 +212,30 @@ export function compare(a: Area, b: Area, h: Household): Comparison {
     totalB: inTotal.reduce((s, l) => s + (l.b.kr as number), 0),
     excluded: lines.filter((l) => !l.inTotal),
   };
+}
+
+/** The lunch line that belongs to a child's care line, if the care type has a separate lunch rate. */
+export function lunchFor(c: Comparison, care: Line): Line | undefined {
+  return c.lines.find((x) => x.id === care.id.replace(/-pasning$/, "-frokost"));
+}
+
+/**
+ * The difference the screen shows for one row: a tax or land line as is; a child's care line together with its
+ * lunch line when the lunch is in the total (takst + frokost on both sides). Null when the row is not compared.
+ */
+export function shownDiff(c: Comparison, l: Line): number | null {
+  return l.kind === "pasning" ? rowDiff(l, lunchFor(c, l)) : l.diff;
+}
+
+/** A child's row: the care difference plus the lunch difference when the lunch is in the total. */
+export function rowDiff(care: Line, lunch: Line | undefined): number | null {
+  if (care.diff === null) return null;
+  return care.diff + (lunch?.inTotal ? (lunch.diff as number) : 0);
+}
+
+/** One bar scale for all rows on screen, from the differences the rows actually show (lunch lines are not rows). */
+export function barScale(cs: Comparison[]): number {
+  return Math.max(1, ...cs.flatMap((c) => c.lines.filter((l) => l.kind !== "frokost").map((l) => Math.abs(shownDiff(c, l) ?? 0))));
 }
 
 /** Rank among all kommuner, 1 = lowest. Ties share the rank ("delt"). Null values are not ranked. */

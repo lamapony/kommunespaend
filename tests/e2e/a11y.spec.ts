@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { fillHousehold, openPair } from "./helpers";
+import { fillHousehold, findKommune, openPair } from "./helpers";
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
@@ -47,6 +47,35 @@ test("axe + tap targets + no overflow: full result with a missing care type", as
   await axe(page);
   await tapTargets(page);
   await noHorizontalScroll(page);
+});
+
+test("axe + tap targets + no overflow: invalid amount and a lunch rate missing in one kommune", async ({ page }) => {
+  await openPair(page, "101", "510");
+  await fillHousehold(page, { pay: ["-50.000"], church: [false], children: ["vuggestue", "boernehave"] });
+  await page.getByLabel(/Grundværdi/).click();
+  await expect(page.getByTestId("kr-invalid")).toBeVisible();
+  await axe(page);
+  await tapTargets(page);
+  await noHorizontalScroll(page);
+});
+
+/**
+ * A missing-cell text in a half-width column must wrap inside its card, not run past it (375 px). The kommune with a
+ * missing care type comes from the extract (Haderslev's dagpleje when it is still '..'), and the cell must show its
+ * missing marker first, so the test cannot pass on a published figure.
+ */
+test("missing-cell text wraps inside its column", async ({ page }) => {
+  const series = "F47";
+  const missing = findKommune((care) => care[series] === null, "510");
+  test.skip(!missing, `no kommune has ${series} '..' in this extract`);
+  const other = findKommune((care) => care[series] !== null, "101", [missing!])!;
+  await openPair(page, other, missing!);
+  const fig = page.locator(`[data-figure="RES88:${missing}:${series}"]`).first();
+  await expect(fig).toHaveAttribute("data-missing", /.*/);
+  await expect(fig).toHaveText("Findes ikke i kommunen");
+  const col = fig.locator("xpath=ancestor::div[contains(@class,'border-l-2')][1]");
+  const [f, c] = await Promise.all([fig.boundingBox(), col.boundingBox()]);
+  expect(f!.x + f!.width).toBeLessThanOrEqual(c!.x + c!.width + 0.5);
 });
 
 test("axe: open combobox list", async ({ page }) => {

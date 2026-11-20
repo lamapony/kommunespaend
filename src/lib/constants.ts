@@ -13,6 +13,13 @@ export type Constant = {
   verifiedOn: string;
 };
 
+/**
+ * The income year the constants below are verified for. PSKAT rates for any other year must not be combined with
+ * these deductions: data:check, a unit test and the client data module all refuse that combination, so a new
+ * PSKAT year needs every constant re-verified (and its `year` changed) before the data can ship.
+ */
+export const RULES_YEAR = 2026;
+
 const SKAT_FRADRAG = {
   name: "Skattestyrelsen: Beskæftigelses- og jobfradrag (LL § 9 J og § 9 K)",
   url: "https://skat.dk/borger/fradrag/arbejdsrelaterede-fradrag/beskaeftigelses-og-jobfradrag",

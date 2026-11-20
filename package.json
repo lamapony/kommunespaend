@@ -14,7 +14,9 @@
     "data:check": "node scripts/check-data.mjs",
     "data:build": "node scripts/build-client-data.mjs",
     "prebuild": "npm run data:build",
-    "pretest": "npm run data:build --silent >/dev/null"
+    "pretest": "npm run data:build --silent >/dev/null",
+    "predev": "npm run data:build --silent",
+    "pretypecheck": "npm run data:build --silent >/dev/null"
   },
   "dependencies": {
     "next": "15.5.29",

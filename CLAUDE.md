@@ -7,6 +7,8 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 ## taste
 - Own identity inside the studio family: teal for kommune A, plum for kommune B. The pair of colours *is* the
   brand; the wordmark is two adjoining squares in those colours before "Kommunespænd". No Lønspænd cobalt.
+- Logo: the approved Recraft mark (direction A, two adjoining squares, approved 18.11.2026, originals in docs/brand)
+  is the mark everywhere (header, favicons, OG card), always next to live Public Sans text, never the outlined wordmark.
 - Cool mineral paper (#F2F5F4), not warm cream; ink is green-black, not pure black.
 - Public Sans (civic, open, tabular figures), self-hosted from src/app/fonts (no font service at build or run time). One family, two weights (400, 600).
 - Main figure on a care row is what the household pays (takst + frokost); the published cells sit underneath, so the figures add up to the sentence.
@@ -17,3 +19,11 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Missing data looks different (amber note), never like a zero.
 - Source line is small and muted but always visible, never behind a tooltip.
 - Light theme only in v1 (fewer contrast pairs to verify); dark mode is listed under Next.
+- Like with like: when a part of a price (lunch) is missing in one kommune, leave it out on both sides and say what
+  was compared ("(kun takst)"), so the row figures, the bar and the total always add up to the same sentence.
+- When "kun takst" is not like with like either (lunch inside one takst, the other kommune's lunch rate unknown), don't
+  compare that child: both published takster, no bar, no "billigere", and one plain sentence saying why.
+- One bar scale per screen, from the differences the rows show (a care row is takst + frokost), so bar widths can be
+  compared across rows.
+- Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
+  message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
