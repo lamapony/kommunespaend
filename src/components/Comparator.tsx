@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
@@ -62,12 +62,32 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
 
+  // Wide screens: the form column sticks while the results scroll. When the form is taller than the window it first
+  // scrolls with the page until its bottom is in view, then sticks there, so no control is ever out of reach.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [stickyTop, setStickyTop] = useState(24);
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => setStickyTop(Math.min(24, window.innerHeight - el.offsetHeight - 24));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
       <form
-        className="space-y-6 lg:col-span-5"
+        ref={formRef}
+        style={{ top: stickyTop }}
+        className="space-y-6 lg:sticky lg:col-span-5 lg:self-start"
         onSubmit={(e) => e.preventDefault()}
         aria-label="Kommuner og husstand"
       >
@@ -203,6 +223,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       </form>
 
       <div className="space-y-6 lg:col-span-7">
+        <Names A={A} B={B} />
         <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
@@ -234,15 +255,24 @@ function answer(result: Comparison, A: Area, B: Area) {
   return { cheaper: result.total < 0 ? A : B, tone: result.total < 0 ? ("a" as const) : ("b" as const), amount: Math.abs(result.total) };
 }
 
-function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean }) {
+/**
+ * The two kommune names once, pinned above the result blocks while they scroll, lined up with the two columns of
+ * every row (same horizontal padding and gap as the panels), so each row's teal and plum columns are always named.
+ */
+function Names({ A, B }: { A: Area; B: Area }) {
   return (
-    <div className={`grid grid-cols-2 gap-3 text-sm ${compact ? "text-muted" : "font-semibold"}`}>
-      <span className={`flex min-w-0 items-center gap-2 border-ka pt-1.5 ${compact ? "border-t-2" : "border-t-4"}`}>
-        <span className="truncate">{A.name}</span>
-      </span>
-      <span className={`flex min-w-0 items-center gap-2 border-kb pt-1.5 ${compact ? "border-t-2" : "border-t-4"}`}>
-        <span className="truncate">{B.name}</span>
-      </span>
+    <div className="sticky top-0 z-20 -mb-3 bg-paper/95 pt-2 pb-3 backdrop-blur" data-testid="names">
+      <div className="grid grid-cols-2 gap-3 px-4 text-sm font-semibold sm:px-6">
+        {[
+          [A, "bg-ka", "border-ka"],
+          [B, "bg-kb", "border-kb"],
+        ].map(([area, bg, border], i) => (
+          <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
+            <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
+            <span className="truncate">{(area as Area).name}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -269,18 +299,17 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       data-testid="total"
       className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6"
     >
-      <h2 id="h-total" className="mb-3 text-sm font-semibold text-muted">
+      <h2 id="h-total" className="mb-1 text-sm font-semibold text-muted">
         Forskel om året
       </h2>
-      <Legend A={A} B={B} />
       <div aria-live="polite">
         {!ans ? (
-          <p className="mt-4 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+          <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
         ) : ans.amount === 0 ? (
-          <p className="mt-4 text-xl font-semibold">Samme beløb i begge kommuner</p>
+          <p className="mt-2 text-xl font-semibold">Samme beløb i begge kommuner</p>
         ) : (
           <>
-            <p className="mt-4 text-xl font-semibold text-balance sm:text-2xl">
+            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl">
               <span className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</span> er{" "}
               <span className="num whitespace-nowrap" data-testid="total-diff">
                 {kr(ans.amount)}
@@ -351,8 +380,8 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   }, []);
   if (!ans || panelVisible) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
-      <div className="mx-auto max-w-6xl">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink no-underline">
         <span>
           {ans.amount === 0 ? (
@@ -372,15 +401,12 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   );
 }
 
-function Block({ id, title, children, testid, A, B }: { id: string; title: string; children: React.ReactNode; testid: string; A: Area; B: Area }) {
+function Block({ id, title, children, testid }: { id: string; title: string; children: React.ReactNode; testid: string; A?: Area; B?: Area }) {
   return (
     <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-      <h2 id={id} className="mb-3 text-lg font-semibold">
+      <h2 id={id} className="mb-3 text-lg font-semibold sm:text-xl">
         {title}
       </h2>
-      <div className="mb-3" aria-hidden="true">
-        <Legend A={A} B={B} compact />
-      </div>
       {children}
     </section>
   );
@@ -409,14 +435,20 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
   const cheaperA = diff < 0;
   const same = Math.round(diff) === 0;
   return (
-    <div className="mt-2">
-      <div className="relative h-2 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
-        <span className="absolute -inset-y-1 left-1/2 w-px bg-ink/40" />
-        {!same && <span data-testid="bar" className={`absolute inset-y-0 rounded-full ${cheaperA ? "right-1/2 bg-ka" : "left-1/2 bg-kb"}`} style={{ width }} />}
+    <div className="mt-3">
+      <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
+        {!same && <span data-testid="bar" className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
+        <span className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
       </div>
-      <p className="mt-1 text-sm text-muted" data-testid="bar-text">
-        {same ? "Samme beløb" : `${cheaperA ? A.name : B.name} er ${kr(Math.abs(diff))} billigere`}
-        {qualifier ? ` (${qualifier})` : null}
+      <p className="mt-1.5 text-sm text-ink" data-testid="bar-text">
+        {same ? (
+          "Samme beløb"
+        ) : (
+          <>
+            {cheaperA ? A.name : B.name} er <span className="num font-semibold whitespace-nowrap">{kr(Math.abs(diff))}</span> billigere
+          </>
+        )}
+        {qualifier ? <span className="text-muted"> ({qualifier})</span> : null}
       </p>
     </div>
   );
@@ -456,9 +488,9 @@ function PairRow({
 }) {
   return (
     <div data-testid={id ? "line" : undefined} data-line={id} className="border-t border-line py-3 first:border-t-0 first:pt-0">
-      <h3 className="text-base font-semibold">
+      <h3 className="text-sm font-semibold">
         {label}
-        {detail ? <span className="font-normal text-muted"> ({detail})</span> : null}
+        {detail ? <span className="font-normal whitespace-nowrap text-muted"> ({detail})</span> : null}
       </h3>
       <div className="mt-1 grid grid-cols-2 gap-3">
         {[
@@ -764,13 +796,9 @@ export function RatioCell({ area, code, care }: { area: Area; code: "1" | "2" | 
   const zeroNoCare = v === 0 && area.care[care] === null;
   if (zeroNoCare)
     return (
-      <>
-        <span aria-hidden="true">–</span>
-        <span className="block text-sm font-normal text-warn">{MISSING_CARE}</span>
-        <span className="block text-sm font-normal text-muted">
-          DST: <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />
-        </span>
-      </>
+      <span className="block border-l-4 border-warn pl-2 text-sm font-normal text-warn">
+        {MISSING_CARE}. Danmarks Statistik viser <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />.
+      </span>
     );
   return <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />;
 }

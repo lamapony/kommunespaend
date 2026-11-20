@@ -30,7 +30,8 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 export default function Metode() {
   return (
-    <main id="main" className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-10">
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <div className="max-w-3xl">
       <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Metode og kilder</h1>
       <p className="mt-3 max-w-[60ch] text-base text-muted">
         Kommunespænd sammenligner de udgifter, der afhænger af, hvilken kommune man bor i. Alle tal kommer fra Danmarks Statistik, og de
@@ -120,25 +121,25 @@ export default function Metode() {
         </p>
 
         <H2 id="satser">Faste satser, vi bruger</H2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div>
+          <table className="stack-sm w-full text-left text-sm">
             <thead>
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Sats</th>
                 <th scope="col" className="py-2 pr-2 text-right font-normal">Værdi</th>
-                <th scope="col" className="py-2 font-normal">Kilde, kontrolleret</th>
+                <th scope="col" className="py-2 font-normal">Kilde</th>
               </tr>
             </thead>
             <tbody>
               {CONSTANTS.map((c) => (
                 <tr key={c.id} className="border-t border-line align-top">
-                  <td className="py-2 pr-2">{c.label} ({c.year})</td>
-                  <td className="num py-2 pr-2 text-right whitespace-nowrap">{valueText(c)}</td>
-                  <td className="py-2">
+                  <td className="py-2 pr-2 font-semibold sm:font-normal">{c.label} ({c.year})</td>
+                  <td data-label="Værdi" className="num py-2 pr-2 whitespace-nowrap sm:text-right">{valueText(c)}</td>
+                  <td data-label="Kilde" className="py-2">
                     <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
                       {c.source.name}
                     </a>
-                    , {dateDa(c.verifiedOn)}
+                    , <span className="whitespace-nowrap">kontrolleret {dateDa(c.verifiedOn)}</span>
                   </td>
                 </tr>
               ))}
@@ -158,8 +159,8 @@ export default function Metode() {
           </a>
           .
         </p>
-        <div className="overflow-x-auto" data-testid="manifest">
-          <table className="w-full text-left text-sm">
+        <div data-testid="manifest">
+          <table className="stack-sm w-full text-left text-sm">
             <thead>
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Tabel</th>
@@ -178,10 +179,10 @@ export default function Metode() {
                     </a>
                     <span className="block text-muted">{s.title}</span>
                   </td>
-                  <td className="py-2 pr-2">{s.period}</td>
-                  <td className="py-2 pr-2">{dateDa(s.updated)}</td>
-                  <td className="py-2 pr-2">{dateDa(s.fetchedAt)}</td>
-                  <td className="num py-2 text-right">
+                  <td data-label="Periode" className="py-2 pr-2">{s.period}</td>
+                  <td data-label="Opdateret af DST" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.updated)}</td>
+                  <td data-label="Hentet" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.fetchedAt)}</td>
+                  <td data-label="Celler (heraf ..)" className="num py-2 whitespace-nowrap sm:text-right">
                     {s.cells} ({s.missing})
                   </td>
                 </tr>
@@ -212,6 +213,7 @@ export default function Metode() {
             Til sammenligningen
           </Link>
         </p>
+      </div>
       </div>
     </main>
   );

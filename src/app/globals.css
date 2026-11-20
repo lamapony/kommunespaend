@@ -100,3 +100,27 @@ a {
     margin-block: calc((44px - 1lh) / -2);
   }
 }
+
+/* Tables that become one block per row on phones: the header row is hidden visually (kept for screen readers) and
+   each cell after the first carries its column name from data-label. */
+@media (max-width: 639px) {
+  table.stack-sm thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.stack-sm tr {
+    display: block;
+    padding-block: 0.5rem;
+  }
+  table.stack-sm td {
+    display: block;
+    padding-block: 0.125rem;
+  }
+  table.stack-sm td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+  }
+}
