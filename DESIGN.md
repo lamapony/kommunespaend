@@ -30,9 +30,25 @@ verb button "Skriv løn" that focuses the first income field; with an answer, th
 "Se summen" (two lines at 375), with an amber ruled "Ikke alt er med" over it when the sum is incomplete. `html` has
 `scroll-padding-bottom: 6rem` so a focused field scrolls clear of the bar. "Byt om" ends the "To kommuner" heading row.
 
-Kommune page: one card per topic in the order Skat, Pasning, Normering (Pasning spans two rows on wide screens).
-Each ranked row has a lavest-højest strip (dot = the kommune, inset by its radius; 2 px ink tick = hele landet when
-it is on the same basis), and one key per card instead of "lavest/højest" under every strip.
+Kommune page: one card per topic in the order Skat, Pasning, Normering, titled "<Topic> <year>" with a 15 px muted line saying what is measured (Pasning
+spans two rows from 768 px, where the cards go two-up). Each ranked row, normering included, has a lavest-højest strip
+(dot = the kommune, inset by its radius; 2 px ink tick = hele landet when it is on the same basis; 2 px muted end caps
+so the dot reads against both ends). The first strip of a card names its ends "lavest" / "højest"; the key above
+names only the dot and the tick. A 0,0 for a care type that does not exist is left out of the normering ranking.
+
+## Actions and focus (round 3)
+- One primary action style on every page (`BTN_PRIMARY` in `src/components/ui.ts`): ink fill, white text, 48 px.
+  Teal and plum stay reserved for kommune A and B, so an action never reads as one of the pair. Secondary actions:
+  ink outline (`BTN_SECONDARY`).
+- Focus ring: 3 px ink, 2 px offset (a teal ring on the plum kommune B field read as kommune A).
+- Header nav marks the current page (`aria-current`, 600, no underline).
+
+## Accessibility modes (round 3)
+- Forced colours (Windows contrast themes): panels and the primary button get a 1 px CanvasText edge; the data marks
+  drawn as backgrounds (difference bars, axis, strip dot and tick, key swatches, kommune squares) carry `data-mark`
+  and are redrawn in CanvasText (tracks as a CanvasText outline); the picked "Voksne" option and the highlighted list
+  option use Highlight. The logo keeps its colours (SVG fills). Amber notes keep their 4 px rule, in CanvasText.
+- Reduced motion: no transitions, animations or smooth scrolling. There is no motion to begin with.
 
 ## Colour (light only in v1)
 | Token | Hex | Use | Contrast |
@@ -42,6 +58,7 @@ it is on the same basis), and one key per card instead of "lavest/højest" under
 | `ink` | `#13201D` | text | 15.3:1 on paper |
 | `muted` | `#4C5C58` | secondary text, source lines | 6.4:1 on paper, 7.0:1 on white |
 | `line` | `#D3DDDA` | borders, axis | decorative |
+| `field` | `#768682` | form field borders (kroner fields, selects, the neutral finder) | 3.8:1 on white, 3.5:1 on paper (WCAG 1.4.11) |
 | `ka` | `#0A6B5C` | kommune A (teal) | 6.4:1 on white |
 | `kb` | `#80366F` | kommune B (plum) | 7.9:1 on white |
 | `ka-soft` / `kb-soft` | `#E2F1EE` / `#F4E6F0` | chip and bar backgrounds | |

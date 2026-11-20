@@ -11,6 +11,7 @@ import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
 import { Info2027 } from "./Info2027";
 import { KrField } from "./KrField";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./ui";
 
 const OPTIONS = KOMMUNER.map((k) => ({ code: k.code, name: k.name }));
 const MAX_CHILDREN = 4;
@@ -124,6 +125,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
               {([1, 2] as const).map((n) => (
                 <label
                   key={n}
+                  data-selected={adults === n || undefined}
                   className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] px-4 text-sm ${adults === n ? "bg-ink font-semibold text-surface" : "text-ink"}`}
                 >
                   <input type="radio" name="adults" className="sr-only" checked={adults === n} onChange={() => setAdults(n)} />
@@ -180,7 +182,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                       id={`child-${i}`}
                       value={c}
                       onChange={(e) => setChildren((xs) => xs.map((x, j) => (j === i ? (e.target.value as CareType) : x)))}
-                      className="block min-h-12 w-full rounded-[10px] border border-line bg-surface px-3 text-base"
+                      className="block min-h-12 w-full rounded-[10px] border border-field bg-surface px-3 text-base"
                     >
                       {CARE_TYPES.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -205,7 +207,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
               <button
                 type="button"
                 onClick={() => setChildren((xs) => [...xs, "vuggestue"])}
-                className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+                className={`mt-3 ${BTN_SECONDARY}`}
               >
                 Tilføj barn
               </button>
@@ -293,7 +295,7 @@ function Names({ A, B }: { A: Area; B: Area }) {
           [B, "bg-kb", "border-kb"],
         ].map(([area, bg, border], i) => (
           <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
-            <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
+            <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
             <span className="truncate">{(area as Area).name}</span>
           </span>
         ))}
@@ -341,7 +343,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
                 e.preventDefault();
                 field.focus();
               }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink no-underline hover:bg-paper"
+              className={`mt-3 ${BTN_PRIMARY}`}
             >
               Skriv jeres løn
             </a>
@@ -458,18 +460,18 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
     <table className="mt-5 w-full table-fixed border-collapse text-left text-sm" data-testid="breakdown">
       <caption className="mb-2 text-left text-sm font-semibold">Hvor forskellen kommer fra</caption>
       <colgroup>
-        <col className="w-[38%] sm:w-[28%]" />
-        <col className="w-[31%] sm:w-[22%]" />
-        <col className="w-[31%] sm:w-1/2" />
+        <col className="w-[34%] sm:w-[28%]" />
+        <col className="w-[33%] sm:w-[22%]" />
+        <col className="w-[33%] sm:w-1/2" />
       </colgroup>
       <thead>
         <tr className="align-bottom text-muted">
           <td />
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pr-1.5">
-            Billigere i <span className="block font-semibold text-ka">{A.name}</span>
+            Billigere i <span className="block font-semibold text-xs text-ka [overflow-wrap:anywhere] sm:text-sm">{A.name}</span>
           </th>
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pl-1.5">
-            Billigere i <span className="block font-semibold text-kb">{B.name}</span>
+            Billigere i <span className="block font-semibold text-xs text-kb [overflow-wrap:anywhere] sm:text-sm">{B.name}</span>
           </th>
         </tr>
       </thead>
@@ -539,7 +541,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
             className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted no-underline"
           >
             <span>Skriv jeres løn eller tilføj et barn, så ser du forskellen her.</span>
-            <span className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-ink px-3 font-semibold text-ink">Skriv løn</span>
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] bg-ink px-3 font-semibold text-surface forced-colors:border forced-colors:border-[CanvasText]">Skriv løn</span>
           </a>
         </div>
       </div>
@@ -563,12 +565,15 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   );
 }
 
-function Block({ id, title, children, testid }: { id: string; title: string; children: React.ReactNode; testid: string; A?: Area; B?: Area }) {
+/** A result block. Titles match the kommune page: "<Topic> <year>", with what is measured as a small line under it. */
+function Block({ id, title, sub, children, testid }: { id: string; title: string; sub?: string; children: React.ReactNode; testid: string; A?: Area; B?: Area }) {
   return (
     <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-      <h2 id={id} className="mb-3 text-lg font-semibold sm:text-xl">
+      <h2 id={id} className={`${sub ? "" : "mb-3 "}text-lg font-semibold sm:text-xl`}>
         {title}
       </h2>
+      {/* One muted line under the title: what is measured and how to read it (never two stacked muted lines). */}
+      {sub ? <p className="mb-3 text-sm text-muted">{sub}</p> : null}
       {children}
     </section>
   );
@@ -590,6 +595,29 @@ function unlikeReason(lunch: Line, A: Area, B: Area) {
   return `I ${incl.name} er frokost med i taksten, men frokosttaksten for ${unpub.name} er ikke offentliggjort, så taksterne dækker ikke det samme.`;
 }
 
+/**
+ * The one amber sentence for a child that is not compared. The unpublished lunch cell is rendered as its audited figure
+ * inside the sentence ("... er ikke offentliggjort ..."), so the row needs no second missing-data note.
+ */
+function UnlikeSentence({ lunch, A, B, lead, sameReasonAbove }: { lunch: Line; A: Area; B: Area; lead: string; sameReasonAbove: boolean }) {
+  const unpub = lunch.a.status === "included" ? B : A;
+  const fig = <Fig table="RES88" area={unpub.code} series={lunch.series} value={null} format="kr" missing={NOT_PUBLISHED} className="lowercase" />;
+  if (sameReasonAbove)
+    return (
+      <>
+        {lead}: frokosttaksten for {unpub.name} er {fig}.
+      </>
+    );
+  const [pre, post] = unlikeReason(lunch, A, B).split("ikke offentliggjort");
+  return (
+    <>
+      {lead}: {pre}
+      {fig}
+      {post}
+    </>
+  );
+}
+
 /** Signed difference bar: grows from the centre towards the cheaper kommune, in that kommune's colour. */
 /** `qualifier` says what is compared when it is not the full price, e.g. "kun takst" when lunch is left out. */
 function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number; A: Area; B: Area; qualifier?: string }) {
@@ -598,9 +626,9 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
   const same = Math.round(diff) === 0;
   return (
     <div className="mt-3">
-      <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
-        {!same && <span data-testid="bar" className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
-        <span className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
+      <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track" data-mark="track">
+        {!same && <span data-testid="bar" data-mark className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
+        <span data-mark className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
       </div>
       <p className="mt-1.5 text-base text-ink" data-testid="bar-text">
         {same ? (
@@ -666,12 +694,18 @@ function PairRow({
         ].map(([sideKey, area, main, sub, note, border]) => (
           // Keyed by side, not kommune code: the same kommune may be picked twice.
           <div key={sideKey as string}>
-            <div className={`border-l-2 pl-2 ${border as string}`}>
+            {main == null ? (
+              // No figure to show (a published 0,0 for a care type that does not exist): only the amber note, so the
+              // kommune rule and the missing-data rule never nest.
               <span className="sr-only">{(area as Area).name}: </span>
-              <span className="block text-lg font-semibold">{main as React.ReactNode}</span>
-              {sub ? <span className="block text-sm text-muted">{sub as React.ReactNode}</span> : null}
-            </div>
-            {note ? <span className="mt-1.5 block border-l-4 border-warn pl-2 text-sm text-warn">{note as React.ReactNode}</span> : null}
+            ) : (
+              <div className={`border-l-2 pl-2 ${border as string}`}>
+                <span className="sr-only">{(area as Area).name}: </span>
+                <span className="block text-lg font-semibold">{main as React.ReactNode}</span>
+                {sub ? <span className="block text-sm text-muted">{sub as React.ReactNode}</span> : null}
+              </div>
+            )}
+            {note ? <span className={`${main == null ? "" : "mt-1.5 "}block border-l-4 border-warn pl-2 text-sm text-warn`}>{note as React.ReactNode}</span> : null}
           </div>
         ))}
       </div>
@@ -721,7 +755,7 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
     .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
   const scale = barScale([result]);
   return (
-    <Block id="h-skat" title="Skat" testid="block-skat" A={A} B={B}>
+    <Block id="h-skat" title={`Skat ${SOURCES.PSKAT.period}`} testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
         <>
           <RateRow label="Kommuneskat" series="KOM" A={A} B={B} />
@@ -806,7 +840,9 @@ function careCells(care: Line, lunch: Line | undefined, side: "a" | "b", area: A
             {lunchLine}
           </>
         ),
-      note: l.input === null ? <>frokost {lunchFig}</> : undefined,
+      // In a row that is not compared (lunch in one takst, unknown in the other) the missing lunch cell is part of the
+      // row's one amber sentence instead, so each child has a single missing-data block.
+      note: l.input === null && !care.unlike ? <>frokost {lunchFig}</> : undefined,
     };
   // Two short lines that never break mid-phrase at 375 px: the takst, then the lunch cell.
   return {
@@ -869,8 +905,7 @@ function ChildRow({
     >
       {care.unlike && lunch ? (
         <Excluded>
-          {preview ? "Kan ikke sammenlignes" : "Ikke med i summen"}
-          {sameReasonAbove ? ", af samme grund som ovenfor." : `: ${unlikeReason(lunch, A, B)}`}
+          <UnlikeSentence lunch={lunch} A={A} B={B} lead={preview ? "Kan ikke sammenlignes" : "Ikke med i summen"} sameReasonAbove={sameReasonAbove} />
         </Excluded>
       ) : care.diff === null ? (
         <Excluded>
@@ -940,8 +975,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const previewScale = barScale(preview.map((p) => p.c));
   const same = sameAsAbove(rows, A, B);
   return (
-    <Block id="h-pasning" title="Pasning om året" testid="block-pasning" A={A} B={B}>
-      <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
+    <Block id="h-pasning" title={`Pasning ${SOURCES.RES88.period}`} sub="Forældrebetaling om året: fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar." testid="block-pasning" A={A} B={B}>
       {cares.length === 0 ? (
         <>
           <p className="mb-3 text-sm">Tilføj et barn i formularen for at regne pasning med i summen.</p>
@@ -980,7 +1014,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
 function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const line = result.lines.find((l) => l.kind === "grundskyld");
   return (
-    <Block id="h-grundskyld" title="Grundskyld" testid="block-grundskyld" A={A} B={B}>
+    <Block id="h-grundskyld" title={`Grundskyld ${SOURCES.PSKAT.period}`} testid="block-grundskyld" A={A} B={B}>
       {line ? (
         <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={barScale([result])} />
       ) : (
@@ -1004,17 +1038,22 @@ const RATIO_ROWS = [
   { code: "3" as const, label: "Daginstitution 3-5 år", care: "F50" as CareCode },
 ];
 
-/** A published 0,0 where RES88 says the care type does not exist: show the cell, muted, with the reason. */
-export function RatioCell({ area, code, care }: { area: Area; code: "1" | "2" | "3"; care: CareCode }) {
+/**
+ * One side of a normering row. A published 0,0 where RES88 says the care type does not exist has no figure line: it
+ * is the column's amber note ("Findes ikke i kommunen. Danmarks Statistik viser 0,0."), the same look as everywhere.
+ */
+function ratioCells(area: Area, code: "1" | "2" | "3", care: CareCode) {
   const v = area.ratio[code];
-  const zeroNoCare = v === 0 && area.care[care] === null;
-  if (zeroNoCare)
-    return (
-      <span className="block border-l-4 border-warn pl-2 text-sm font-normal text-warn">
-        {MISSING_CARE}. Danmarks Statistik viser <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />.
-      </span>
-    );
-  return <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />;
+  if (v === 0 && area.care[care] === null)
+    return {
+      main: null,
+      note: (
+        <>
+          {MISSING_CARE}. Danmarks Statistik viser <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />.
+        </>
+      ),
+    };
+  return { main: <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />, note: undefined };
 }
 
 function RatioBlock({ A, B }: { A: Area; B: Area }) {
@@ -1022,16 +1061,13 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const anyZero = zeros.length > 0;
   const allNoCare = zeros.every((c) => c === null);
   return (
-    <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
-      <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
-      {RATIO_ROWS.map((r) => (
-        <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />} />
-      ))}
-      {anyZero && (
-        <p className="mt-3 text-sm text-muted">
-          0,0 er det tal, Danmarks Statistik offentliggør.{allNoCare ? " Ifølge taksttabellen RES88 findes pasningstypen ikke i kommunen." : ""}
-        </p>
-      )}
+    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}`} sub="Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen." testid="block-normering" A={A} B={B}>
+      {RATIO_ROWS.map((r) => {
+        const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];
+        return <PairRow key={r.code} label={r.label} A={A} B={B} a={a.main} b={b.main} aNote={a.note} bNote={b.note} />;
+      })}
+      {/* A 0,0 where RES88 says the care type does not exist is explained in its cell; any other 0,0 is noted here. */}
+      {anyZero && !allNoCare && <p className="mt-3 text-sm text-muted">0,0 er det tal, Danmarks Statistik offentliggør.</p>}
       <SourceLine source={SOURCES.BOERN8} extra="Opgjort i den kommune, hvor institutionen ligger." />
     </Block>
   );

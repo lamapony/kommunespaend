@@ -71,12 +71,13 @@ and swap do nothing; `?a=&b=` is not applied.
 
 ## `/metode`
 Sections (anchors): intro + disclaimer; `#skat` steps with constants (K); `#pasning` + RES88 footnote; `#grundskyld`
-(80 % base, cap not modelled, links to Den juridiske vejledning); `#normering`; `#2027`; `#satser` table of constants
+(80 % base, cap not modelled, links to Den juridiske vejledning); `#normering`; `#placering` (round 3); `#2027` ("2027-priser"); `#satser` table of constants
 with source and verified date; `#kilder` manifest per table (title, period, updated, fetched, link) + licence;
 `#begraensninger`; `#privatliv`.
 
 ## 404
-H1 "Siden findes ikke", one sentence, link "Sammenlign to kommuner". Danish, static `404.html`.
+H1 "Siden findes ikke", one sentence on the address pattern, "Find en kommune" combobox (round 3), primary button
+"Sammenlign to kommuner", link to the list of all 98. Danish, static `404.html`.
 
 ## Round check
 | Round | Date | Routes | Controls | Figures / source lines | Result |
@@ -84,6 +85,13 @@ H1 "Siden findes ikke", one sentence, link "Sammenlign to kommuner". Danish, sta
 | 1 (start) | 2026-11-20 | 4 types, 101 pages + 404 | as above | audit: 30 pairs, 693 figures, 25 missing, 0 mismatches | baseline |
 | 1 (end) | 2026-11-20 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; per-card legends replaced by one sticky names header (same names, same colours); "Se summen" kept on the phone bar | audit unchanged: 30 pairs, 693 figures, 25 missing, 0 mismatches; source lines: 5 on `/`, 3 per kommune page (each now with the DST update date); kommune care rows add a takst + frokost headline, every published cell still shown | nothing dropped |
 | 2 (end) | 2026-11-20 | same 101 pages + 404 | all controls and states present; "Byt om" moved to the heading row; phone bar note shortened to "Ikke alt er med" (same signal, amber rule), plus the scope in the sentence | audit unchanged: 30 pairs, 693 figures, 25 missing, 0 mismatches; 5 source lines on `/`; care cells where lunch adds nothing show the published takst as the main figure (it was printed twice); every published cell still shown; line amounts now whole kroner before differences (at most 1 kr. per line) | nothing dropped; added breakdown table, scoped headline, empty-state verb buttons |
+
+| 3 (end) | 2026-11-21 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; 404 adds a "Find en kommune" combobox (goes to the kommune page; without JS the list link does the same) and drops its body link to metode (header and footer still link there); header link marks the current page | audit unchanged: 30 pairs, 693 figures, 25 missing cells, 0 mismatches; source lines unchanged (5 on `/`, 3 per kommune page); kommune normering rows gain rank + strip; the pasning note's ranking details moved to metode `#placering` (nothing dropped); metode "Kontrolleret"/"Hentet" dates shown once in a caption while all rows share one date (a column again if they differ); BOERN8 footnote folded in `<details>` (still in the HTML); the left-out child's missing lunch cell moved from a column note into its row sentence (same audited `data-figure`) | nothing dropped; added 404 finder, metode `#placering`, normering ranks |
+
+Round 3 additions (now part of the inventory): metode section `#placering` (how kommune pages rank, ties, lunch,
+0,0); 404 "Find en kommune" combobox; kommune page normering rank strip and "Sådan placerer vi" links on Pasning and
+Normering; block titles with years on `/` ("Skat 2026", "Pasning 2026" / "Forældrebetaling om året", "Grundskyld 2026",
+"Normering 2025" / "Børn pr. voksen"); forced-colours rendering of all data marks.
 
 Round 1 additions (now part of the inventory): `<noscript>` note on `/`; `#alle-kommuner` anchor on the list of 98;
 kommune page BreadcrumbList JSON-LD, takst + frokost headline with rank on that figure ("efter takst alene" when the

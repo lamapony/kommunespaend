@@ -112,3 +112,29 @@ test("unknown path shows the Danish 404", async ({ page }) => {
   expect(res!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Siden findes ikke" })).toBeVisible();
 });
+
+// Round 3 critic: the strip must agree with the sentence under it. Equal values (a tie group, or a kommune equal to
+// hele landet) share one position; a wide tie names the places it spans.
+test("kommune strips: equal to hele landet means dot and tick meet; wide ties name their span", async ({ page }) => {
+  let sawEqual = false;
+  for (const slug of ["koebenhavn", "fanoe", "aarhus", "odense"]) {
+    await page.goto(`/kommune/${slug}`);
+    const rows = await page.locator("[data-mark='track']").evaluateAll((tracks) =>
+      tracks.map((t) => {
+        const row = t.closest("div.border-t, div.py-4")!;
+        const dot = t.querySelector<HTMLElement>("[data-mark='dot']")!;
+        const tick = [...t.querySelectorAll<HTMLElement>("[data-mark]")].find((e) => e.dataset.mark !== "dot");
+        return { text: row.textContent ?? "", rank: row.querySelector("[data-rank]")?.textContent ?? "", dot: dot.style.left, tick: tick?.style.left ?? null };
+      }),
+    );
+    for (const r of rows) {
+      if (/samme som hele landet|lig med hele landet/.test(r.text) && r.tick) {
+        sawEqual = true;
+        expect(r.dot, r.text).toBe(r.tick);
+      }
+      const m = r.rank.match(/^(\d+)\.\u2013(\d+)\. (laveste|højeste)/);
+      if (m) expect(Number(m[2]) - Number(m[1])).toBeGreaterThanOrEqual(3);
+    }
+  }
+  expect(sawEqual, "at least one row equal to hele landet among the sampled pages").toBe(true);
+});

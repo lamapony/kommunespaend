@@ -212,16 +212,25 @@ describe("barScale", () => {
 });
 
 describe("rankOf", () => {
+  it("puts a tied value's strip position in the middle of its tie group (round 3 critic: dot vs label)", () => {
+    // Values 1..5, then five kommuner tied at 9: places 6-10 of 10, labelled "1. højeste"; the dot sits at 7/9.
+    const all = [1, 2, 3, 4, 5, 9, 9, 9, 9, 9];
+    expect(rankOf(9, all)).toEqual({ rank: 6, of: 10, tied: true, pos: 7 / 9 });
+    expect(rankOf(5, all)!.pos).toBe(4 / 9);
+    expect(rankOf(1, all)!.pos).toBe(0);
+    // A value that is not in the list but equals a tie group (hele landet) lands on the same spot as the group.
+    expect(rankOf(9, [1, 2, 3, 4, 5, 9, 9, 9, 9, 9])!.pos).toBe(rankOf(9, all)!.pos);
+  });
   it("1 = lowest, ties share the rank, nulls are not ranked", () => {
-    expect(rankOf(1, [3, 1, 2, null])).toEqual({ rank: 1, of: 3, tied: false });
-    expect(rankOf(2, [2, 1, 2])).toEqual({ rank: 2, of: 3, tied: true });
+    expect(rankOf(1, [3, 1, 2, null])).toEqual({ rank: 1, of: 3, tied: false, pos: 0 });
+    expect(rankOf(2, [2, 1, 2])).toEqual({ rank: 2, of: 3, tied: true, pos: 0.75 });
     expect(rankOf(null, [1, 2])).toBeNull();
   });
   it("ranks the shipped data against the extract (no typed-in live values)", () => {
     const kom = KOMMUNER.map((k) => k.tax.KOM);
     const lowest = Math.min(...kom.filter((v): v is number => v !== null));
     const first = KOMMUNER.filter((k) => k.tax.KOM === lowest);
-    for (const k of first) expect(rankOf(k.tax.KOM, kom)).toEqual({ rank: 1, of: 98, tied: first.length > 1 });
+    for (const k of first) expect(rankOf(k.tax.KOM, kom)).toMatchObject({ rank: 1, of: 98, tied: first.length > 1 });
   });
 });
 

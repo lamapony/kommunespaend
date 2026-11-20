@@ -44,3 +44,12 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Round reference: ONS Design System rules (docs/redesign/REFERENCE.md); rules only, never its look.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- One primary action style on every page: ink fill (`BTN_PRIMARY`). Teal and plum belong to kommune A and B only, so
+  neither the primary button nor the focus ring (3 px ink) is teal.
+- Form field borders use `field` (#768682, 3.8:1), never `line`: a field's edge must pass WCAG 1.4.11.
+- Forced colours: every data mark drawn as a background carries `data-mark` and is redrawn in CanvasText; chosen
+  states that were only a fill use Highlight. No figure's picture may vanish in a contrast theme.
+- A strip agrees with its sentence: tied values sit at the middle of their tie group, hele landet uses the same rule
+  (equal values meet), and a tie wider than 3 names its span ("40.–74. laveste af 97").
+- Same block, same title and size on every page: "<Topic> <year>" with one 15 px muted line under it saying what is measured and how to read it (never two stacked muted lines) ("Pasning 2026" / "Forældrebetaling om året").
+- A row left out of the sum has one amber block: the missing cell sits inside that sentence, not in a second note.

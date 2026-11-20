@@ -1,6 +1,6 @@
 # Kommunespænd: status
 
-_Last updated: 2026-11-20 (redesign round 1, track ks-redesign-r1, PR #5; earlier: ks-mvp #1, review fixes #2/#3, logo #4)._
+_Last updated: 2026-11-21 (redesign round 3, track ks-redesign-r3, PR #7; rounds 1-2 PR #5/#6; earlier: ks-mvp #1, review fixes #2/#3, logo #4)._
 
 ## Done
 - Scaffold mirroring the house blueprint: Next.js 15 App Router, `output: "export"` to `out/`, React 19, TypeScript
@@ -143,3 +143,17 @@ home-missing 6 → 7.5 on a stricter critic; 8.5 not reached in 4 iterations).
   phone prompt bar before any answer, "Byt om" on the heading row.
 - Tests: lint 0, typecheck 0, unit 80, build ok, e2e 37 (audit unchanged: 30 pairs, 693 figures, 25 missing, 0
   mismatches). Lighthouse 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`, `/metode` (real-looking site URL).
+
+## Redesign round 3 (PR #7, 2026-11-21)
+Secondary pages, accessibility and consistency. Round log with critic scores and a summary of all three rounds:
+`docs/redesign/ROUNDS.md` (404 6 → 8, metode 6.5 → 8, kommune pages 7 → 8, home 7-7.5 → 7.5-8; 8.5 not reached in 4
+iterations).
+- Correctness: on kommune pages a tied value's dot sat at the low end of its tie group while the label counted from
+  the top; dots and the hele landet tick now use the middle of the group (`rankOf().pos`), and wide ties name their
+  span. Unit and e2e tests.
+- Accessibility: forced-colours support (marks, chosen states, panel edges; e2e), `field` border token at 3.8:1
+  (WCAG 1.4.11), ink focus ring, reduced motion also stops smooth scrolling, header `aria-current`.
+- Pages: kommune normering ranked with direction words; lunch rows name the takst they compare; metode contents
+  rail, dates once, new `#placering`; 404 kommune finder.
+- Tests: lint 0, typecheck 0, unit 81, build ok, e2e 41 (audit unchanged: 30 pairs, 693 figures, 25 missing, 0
+  mismatches). Lighthouse 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`, `/kommune/koebenhavn`, `/metode`.
