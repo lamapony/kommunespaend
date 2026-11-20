@@ -48,7 +48,7 @@ export function KrField({
             setTouched(true);
             onChange(groupKr(e.target.value));
           }}
-          className={`num block min-h-12 w-full rounded-[10px] border bg-surface px-3 pr-12 text-base ${invalid ? "border-warn" : "border-line"}`}
+          className={`num block min-h-12 w-full rounded-[10px] border bg-surface px-3 pr-12 text-base ${invalid ? "border-warn" : "border-field"}`}
         />
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">
           kr.

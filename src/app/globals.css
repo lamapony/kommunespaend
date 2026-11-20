@@ -7,6 +7,7 @@
   --ink: #13201d;
   --muted: #4c5c58;
   --line: #d3ddda;
+  --field: #768682; /* form field borders: 3.8:1 on white, 3.5:1 on paper (WCAG 1.4.11 needs 3:1) */
   --ka: #0a6b5c;
   --ka-soft: #e2f1ee;
   --kb: #80366f;
@@ -23,6 +24,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-ka: var(--ka);
   --color-ka-soft: var(--ka-soft);
   --color-kb: var(--kb);
@@ -85,9 +87,41 @@ a {
   border-radius: 6px;
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  ::before,
+  ::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forced colours (Windows contrast themes): the browser drops shadows and background colours. Panels and filled
+   buttons keep an edge, and the data marks drawn as backgrounds (difference bars, strip dot and tick, key swatches)
+   are redrawn in the system text colour so no figure's picture disappears. Direction is still carried by side and
+   words, never by colour alone. */
+@media (forced-colors: active) {
+  .shadow-panel,
+  a.bg-ka {
+    border: 1px solid CanvasText;
+  }
+  [data-mark] {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  [data-mark="track"] {
+    background-color: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  [data-mark="dot"] {
+    border-color: Canvas;
+  }
+  /* Chosen states that were only a fill: the picked "Voksne" option and the highlighted list option. */
+  [data-selected],
+  [role="option"][data-active] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
   }
 }
 
@@ -121,15 +155,37 @@ a {
     display: block;
     padding-block: 0.125rem;
   }
-  /* Each stacked cell: its column name as a small label line, then the value. Links keep their 44 px tap area. */
+  /* Each stacked cell: its column name in a small label column, then the value on the same line, so a row reads
+     like a short definition list. Links keep their 44 px tap area. */
   table.stack-sm td a {
     text-align: left;
   }
+  table.stack-sm td[data-label] {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: baseline;
+  }
   table.stack-sm td[data-label]::before {
     content: attr(data-label);
-    display: block;
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     color: var(--muted);
+  }
+  /* Lead-value tables: the second cell (the value) sits right-aligned on the title line, without a label. */
+  table.stack-sm.lead-value tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+  table.stack-sm.lead-value td:nth-child(2) {
+    display: block;
+    text-align: right;
+  }
+  table.stack-sm.lead-value td:nth-child(2)::before {
+    content: none;
+  }
+  table.stack-sm.lead-value td:nth-child(n + 3) {
+    grid-column: 1 / -1;
   }
 }

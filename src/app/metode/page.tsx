@@ -149,7 +149,7 @@ export default function Metode() {
 
         <H2 id="satser">Faste satser, vi bruger</H2>
         <div>
-          <table className="stack-sm w-full text-left text-sm">
+          <table className="stack-sm lead-value w-full text-left text-sm">
             <thead>
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Sats</th>

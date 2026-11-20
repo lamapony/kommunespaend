@@ -124,6 +124,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
               {([1, 2] as const).map((n) => (
                 <label
                   key={n}
+                  data-selected={adults === n || undefined}
                   className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] px-4 text-sm ${adults === n ? "bg-ink font-semibold text-surface" : "text-ink"}`}
                 >
                   <input type="radio" name="adults" className="sr-only" checked={adults === n} onChange={() => setAdults(n)} />
@@ -180,7 +181,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                       id={`child-${i}`}
                       value={c}
                       onChange={(e) => setChildren((xs) => xs.map((x, j) => (j === i ? (e.target.value as CareType) : x)))}
-                      className="block min-h-12 w-full rounded-[10px] border border-line bg-surface px-3 text-base"
+                      className="block min-h-12 w-full rounded-[10px] border border-field bg-surface px-3 text-base"
                     >
                       {CARE_TYPES.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -293,7 +294,7 @@ function Names({ A, B }: { A: Area; B: Area }) {
           [B, "bg-kb", "border-kb"],
         ].map(([area, bg, border], i) => (
           <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
-            <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
+            <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
             <span className="truncate">{(area as Area).name}</span>
           </span>
         ))}
@@ -598,9 +599,9 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
   const same = Math.round(diff) === 0;
   return (
     <div className="mt-3">
-      <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
-        {!same && <span data-testid="bar" className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
-        <span className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
+      <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track" data-mark="track">
+        {!same && <span data-testid="bar" data-mark className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
+        <span data-mark className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
       </div>
       <p className="mt-1.5 text-base text-ink" data-testid="bar-text">
         {same ? (
@@ -666,12 +667,18 @@ function PairRow({
         ].map(([sideKey, area, main, sub, note, border]) => (
           // Keyed by side, not kommune code: the same kommune may be picked twice.
           <div key={sideKey as string}>
-            <div className={`border-l-2 pl-2 ${border as string}`}>
+            {main == null ? (
+              // No figure to show (a published 0,0 for a care type that does not exist): only the amber note, so the
+              // kommune rule and the missing-data rule never nest.
               <span className="sr-only">{(area as Area).name}: </span>
-              <span className="block text-lg font-semibold">{main as React.ReactNode}</span>
-              {sub ? <span className="block text-sm text-muted">{sub as React.ReactNode}</span> : null}
-            </div>
-            {note ? <span className="mt-1.5 block border-l-4 border-warn pl-2 text-sm text-warn">{note as React.ReactNode}</span> : null}
+            ) : (
+              <div className={`border-l-2 pl-2 ${border as string}`}>
+                <span className="sr-only">{(area as Area).name}: </span>
+                <span className="block text-lg font-semibold">{main as React.ReactNode}</span>
+                {sub ? <span className="block text-sm text-muted">{sub as React.ReactNode}</span> : null}
+              </div>
+            )}
+            {note ? <span className={`${main == null ? "" : "mt-1.5 "}block border-l-4 border-warn pl-2 text-sm text-warn`}>{note as React.ReactNode}</span> : null}
           </div>
         ))}
       </div>
@@ -1004,17 +1011,22 @@ const RATIO_ROWS = [
   { code: "3" as const, label: "Daginstitution 3-5 år", care: "F50" as CareCode },
 ];
 
-/** A published 0,0 where RES88 says the care type does not exist: show the cell, muted, with the reason. */
-export function RatioCell({ area, code, care }: { area: Area; code: "1" | "2" | "3"; care: CareCode }) {
+/**
+ * One side of a normering row. A published 0,0 where RES88 says the care type does not exist has no figure line: it
+ * is the column's amber note ("Findes ikke i kommunen. Danmarks Statistik viser 0,0."), the same look as everywhere.
+ */
+function ratioCells(area: Area, code: "1" | "2" | "3", care: CareCode) {
   const v = area.ratio[code];
-  const zeroNoCare = v === 0 && area.care[care] === null;
-  if (zeroNoCare)
-    return (
-      <span className="block border-l-4 border-warn pl-2 text-sm font-normal text-warn">
-        {MISSING_CARE}. Danmarks Statistik viser <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />.
-      </span>
-    );
-  return <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />;
+  if (v === 0 && area.care[care] === null)
+    return {
+      main: null,
+      note: (
+        <>
+          {MISSING_CARE}. Danmarks Statistik viser <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" />.
+        </>
+      ),
+    };
+  return { main: <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />, note: undefined };
 }
 
 function RatioBlock({ A, B }: { A: Area; B: Area }) {
@@ -1024,9 +1036,10 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   return (
     <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
-      {RATIO_ROWS.map((r) => (
-        <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />} />
-      ))}
+      {RATIO_ROWS.map((r) => {
+        const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];
+        return <PairRow key={r.code} label={r.label} A={A} B={B} a={a.main} b={b.main} aNote={a.note} bNote={b.note} />;
+      })}
       {anyZero && (
         <p className="mt-3 text-sm text-muted">
           0,0 er det tal, Danmarks Statistik offentliggør.{allNoCare ? " Ifølge taksttabellen RES88 findes pasningstypen ikke i kommunen." : ""}

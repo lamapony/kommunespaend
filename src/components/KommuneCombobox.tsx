@@ -90,7 +90,7 @@ export function KommuneCombobox({
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
-        <span aria-hidden="true" className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />
+        <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />
         {label}
       </label>
       <input
@@ -138,6 +138,7 @@ export function KommuneCombobox({
               key={o.code}
               id={`${id}-opt-${o.code}`}
               data-index={i}
+              data-active={i === active || undefined}
               role="option"
               aria-selected={o.code === value}
               onMouseDown={(e) => e.preventDefault()}

@@ -72,9 +72,9 @@ const at = (p: number) => `calc(0.5rem + ${p} * (100% - 1rem))`;
 /** Position among the kommuner on one shared scale: lowest on the left, highest on the right; tick = hele landet. */
 function RankStrip({ pos, national }: { pos: number; national?: number | null }) {
   return (
-    <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true">
-      {national != null && <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
-      <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+    <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true" data-mark="track">
+      {national != null && <span data-mark className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
+      <span data-mark="dot" className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
     </div>
   );
 }
@@ -84,11 +84,11 @@ function StripKey({ name, national, partial = false }: { name: string; national:
   return (
     <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
       <span className="inline-flex items-center gap-1.5">
-        <span className="inline-block h-3 w-3 rounded-full bg-ka" /> {name}
+        <span data-mark className="inline-block h-3 w-3 rounded-full bg-ka" /> {name}
       </span>
       {national && (
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet{partial ? ", hvor der er et landstal" : ""}
+          <span data-mark className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet{partial ? ", hvor der er et landstal" : ""}
         </span>
       )}
       <span>Lavest til venstre, højest til højre</span>
