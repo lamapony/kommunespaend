@@ -460,18 +460,18 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
     <table className="mt-5 w-full table-fixed border-collapse text-left text-sm" data-testid="breakdown">
       <caption className="mb-2 text-left text-sm font-semibold">Hvor forskellen kommer fra</caption>
       <colgroup>
-        <col className="w-[38%] sm:w-[28%]" />
-        <col className="w-[31%] sm:w-[22%]" />
-        <col className="w-[31%] sm:w-1/2" />
+        <col className="w-[34%] sm:w-[28%]" />
+        <col className="w-[33%] sm:w-[22%]" />
+        <col className="w-[33%] sm:w-1/2" />
       </colgroup>
       <thead>
         <tr className="align-bottom text-muted">
           <td />
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pr-1.5">
-            Billigere i <span className="block font-semibold text-ka [overflow-wrap:anywhere] hyphens-auto">{A.name}</span>
+            Billigere i <span className="block font-semibold text-xs text-ka [overflow-wrap:anywhere] sm:text-sm">{A.name}</span>
           </th>
           <th scope="col" className="pb-1.5 pl-2 text-right font-normal sm:pl-1.5">
-            Billigere i <span className="block font-semibold text-kb [overflow-wrap:anywhere] hyphens-auto">{B.name}</span>
+            Billigere i <span className="block font-semibold text-xs text-kb [overflow-wrap:anywhere] sm:text-sm">{B.name}</span>
           </th>
         </tr>
       </thead>
@@ -541,7 +541,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
             className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted no-underline"
           >
             <span>Skriv jeres løn eller tilføj et barn, så ser du forskellen her.</span>
-            <span className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-ink px-3 font-semibold text-ink">Skriv løn</span>
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] bg-ink px-3 font-semibold text-surface forced-colors:border forced-colors:border-[CanvasText]">Skriv løn</span>
           </a>
         </div>
       </div>
@@ -602,7 +602,7 @@ function UnlikeSentence({ lunch, A, B, lead, sameReasonAbove }: { lunch: Line; A
   if (sameReasonAbove)
     return (
       <>
-        {lead}, af samme grund som ovenfor: frokosttaksten for {unpub.name} er {fig}.
+        {lead}: frokosttaksten for {unpub.name} er {fig}.
       </>
     );
   const [pre, post] = unlikeReason(lunch, A, B).split("ikke offentliggjort");
@@ -752,7 +752,7 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
     .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
   const scale = barScale([result]);
   return (
-    <Block id="h-skat" title="Skat" testid="block-skat" A={A} B={B}>
+    <Block id="h-skat" title={`Skat ${SOURCES.PSKAT.period}`} testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
         <>
           <RateRow label="Kommuneskat" series="KOM" A={A} B={B} />
@@ -972,7 +972,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const previewScale = barScale(preview.map((p) => p.c));
   const same = sameAsAbove(rows, A, B);
   return (
-    <Block id="h-pasning" title="Pasning om året" testid="block-pasning" A={A} B={B}>
+    <Block id="h-pasning" title={`Pasning ${SOURCES.RES88.period}: forældrebetaling om året`} testid="block-pasning" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
       {cares.length === 0 ? (
         <>
@@ -1012,7 +1012,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
 function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const line = result.lines.find((l) => l.kind === "grundskyld");
   return (
-    <Block id="h-grundskyld" title="Grundskyld" testid="block-grundskyld" A={A} B={B}>
+    <Block id="h-grundskyld" title={`Grundskyld ${SOURCES.PSKAT.period}`} testid="block-grundskyld" A={A} B={B}>
       {line ? (
         <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={barScale([result])} />
       ) : (
@@ -1059,7 +1059,7 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const anyZero = zeros.length > 0;
   const allNoCare = zeros.every((c) => c === null);
   return (
-    <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
+    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}: børn pr. voksen`} testid="block-normering" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
       {RATIO_ROWS.map((r) => {
         const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];

@@ -142,6 +142,7 @@ a {
 @layer base {
   td a:not([class*="min-h"]):not(.sr-only) {
     text-align: left;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -195,5 +196,12 @@ a {
   }
   table.stack-sm.lead-value td:nth-child(n + 3) {
     grid-column: 1 / -1;
+  }
+  /* The source link under the title row runs full width; its column name is obvious there. */
+  table.stack-sm.lead-value td[data-label="Kilde"] {
+    display: block;
+  }
+  table.stack-sm.lead-value td[data-label="Kilde"]::before {
+    content: none;
   }
 }

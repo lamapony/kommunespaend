@@ -199,7 +199,7 @@ test("two children left out for the same reason are named once in the total", as
   await openPair(page, incl!, unpub!);
   await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue", "boernehave"] });
   await expect(page.locator('[data-line="barn2-pasning"]').getByTestId("line-excluded")).toHaveText(
-    `Ikke med i summen, af samme grund som ovenfor: frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort.`,
+    `Ikke med i summen: frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort.`,
     { useInnerText: true },
   );
   await expect(page.getByTestId("excluded-note")).toHaveText(

@@ -37,7 +37,7 @@ function rankText(value: Cell, all: Cell[]) {
   return {
     text: `${low ? r.rank : fromTop}. ${low ? "laveste" : "højeste"} af ${r.of}${r.tied ? " (delt plads)" : ""}`,
     rank: `${r.rank}/${r.of}`,
-    pos: r.of > 1 ? (r.rank - 1) / (r.of - 1) : 0,
+    pos: r.pos,
   };
 }
 
@@ -86,8 +86,9 @@ function RankStrip({ pos, national, ends = false }: { pos: number; national?: nu
         </div>
       )}
       <div className={`relative ${ends ? "mt-1" : "mt-2"} h-3 rounded-[2px] border-x-2 border-muted bg-paper`} data-mark="track">
-        {national != null && <span data-mark className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
         <span data-mark="dot" className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+        {/* The tick is drawn over the dot and overhangs it, so it stays visible when the kommune equals hele landet. */}
+        {national != null && <span data-mark className="absolute -inset-y-1.5 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
       </div>
     </div>
   );
@@ -315,6 +316,12 @@ export default async function KommunePage({ params }: Props) {
           <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
           <StripKey name={k.name} national />
           <FigureRows k={k} rows={RATIO_ROWS} rank />
+          <p className="mt-3 text-sm text-muted">
+            Kommuner uden pasningstypen (0,0) er ikke med i placeringen.{" "}
+            <Link href="/metode#placering" className="underline">
+              Sådan placerer vi
+            </Link>
+          </p>
           <SourceLine source={SOURCES.BOERN8} />
         </section>
       </div>

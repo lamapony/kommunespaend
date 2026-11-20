@@ -244,10 +244,15 @@ export function barScale(cs: Comparison[]): number {
 }
 
 /** Rank among all kommuner, 1 = lowest. Ties share the rank ("delt"). Null values are not ranked. */
-export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; tied: boolean } | null {
+export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; tied: boolean; pos: number } | null {
   if (value === null) return null;
   const nums = all.filter((v): v is number => v !== null);
-  const rank = nums.filter((v) => v < value).length + 1;
-  const tied = nums.filter((v) => v === value).length > 1;
-  return { rank, of: nums.length, tied };
+  const below = nums.filter((v) => v < value).length;
+  const above = nums.filter((v) => v > value).length;
+  const rank = below + 1;
+  const tied = nums.length - below - above > 1;
+  // Position on a lowest-highest strip (0..1). A tie group spans places below+1 .. of-above; the dot sits at its
+  // middle, so it agrees with the label whether that counts from the bottom ("3. laveste") or the top ("15. højeste").
+  const pos = nums.length > 1 ? (below + (nums.length - 1 - above)) / 2 / (nums.length - 1) : 0;
+  return { rank, of: nums.length, tied, pos };
 }

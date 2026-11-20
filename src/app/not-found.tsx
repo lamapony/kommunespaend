@@ -9,30 +9,23 @@ export default function NotFound() {
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Siden findes ikke</h1>
         <p className="mt-3 text-base text-muted">
           Adressen er forkert, eller siden er flyttet. Kommunesider har adressen{" "}
-          <code className="whitespace-nowrap text-ink">/kommune/</code> og navnet med ae, oe og aa for æ, ø og å, fx{" "}
-          <code className="whitespace-nowrap text-ink">/kommune/koebenhavn</code>.
+          <code className="font-sans whitespace-nowrap text-ink">/kommune/</code> og navnet med ae, oe og aa for æ, ø og å, fx{" "}
+          <code className="font-sans whitespace-nowrap text-ink">/kommune/koebenhavn</code>.
         </p>
+        {/* The likeliest cause is a mistyped kommune address: finding the page by name comes first. */}
+        <div className="mt-6 max-w-sm">
+          <KommuneFinder />
+        </div>
         <p className="mt-6">
           <Link href="/" className={BTN_PRIMARY}>
             Sammenlign to kommuner
           </Link>
         </p>
-        {/* The likeliest cause is a mistyped kommune address: let people find the page by name. */}
-        <div className="mt-8 max-w-sm">
-          <KommuneFinder />
-        </div>
-        <ul className="mt-4 space-y-1">
-          <li>
-            <Link href="/#alle-kommuner" className="inline-flex min-h-11 items-center text-ink underline">
-              Se listen over alle 98 kommuner
-            </Link>
-          </li>
-          <li>
-            <Link href="/metode" className="inline-flex min-h-11 items-center text-ink underline">
-              Metode og kilder
-            </Link>
-          </li>
-        </ul>
+        <p className="mt-4">
+          <Link href="/#alle-kommuner" className="inline-flex min-h-11 items-center text-ink underline">
+            Se listen over alle 98 kommuner
+          </Link>
+        </p>
       </div>
     </main>
   );

@@ -214,11 +214,11 @@ export default function Metode() {
 
         <H2 id="kilder">Datakilder</H2>
         <p>
-          Udgiver: {manifest.publisher}, Statistikbanken (
+          Udgiver: {manifest.publisher}, via{" "}
           <a href={manifest.api} className="underline" target="_blank" rel="noopener noreferrer">
-            API
+            Statistikbankens API
           </a>
-          ). Licens:{" "}
+          . Licens:{" "}
           <a href={manifest.licence.url} className="underline" target="_blank" rel="noopener noreferrer">
             {manifest.licence.name}
           </a>
