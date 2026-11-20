@@ -51,5 +51,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   states that were only a fill use Highlight. No figure's picture may vanish in a contrast theme.
 - A strip agrees with its sentence: tied values sit at the middle of their tie group, hele landet uses the same rule
   (equal values meet), and a tie wider than 3 names its span ("40.–74. laveste af 97").
-- Same block, same title and size on every page: "<Topic> <year>" with what is measured as a 15 px muted line under it ("Pasning 2026" / "Forældrebetaling om året").
+- Same block, same title and size on every page: "<Topic> <year>" with one 15 px muted line under it saying what is measured and how to read it (never two stacked muted lines) ("Pasning 2026" / "Forældrebetaling om året").
 - A row left out of the sum has one amber block: the missing cell sits inside that sentence, not in a second note.

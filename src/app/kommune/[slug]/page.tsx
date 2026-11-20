@@ -307,10 +307,10 @@ export default async function KommunePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 md:row-span-2">
-          <h2 id="h-pasning" className="mb-3 text-lg font-semibold sm:text-xl">
+          <h2 id="h-pasning" className="text-lg font-semibold sm:text-xl">
             Pasning {SOURCES.RES88.period}
-            <span className="block text-sm font-normal text-muted">Forældrebetaling om året</span>
           </h2>
+          <p className="mb-3 text-sm text-muted">Forældrebetaling om året</p>
           <StripKey name={k.name} national partial />
           <FigureRows k={k} rows={CARE_ROWS} rank />
           <p className="mt-3 text-sm text-muted">
@@ -324,11 +324,10 @@ export default async function KommunePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="h-normering" data-testid="block-normering" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-          <h2 id="h-normering" className="mb-3 text-lg font-semibold sm:text-xl">
+          <h2 id="h-normering" className="text-lg font-semibold sm:text-xl">
             Normering {SOURCES.BOERN8.period}
-            <span className="block text-sm font-normal text-muted">Børn pr. voksen</span>
           </h2>
-          <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
+          <p className="mb-3 text-sm text-muted">Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn.</p>
           <StripKey name={k.name} national />
           <FigureRows k={k} rows={RATIO_ROWS} rank />
           <p className="mt-3 text-sm text-muted">

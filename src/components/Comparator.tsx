@@ -569,10 +569,11 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
 function Block({ id, title, sub, children, testid }: { id: string; title: string; sub?: string; children: React.ReactNode; testid: string; A?: Area; B?: Area }) {
   return (
     <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-      <h2 id={id} className="mb-3 text-lg font-semibold sm:text-xl">
+      <h2 id={id} className={`${sub ? "" : "mb-3 "}text-lg font-semibold sm:text-xl`}>
         {title}
-        {sub ? <span className="block text-sm font-normal text-muted">{sub}</span> : null}
       </h2>
+      {/* One muted line under the title: what is measured and how to read it (never two stacked muted lines). */}
+      {sub ? <p className="mb-3 text-sm text-muted">{sub}</p> : null}
       {children}
     </section>
   );
@@ -974,8 +975,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const previewScale = barScale(preview.map((p) => p.c));
   const same = sameAsAbove(rows, A, B);
   return (
-    <Block id="h-pasning" title={`Pasning ${SOURCES.RES88.period}`} sub="Forældrebetaling om året" testid="block-pasning" A={A} B={B}>
-      <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
+    <Block id="h-pasning" title={`Pasning ${SOURCES.RES88.period}`} sub="Forældrebetaling om året: fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar." testid="block-pasning" A={A} B={B}>
       {cares.length === 0 ? (
         <>
           <p className="mb-3 text-sm">Tilføj et barn i formularen for at regne pasning med i summen.</p>
@@ -1061,8 +1061,7 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const anyZero = zeros.length > 0;
   const allNoCare = zeros.every((c) => c === null);
   return (
-    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}`} sub="Børn pr. voksen" testid="block-normering" A={A} B={B}>
-      <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
+    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}`} sub="Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen." testid="block-normering" A={A} B={B}>
       {RATIO_ROWS.map((r) => {
         const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];
         return <PairRow key={r.code} label={r.label} A={A} B={B} a={a.main} b={b.main} aNote={a.note} bNote={b.note} />;

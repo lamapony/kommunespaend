@@ -145,7 +145,8 @@ export default function Metode() {
         <p>
           Kommunesiderne viser kommunens plads blandt de kommuner, der har et tal, på én strimmel fra lavest til højest. Den sorte streg er
           hele landet. Delt plads betyder, at flere kommuner har samme tal; prikken står midt i gruppen. Deler mere end tre kommuner
-          pladsen, står hele spændet (fx 40.-74. laveste), og går spændet over midten, tælles det fra lavest.
+          pladsen, står hele spændet af pladser (&quot;N.&ndash;M. laveste&quot; eller &quot;N.&ndash;M. højeste&quot;), og går spændet over
+          midten, står der &quot;N.&ndash;M. af 98 fra lavest&quot;.
         </p>
         <ul className="ml-5 list-disc space-y-1">
           <li>Pasning: placeringen tæller kun kommuner, der har pasningstypen.</li>
