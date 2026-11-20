@@ -47,6 +47,8 @@
 }
 
 html {
+  /* A focused field or anchor target scrolls clear of the fixed bottom bar (about 72 px with the safe area). */
+  scroll-padding-bottom: 6rem;
   background: var(--paper);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;

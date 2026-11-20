@@ -92,7 +92,7 @@ export type SideStatus = "ok" | "included" | "missing";
 export type Side = {
   /** The published input cell (rate in %, promille, or kr per year), exactly as in the data. */
   input: Cell;
-  /** Yearly kroner for this household in this kommune; null when the input is missing. */
+  /** Yearly kroner for this household in this kommune, whole kroner; null when the input is missing. */
   kr: number | null;
   status: SideStatus;
 };
@@ -129,10 +129,15 @@ export type Comparison = {
   excluded: Line[];
 };
 
+/**
+ * One kommune's side of a line. The yearly amount is rounded to whole kroner here, once, so every difference and total
+ * is built from the figures the screen shows: 2.863 kr. against 1.790 kr. is 1.073 kr., never 1.074 kr. from the
+ * unrounded amounts.
+ */
 function side(input: Cell, kr: (v: number) => number, zeroMeansIncluded = false): Side {
   if (input === null) return { input, kr: null, status: "missing" };
   if (zeroMeansIncluded && input === 0) return { input, kr: 0, status: "included" };
-  return { input, kr: kr(input), status: "ok" };
+  return { input, kr: Math.round(kr(input)), status: "ok" };
 }
 
 function line(base: Omit<Line, "diff" | "inTotal" | "a" | "b">, a: Side, b: Side): Line {

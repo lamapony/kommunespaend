@@ -58,16 +58,18 @@ describe("compare", () => {
     const c = compare(KBH, FRB, hh({ adults: [{ income: 500_000, church: false }] }));
     expect(c.lines.map((l) => l.id)).toEqual(["kommuneskat"]);
     const k = c.lines[0];
-    expect(k.a.kr).toBeCloseTo(79_409.05, 2);
-    expect(k.b.kr).toBeCloseTo(83_177.5, 2);
-    expect(k.diff).toBeCloseTo(-3_768.45, 2);
-    expect(c.total).toBeCloseTo(-3_768.45, 2);
+    // 79.409,05 and 83.177,50 kr. are shown as 79.409 and 83.178 kr.; the difference is that of the shown figures.
+    expect(k.a.kr).toBe(79_409);
+    expect(k.b.kr).toBe(83_178);
+    expect(k.diff).toBe(-3_769);
+    expect(c.total).toBe(-3_769);
   });
 
   it("case 3: advanced mode, 400.000 kr taxable, 23,39 % vs 26,30 %", () => {
     const high = area("360", [26.3, 1.0, 17.4]);
     const c = compare(KBH, high, hh({ incomeKind: "taxable", adults: [{ income: 400_000, church: false }] }));
-    expect(c.total).toBeCloseTo(-10_065.69, 2);
+    // 345.900 × 23,39 % = 80.906,01 → 80.906; × 26,30 % = 90.971,70 → 90.972.
+    expect(c.total).toBe(80_906 - 90_972);
   });
 
   it("case 4: two members of folkekirken add a church-tax line on both bases", () => {
@@ -167,6 +169,17 @@ describe("compare", () => {
     expect(g.diff).toBeCloseTo(3_200, 6);
   });
 
+  it("adds up from the shown whole-kroner figures (critic, round 2: 2.863 − 1.790 was stated as 1.074)", () => {
+    const c = compare(KBH, FRB, hh({ adults: [{ income: 520_000, church: true }, { income: 410_000, church: false }], landValue: 1_500_000 }));
+    for (const l of c.lines) {
+      expect(Number.isInteger(l.a.kr)).toBe(true);
+      expect(Number.isInteger(l.b.kr)).toBe(true);
+      expect(l.diff).toBe((l.a.kr as number) - (l.b.kr as number));
+    }
+    expect(c.total).toBe(c.totalA - c.totalB);
+    expect(c.total).toBe(c.lines.reduce((s, l) => s + (l.diff as number), 0));
+  });
+
   it("no inputs: no lines, total 0", () => {
     const c = compare(KBH, FRB, hh({ children: ["none"] }));
     expect(c.lines).toEqual([]);
@@ -219,6 +232,7 @@ describe("real data: København vs Frederiksberg", () => {
     const c = compare(byCode("101")!, byCode("147")!, hh({ adults: [{ income: 500_000, church: false }] }));
     expect(c.lines[0].a.input).toBe(PSKAT.data["101"].KOM);
     expect(c.lines[0].b.input).toBe(PSKAT.data["147"].KOM);
-    expect(c.lines[0].diff).toBeCloseTo((339_500 * (PSKAT.data["101"].KOM! - PSKAT.data["147"].KOM!)) / 100, 6);
+    const shown = (r: number) => Math.round((339_500 * r) / 100);
+    expect(c.lines[0].diff).toBe(shown(PSKAT.data["101"].KOM!) - shown(PSKAT.data["147"].KOM!));
   });
 });

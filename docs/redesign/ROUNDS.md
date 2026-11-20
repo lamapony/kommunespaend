@@ -83,3 +83,72 @@ See `docs/STATUS.md`.
    at the layout.
 5. Older open items: `docs/brand/A-mark-on-dark.svg` is identical to `A-mark.svg`, and the transparent 32/64 px
    favicons are under 3:1 on dark tabs (both need the original brand pack; Dima).
+
+## Round 2 (2026-11-20, PR #6): core flow (home and the result screen)
+
+Scope: `/` only, in three states: `home-empty`, `home-filled`, `home-missing` (pages as defined above). Kommune pages,
+metode and 404 were not changed, so they were not re-scored. One critic (a separate subagent briefed as a strict
+senior product designer with a data-journalism background) scored all passes, with the fixed taste rules from
+`CLAUDE.md` as constraints. It scored harder than round 1's critic: its "before" scores on round 1's final screens
+are 6 / 7 / 6, where round 1's critic ended at 8 / 8 / 8.
+
+### Overall score per page
+| Page | Before | It. 1 | It. 2 | It. 3 | After (it. 4) |
+|---|---|---|---|---|---|
+| home-empty | 6 | 6 | 6 | 6.5 | **7** |
+| home-filled | 7 | 7 | 7.5 | 8 | **8** |
+| home-missing | 6 | 7 | 7 | 7.5 | **7.5** |
+
+Sub-scores, before → after (hierarchy / type / spacing / colour / mobile / trust):
+- home-empty 5/7/6/7/5/7 → 7/7/7/7/7/7
+- home-filled 6/7/6/8/6/6 → 8/8/7/8/7/9
+- home-missing 6/7/6/7/6/5 → 7/7/7/7/7/8.5
+
+The 8.5 target was not reached. The round stopped after the 4th iteration, the most a round allows. Two small
+carry-over items (below) were fixed after the last score and were not re-scored.
+
+### What the critic found, and what changed
+| It. | Top issues | Fix |
+|---|---|---|
+| 1 | **Rows did not add up**: kirkeskat 2.863 vs 1.790 kr. stated as "1.074 kr. billigere"; the line differences summed to 4.030 against a headline of 4.029 | Each kommune's yearly line amount is rounded to whole kroner once, in the model; differences, "I alt" and the total are sums of shown figures (unit test: every line and total adds up; `docs/MODEL.md` "Whole kroner") |
+| 1 | Missing state: the 40 px headline claimed "Fanø er 811 kr. billigere om året" while the children were left out | When anything typed is not in the sum, the sentence ends with what it covers: "... om året i skat og grundskyld" (panel and phone bar) |
+| 1 | Headline said Frederiksberg is cheaper, the first row said København, nothing in between | New table "Hvor forskellen kommer fra" under the answer |
+| 1 | Care cells printed the same takst twice (main figure and "takst X") when lunch added nothing | Main figure is then the published takst itself; the cell underneath shows only the lunch |
+| 1 | Phone bar wrapped beside "Se summen" | Sentence column + "Se summen" column |
+| 2 | Breakdown asked for signed arithmetic (one amount column mixing both directions) | Two columns "Billigere i <A>" / "Billigere i <B>", each amount in the cheaper kommune's column, "I alt billigere" per column, "Forskel" net |
+| 2 | Panel order: totals between the claim and how it is built | Answer → breakdown → "I alt i <kommune>" → scope line → amber notes |
+| 2 | Missing state: "50.523 kr." over "frokost ikke offentliggjort" read as a lunch price | Cells say "takst" / "takst, inkl. frokost"; the missing lunch rate is an amber ruled line |
+| 2 | Phone screen one was all preamble; "Byt om" took a row | "Byt om" off its own row |
+| 3 | Breakdown ignored the children left out; three column systems at 1440 | Left-out rows listed in amber; from 640 px the amount columns are the panel halves (names header grid) |
+| 3 | Nested left rules in excluded care rows | The amber lunch note sits under the column, after the kommune rule |
+| 3 | Net line weakest in the table | Hairline above the subtotal, 2 px ink only above "Forskel", 17/600 in the kommune colour; "I alt i ..." down to 15/600 |
+| 3 | "Byt om" read as part of Kommune B; empty phone state had no cue where the answer appears | "Byt om" ends the heading row; empty-state phone prompt |
+| 4 | Left-out cell lined up with nothing; underlined phrase in the prompt that did not go where it said; phone lede 4 lines; bar could cover a focused field | Left-out rows say so in the label cell; verb buttons "Skriv løn" / "Skriv jeres løn" focus the first income field; one-sentence lede on phones; `scroll-padding-bottom` |
+| after | Left-out line wrapped in the label column; "Ikke alt er med" without the amber rule | The left-out row spans the table; the note has the 4 px amber rule (not re-scored) |
+
+Declined, with reasons: reordering the phone column (kommuner → total → husstand) would make the visual order differ
+from the DOM and focus order, or split the total from the sticky names header; the phone bar already keeps the live
+answer in view. Rows leading with the difference sentence: kept figures before the bar so the two column figures
+read as the terms of the difference under them (the sentence moved up to 17 px instead). Replacing the panels with
+rule-bordered sections: the panels are the shared family look with Lønspænd. Shortening the long amber note in the
+total panel: "Se summen" lands there, so it keeps the full reason.
+
+### Checks at the end of round 2
+- Lint 0, typecheck 0, unit 80 passed (1 new), build ok, e2e 37 passed (2 new tests: the breakdown adds up to the headline and
+  matches each row's bar sentence; the phone prompt focuses the first field and the bar carries the live answer;
+  plus a check that the missing-state headline names its scope and the breakdown lists the left-out child). Audit:
+  30 pairs, 693 figures, 25 missing cells, 0 mismatches.
+- No horizontal overflow on `/` at 375, 768 or 1440 in any of the three states.
+- `npx impeccable detect http://localhost:<port>/` returns no findings.
+- Lighthouse, built with a real-looking `NEXT_PUBLIC_SITE_URL`: 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe` and
+  `/metode`.
+- Inventory re-checked (`INVENTORY.md`, round 2 row): nothing dropped.
+
+### For round 3 (from the final critic pass)
+1. Each excluded child still carries two amber notes (the lunch cell note and the row sentence). Merge into the
+   row's one plain sentence, so each child has a single amber block under both columns.
+2. On a phone with two adults and two children the household card is about 1.100 px; consider a `<details>`
+   "Flere valg: kirkeskat, skattepligtig indkomst" for the church and "Avanceret" options (same DOM order), then
+   measure whether people tap "Se summen".
+3. Round 1 leftovers still open: metode constants on phones, kommune strip key on 3 lines, metode contents
+   "Privatliv" orphan, and the brand-pack items for Dima.
