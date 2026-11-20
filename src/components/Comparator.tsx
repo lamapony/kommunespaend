@@ -382,8 +382,9 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline">
-        <span>
+      {/* The sentence gets the full width (one line at 375 px for most pairs); the note and "Se summen" share the line under it. */}
+      <a href="#total" data-testid="phone-total" className="block min-h-11 text-base text-ink no-underline">
+        <span className="block">
           {ans.amount === 0 ? (
             "Samme beløb i begge kommuner"
           ) : (
@@ -392,9 +393,11 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
               <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
             </>
           )}
-          {incomplete && <span className="block text-sm text-warn">Ikke alt er med i summen</span>}
         </span>
-        <span className="shrink-0 self-end text-sm text-muted underline">Se summen</span>
+        <span className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="text-warn">{incomplete ? "Ikke alt er med i summen" : ""}</span>
+          <span className="shrink-0 text-muted underline">Se summen</span>
+        </span>
       </a>
       </div>
     </div>
