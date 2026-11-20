@@ -166,7 +166,9 @@ test("lunch included opposite lunch not published: the child is not compared, in
     const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Vuggestue/ }) });
     await expect(row.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b].F03!)]);
     await expect(row.getByTestId("bar-text")).toHaveCount(0);
-    await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: ${reason}`);
+    // Round 3: the unpublished lunch cell is the audited figure inside the one amber sentence (shown in lower case).
+    await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: ${reason}`, { useInnerText: true });
+    await expect(row.getByTestId("line-excluded").locator(`[data-figure="RES88:${unpub}:F58"]`)).toHaveAttribute("data-missing", "");
 
     // One child plus a salary: only the tax is in the total, the child is named with the reason.
     await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue"] });
@@ -175,7 +177,9 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await expect(line.locator(`[data-figure="RES88:${incl}:F58"]`)).toHaveText("inkl. frokost");
     await expect(line.locator(`[data-figure="RES88:${unpub}:F58"]`)).toHaveText("Ikke offentliggjort");
     await expect(line.getByTestId("bar-text")).toHaveCount(0);
-    await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`);
+    await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`, { useInnerText: true });
+    // One missing-data block per child: no second amber note under the column.
+    await expect(line.locator(".border-warn")).toHaveCount(1);
     await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${reason}`);
     await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
     // Round 2 critic: the headline says what the amount covers when a child is left out.
@@ -194,7 +198,10 @@ test("two children left out for the same reason are named once in the total", as
   test.skip(!incl || !unpub, "no pair with both lunch series 0 opposite '..' in this extract");
   await openPair(page, incl!, unpub!);
   await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue", "boernehave"] });
-  await expect(page.locator('[data-line="barn2-pasning"]').getByTestId("line-excluded")).toHaveText("Ikke med i summen, af samme grund som ovenfor.");
+  await expect(page.locator('[data-line="barn2-pasning"]').getByTestId("line-excluded")).toHaveText(
+    `Ikke med i summen, af samme grund som ovenfor: frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort.`,
+    { useInnerText: true },
+  );
   await expect(page.getByTestId("excluded-note")).toHaveText(
     `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
   );
