@@ -157,3 +157,12 @@ iterations).
   rail, dates once, new `#placering`; 404 kommune finder.
 - Tests: lint 0, typecheck 0, unit 81, build ok, e2e 41 (audit unchanged: 30 pairs, 693 figures, 25 missing, 0
   mismatches). Lighthouse 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe`, `/kommune/koebenhavn`, `/metode`.
+
+## Redesign v2 round 1 (PR #8, 2026-11-21)
+Task-first structure round (protocol approved by Dima on 21.11.2026). New `docs/redesign/TASKS.md`, `DESIGN.md`,
+rewritten `REFERENCE.md` (five live references); two composition variants for home, winner A "Parret øverst" (pair
+panel heads the result, answer directly under it, household after the answer on phones). Evidence grouped into
+"Tallene bag summen" and "Uden for summen"; the answer carries its own source cue. Verified: lint, typecheck, unit 81,
+e2e 41, audit 30 pairs / 693 figures / 25 missing / 0 mismatches, no overflow at 320-1440, no jump under a tap at 375
+with and without native scroll anchoring, Lighthouse 99/100/100/100 on `/` and `/kommune/fanoe` (real-looking site
+URL). Scores and remaining items: `docs/redesign/ROUNDS.md`.
