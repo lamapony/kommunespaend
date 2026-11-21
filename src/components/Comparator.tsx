@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, shownDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
-import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
+import { dateDa, kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -70,7 +70,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   useEffect(() => {
     const el = formRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const update = () => setStickyTop(Math.min(24, window.innerHeight - el.offsetHeight - 24));
+    // The bottom stays 96 px above the window edge: clear of the fixed answer bar (about 72 px) plus a gap.
+    const update = () => setStickyTop(Math.min(24, window.innerHeight - el.offsetHeight - 96));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -116,6 +117,26 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     };
   }, []);
 
+  // No jump under a tap or a keystroke. In one column (below lg) the answer panel sits above the household form, so a
+  // change that grows or shrinks it (the first amount, a new breakdown row, an added child) would push the control the
+  // person is using up or down. The control's position is taken before the update and restored after it. Browsers
+  // with native scroll anchoring usually leave nothing to restore; the sticky two-column layout never needs it.
+  const anchor = useRef<{ el: Element; top: number } | null>(null);
+  const remember = (e: React.SyntheticEvent) => {
+    const el = e.target as Element;
+    if (!formRef.current || getComputedStyle(formRef.current).position === "sticky") return;
+    anchor.current = { el, top: el.getBoundingClientRect().top };
+    // Discrete events render synchronously; anything later is not caused by this event.
+    requestAnimationFrame(() => (anchor.current = null));
+  };
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    anchor.current = null;
+    if (!a || !a.el.isConnected) return;
+    const d = a.el.getBoundingClientRect().top - a.top;
+    if (Math.abs(d) >= 1) window.scrollBy(0, d);
+  });
+
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   // Result column on wide screens: columns 6-12. Phones: one column in DOM order (pair, answer, household, evidence).
@@ -156,6 +177,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
         style={{ top: stickyTop }}
         className="space-y-6 lg:sticky lg:col-span-5 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start"
         onSubmit={(e) => e.preventDefault()}
+        onChangeCapture={remember}
+        onClickCapture={remember}
         aria-label="Jeres husstand"
       >
         <section aria-labelledby="h-husstand" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
@@ -271,17 +294,54 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
         </section>
       </form>
 
-      <div ref={evidenceRef} className={`space-y-6 lg:row-start-3 ${RESULT_COL}`}>
-        <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
-        <CareBlock result={result} A={A} B={B} />
-        <LandBlock result={result} A={A} B={B} />
-        <RatioBlock A={A} B={B} />
-        <Info2027 />
+      {/* The evidence in two groups, so the reader sees what the number is made of: the blocks that add up to the
+          answer (white panels), then the context that is not in it (outlined on paper). Fixed order, never re-sorted
+          by the result, so typing never moves a block. */}
+      <div ref={evidenceRef} className={`space-y-10 lg:row-start-3 ${RESULT_COL}`}>
+        <section aria-labelledby="h-i-summen" className="space-y-6">
+          <GroupHeading
+            id="h-i-summen"
+            title="Tallene bag summen"
+            sub={result.lines.some((l) => l.inTotal) ? "Hver linje med begge kommuners tal og forskellen." : "Satser og takster i de to kommuner. Skriv jeres husstand, så bliver de til kroner."}
+          />
+          <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
+          <CareBlock result={result} A={A} B={B} />
+          <LandBlock result={result} A={A} B={B} />
+        </section>
+        <section aria-labelledby="h-uden-for" className="space-y-6">
+          <GroupHeading id="h-uden-for" title="Uden for summen" sub="Indgår ikke i forskellen: normeringen og lovforslaget om billigere pasning fra 2027." />
+          <RatioBlock A={A} B={B} />
+          <Info2027 />
+        </section>
       </div>
       <NamesBar A={A} B={B} show={namesShown} />
       <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
     </div>
   );
+}
+
+/** The tables the answer panel draws on: PSKAT for skat and grundskyld (and the empty-state kommuneskat sentence),
+ * RES88 when a child's care is in the sum. */
+function usedTables(result: Comparison): ("PSKAT" | "RES88")[] {
+  const kinds = new Set(result.lines.filter((l) => l.inTotal).map((l) => l.kind));
+  const res88 = kinds.has("pasning") || kinds.has("frokost");
+  const pskat = kinds.has("kommuneskat") || kinds.has("kirkeskat") || kinds.has("grundskyld") || !res88;
+  return [pskat ? ("PSKAT" as const) : null, res88 ? ("RES88" as const) : null].filter((x): x is "PSKAT" | "RES88" => !!x);
+}
+
+/** The breakdown is shown when it lists two or more rows and at least one of them is in the sum. */
+function breakdownShown(result: Comparison) {
+  const listed = result.lines.filter((l) => l.kind !== "frokost");
+  return listed.length >= 2 && listed.some((l) => l.inTotal);
+}
+
+/** Why a row whose figure is missing is out of the sum, in the words the row itself uses. */
+function missingReason(l: Line, A: Area, B: Area) {
+  if (l.kind === "pasning") {
+    if (l.a.status === "missing" && l.b.status === "missing") return `Hverken ${A.name} eller ${B.name} har ${careName(l.series)}.`;
+    return `${l.a.status === "missing" ? A.name : B.name} har ikke ${careName(l.series)}.`;
+  }
+  return `Tallet mangler for ${[l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ")}.`;
 }
 
 /** What the sum is made of, from the lines that are in it: "Skat og pasning", "Pasning", ... */
@@ -361,12 +421,18 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   const unlike = result.lines.filter((l) => l.unlike);
   const unlikeIds = new Set(unlike.map((l) => l.id));
   // Whole lines left out (a care type with its lunch counts once); lunch-only and unlike gaps are told per child below.
-  const excluded = new Set(
-    result.excluded
-      .filter((l) => !lunchOnly.includes(l))
-      .map((l) => l.id.replace(/-frokost$/, "-pasning"))
-      .filter((id) => !unlikeIds.has(id)),
-  ).size;
+  // When the breakdown is shown it lists every left-out row with its reason, so the note below does not repeat them
+  // (one amber block per left-out row in the panel; the row's own sentence below carries the missing cell).
+  const listed = breakdownShown(result);
+  const excluded = listed
+    ? 0
+    : new Set(
+        result.excluded
+          .filter((l) => !lunchOnly.includes(l))
+          .map((l) => l.id.replace(/-frokost$/, "-pasning"))
+          .filter((id) => !unlikeIds.has(id)),
+      ).size;
+  const unlikeNoted = listed ? [] : unlike;
   const scope = scopeOf(result, invalidFields.length > 0 || result.excluded.length > 0);
   return (
     <section
@@ -432,7 +498,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
-        {excluded + lunchOnly.length + unlike.length > 0 && (
+        {excluded + lunchOnly.length + unlikeNoted.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
             {excluded > 0 && (
               <span className="block">
@@ -444,7 +510,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
                 {l.label.replace(": frokost", "")}: kun taksten er med, fordi {lunchRate(l)} for {missingIn(l)} ikke er offentliggjort.
               </span>
             ))}
-            {unlikeGroups(result, A, B).map(([reason, kids]) => (
+            {(listed ? [] : unlikeGroups(result, A, B)).map(([reason, kids]) => (
               <span key={reason} className="block">
                 {kids.length === 1 ? kids[0] : `${kids.slice(0, -1).join(", ")} og ${kids[kids.length - 1].replace("Barn ", "")}`}: ikke med i
                 summen. {reason}
@@ -453,6 +519,17 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
           </p>
         )}
       </div>
+      {/* The answer carries its own source cue: which tables it is computed from, how fresh they are, and the method. */}
+      <p className="mt-4 border-t border-line pt-3 text-xs text-muted" data-testid="total-source">
+        {ans ? "Regnet ud fra" : "Kilde:"} Danmarks Statistik,{" "}
+        {usedTables(result)
+          .map((t) => `${SOURCES[t].table} ${SOURCES[t].period} (opdateret ${dateDa(SOURCES[t].updated)})`)
+          .join(" og ")}
+        .{" "}
+        <Link href="/metode" className="underline">
+          Sådan regner vi
+        </Link>
+      </p>
     </section>
   );
 }
@@ -482,14 +559,14 @@ function EmptyLead({ A, B }: { A: Area; B: Area }) {
  * "Barn 1: vuggestue" as two deliberate lines in a narrow cell: "Barn 1", then a small "vuggestue". A row left out of
  * the sum says so on that second line, amber with the 4 px rule, at the label's x (its amount cells stay empty).
  */
-function RowLabel({ label, out }: { label: string; out?: boolean }) {
+function RowLabel({ label, out, reason }: { label: string; out?: boolean; reason?: string }) {
   const [head, tail] = label.split(": ");
   if (out)
     return (
       <>
         {tail ? head : label}
         <span className="mt-0.5 block border-l-4 border-warn pl-2 text-xs text-warn">
-          {tail ? `${tail}: ` : ""}ikke med i summen
+          {tail ? `${tail}: ` : ""}ikke med i summen{reason ? `. ${reason}` : ""}
         </span>
       </>
     );
@@ -516,7 +593,17 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
     diff: l.inTotal ? Math.round(shownDiff(result, l) as number) : null,
     onlyTakst: l.inTotal && l.kind === "pasning" && !!lunchFor(result, l) && !lunchFor(result, l)!.inTotal,
   }));
-  if (rows.length < 2 || !rows.some((r) => r.diff !== null)) return null;
+  if (!breakdownShown(result)) return null;
+  // Why each left-out row is out, said once here; a row out for the same reason as the one above refers to it.
+  const reasons = rows.map(({ l, diff }, i) => {
+    if (diff !== null) return undefined;
+    if (l.unlike) {
+      const prev = rows.slice(0, i).reverse().find((r) => r.diff === null);
+      const reason = unlikeReason(lunchFor(result, l)!, A, B);
+      return prev?.l.unlike && unlikeReason(lunchFor(result, prev.l)!, A, B) === reason ? "Af samme grund." : reason;
+    }
+    return missingReason(l, A, B);
+  });
   const sumA = rows.reduce((s, r) => s + (r.diff !== null && r.diff < 0 ? -r.diff : 0), 0);
   const sumB = rows.reduce((s, r) => s + (r.diff !== null && r.diff > 0 ? r.diff : 0), 0);
   const net = Math.round(result.total);
@@ -546,11 +633,11 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ l, diff, onlyTakst }) => (
+        {rows.map(({ l, diff, onlyTakst }, i) => (
           <tr key={l.id} className="border-t border-line align-top" data-testid={diff === null ? "breakdown-out" : "breakdown-row"}>
             {/* A left-out row spans the table, so its amber line does not wrap in the narrow label column. */}
             <th scope="row" colSpan={diff === null ? 3 : undefined} className="py-2 pr-2 font-normal">
-              <RowLabel label={l.label} out={diff === null} />
+              <RowLabel label={l.label} out={diff === null} reason={reasons[i]} />
               {onlyTakst ? <span className="block text-xs text-muted">kun takst</span> : null}
             </th>
             {diff === null ? null : (
@@ -636,16 +723,49 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
 }
 
 /** A result block. Titles match the kommune page: "<Topic> <year>", with what is measured as a small line under it. */
-function Block({ id, title, sub, children, testid }: { id: string; title: string; sub?: string; children: React.ReactNode; testid: string; A?: Area; B?: Area }) {
+function Block({
+  id,
+  title,
+  sub,
+  children,
+  testid,
+  aside = false,
+}: {
+  id: string;
+  title: string;
+  sub?: string;
+  children: React.ReactNode;
+  testid: string;
+  /** Outside the sum: outlined on paper instead of a white panel, so it never reads as part of the number. */
+  aside?: boolean;
+  A?: Area;
+  B?: Area;
+}) {
   return (
-    <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-      <h2 id={id} className={`${sub ? "" : "mb-3 "}text-lg font-semibold sm:text-xl`}>
+    <section
+      aria-labelledby={id}
+      data-testid={testid}
+      className={`rounded-2xl p-4 sm:p-6 ${aside ? "border border-line bg-paper" : "bg-surface shadow-panel"}`}
+    >
+      <h3 id={id} className={`${sub ? "" : "mb-3 "}text-lg font-semibold sm:text-xl`}>
         {title}
-      </h2>
+      </h3>
       {/* One muted line under the title: what is measured and how to read it (never two stacked muted lines). */}
       {sub ? <p className="mb-3 text-sm text-muted">{sub}</p> : null}
       {children}
     </section>
+  );
+}
+
+/** A group of result blocks: a 2 px ink rule over the title, so groups read as chapters, not as one more panel. */
+function GroupHeading({ id, title, sub }: { id: string; title: string; sub: string }) {
+  return (
+    <div className="border-t-2 border-ink pt-3">
+      <h2 id={id} className="text-lg font-semibold">
+        {title}
+      </h2>
+      <p className="text-sm text-muted">{sub}</p>
+    </div>
   );
 }
 
@@ -753,10 +873,10 @@ function PairRow({
 }) {
   return (
     <div data-testid={id ? "line" : undefined} data-line={id} className="border-t border-line py-3 first:border-t-0 first:pt-0">
-      <h3 className="text-sm font-semibold">
+      <h4 className="text-sm font-semibold">
         {label}
         {detail ? <span className="font-normal whitespace-nowrap text-muted"> ({detail})</span> : null}
-      </h3>
+      </h4>
       <div className="mt-1 grid grid-cols-2 gap-3">
         {[
           ["a", A, a, aSub, aNote, "border-ka"],
@@ -1131,7 +1251,7 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const anyZero = zeros.length > 0;
   const allNoCare = zeros.every((c) => c === null);
   return (
-    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}`} sub="Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen." testid="block-normering" A={A} B={B}>
+    <Block id="h-normering" title={`Normering ${SOURCES.BOERN8.period}`} sub="Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn." testid="block-normering" A={A} B={B} aside>
       {RATIO_ROWS.map((r) => {
         const [a, b] = [ratioCells(A, r.code, r.care), ratioCells(B, r.code, r.care)];
         return <PairRow key={r.code} label={r.label} A={A} B={B} a={a.main} b={b.main} aNote={a.note} bNote={b.note} />;

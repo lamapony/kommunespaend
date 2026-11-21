@@ -9,9 +9,10 @@ const reading = (n: string) => L35.steps.find((s) => s.label.startsWith(`${n} be
 export function Info2027() {
   return (
     <section aria-labelledby="h-2027" data-testid="block-2027" className="rounded-2xl border border-line bg-paper p-4 sm:p-6">
-      <h2 id="h-2027" className="mb-2 text-lg font-semibold">
-        Billigere pasning fra 2027?
-      </h2>
+      <h3 id="h-2027" className="text-lg font-semibold sm:text-xl">
+        Pasning 2027
+      </h3>
+      <p className="mb-3 text-sm text-muted">Lovforslaget om lavere forældrebetaling og ministeriets skøn.</p>
       <p className="text-sm">
         <a href={L35.caseUrl} className="underline" target="_blank" rel="noopener noreferrer">
           {L35.number} ({L35.session})

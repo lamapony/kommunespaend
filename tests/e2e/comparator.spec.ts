@@ -63,7 +63,9 @@ test("a care type that does not exist ('..') says so and leaves the total", asyn
   const line = page.locator('[data-line="barn1-pasning"]');
   await expect(line.locator(`[data-figure="RES88:${b}:F47"]`)).toHaveText("Findes ikke i kommunen");
   await expect(line.getByTestId("line-excluded")).toContainText("Ikke med i summen");
-  await expect(page.getByTestId("excluded-note")).toContainText("1 linje er ikke med i summen");
+  // v2: the breakdown lists the left-out child with its reason, once; the note under the totals does not repeat it.
+  await expect(page.getByTestId("breakdown-out")).toHaveText(new RegExp(`dagpleje: ikke med i summen\\. ${nameOf(b!)} har ikke dagpleje\\.$`));
+  await expect(page.getByTestId("excluded-note")).toHaveCount(0);
   // Total = the kommuneskat line only: grundlag for 450.000 kr. is 299.425 kr. (docs/MODEL.md steps).
   const expected = Math.abs(Math.round((BASE_450K * TAX[b!].KOM!) / 100) - Math.round((BASE_450K * TAX[a].KOM!) / 100));
   if (expected > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(expected);
@@ -180,12 +182,13 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`, { useInnerText: true });
     // One missing-data block per child: no second amber note under the column.
     await expect(line.locator(".border-warn")).toHaveCount(1);
-    await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${reason}`);
+    // v2: the reason is said once in the panel, in the breakdown's left-out row (no second note under the totals).
+    await expect(page.getByTestId("excluded-note")).toHaveCount(0);
     await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
     // Round 2 critic: the headline says what the amount covers when a child is left out.
     await expect(page.getByTestId("total-sentence")).toContainText(/billigere om året i skat$|Samme beløb i begge kommuner i skat$/);
     // The breakdown lists the child too, as left out, so it accounts for everything typed.
-    await expect(page.getByTestId("breakdown-out")).toHaveText(/^Barn 1\s*vuggestue: ikke med i summen$/);
+    await expect(page.getByTestId("breakdown-out")).toHaveText(new RegExp(`^Barn 1\\s*vuggestue: ikke med i summen\\. ${reason.replace(/[.,]/g, "\\$&")}$`));
     const taxGap = Math.abs(Math.round((BASE_500K * TAX[a].KOM!) / 100) - Math.round((BASE_500K * TAX[b].KOM!) / 100));
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }
@@ -202,9 +205,14 @@ test("two children left out for the same reason are named once in the total", as
     `Ikke med i summen: frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort.`,
     { useInnerText: true },
   );
-  await expect(page.getByTestId("excluded-note")).toHaveText(
-    `Barn 1 og 2: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
+  // v2: the breakdown lists both children; the second refers to the first instead of repeating the reason.
+  const out = page.getByTestId("breakdown-out");
+  await expect(out).toHaveCount(2);
+  await expect(out.nth(0)).toContainText(
+    `vuggestue: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
   );
+  await expect(out.nth(1)).toContainText("børnehave: ikke med i summen. Af samme grund.");
+  await expect(page.getByTestId("excluded-note")).toHaveCount(0);
 });
 
 test("a care type missing in both kommuner names both", async ({ page }) => {
@@ -329,7 +337,10 @@ test("the total explains itself: one breakdown line per compared row, both colum
 
 test("phone bar: the live answer stays in view while the household is typed below the total", async ({ page }) => {
   await openPair(page, "101", "147");
-  // Before any input: a prompt that says where the answer will appear, and takes you to the first field.
+  // v2: the answer panel sits right under the pair, so at the top there is no bar; its own button is the prompt.
+  await expect(page.getByTestId("phone-prompt")).toHaveCount(0);
+  // Scrolled past the answer, before any input: a prompt that says where the answer will appear and goes to the field.
+  await page.getByTestId("block-skat").scrollIntoViewIfNeeded();
   await page.getByTestId("phone-prompt").click();
   await expect(page.getByLabel("Voksen 1: løn før skat om året")).toBeFocused();
   await fillHousehold(page, { pay: ["520000"], church: [false] });

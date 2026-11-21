@@ -1,37 +1,89 @@
-# Kommunespænd: design reference
+# Kommunespænd: design references
 
-## Main reference: ONS Design System (Office for National Statistics, UK)
-`https://service-manual.ons.gov.uk/`, stylesheet `https://cdn.ons.gov.uk/sdc/design-system/74.0.0/css/main.css`
-(read 2026-11-20).
+Redesign v2 (2026-11-21) replaces the single-reference rule of rounds 1-3 with five live references that do the same
+reader job: compare places for a household, or publish official figures so a citizen can trust and trace them. We take
+**rules and composition patterns** from them, never their look. Kommunespænd keeps its own identity (the approved
+two-square mark, teal for kommune A and plum for kommune B, mineral paper, Public Sans; see `DESIGN.md` here and
+`CLAUDE.md` § taste).
 
-Why this one: it is the design system of a national statistics office, built for the same job as ours, which is
-publishing official figures to the public so they can be trusted, read on a phone and traced to a source. It is
-calm and typographic, it has no decoration, and it treats tables, numbers and source notes as the main content.
-It is not Danish government styling. Kommunespænd is an independent tool ("ikke en myndighed"), so we take
-**rules** from it, not its look (no ONS blue, no ONS components).
+Read live on 2026-11-21 unless noted. One more candidate, the NYT Upshot rent-or-buy calculator, could not be read
+(the site refuses automated fetches), so nothing is taken from it.
 
-We keep our own identity: the approved two-square mark, teal for kommune A and plum for kommune B, mineral paper,
-Public Sans, and the shared family look with Lønspænd (see `DESIGN.md` and `CLAUDE.md` § taste).
+## 1. ONS: Design System and Explore local statistics (UK national statistics office)
+`https://service-manual.ons.gov.uk/` (CSS read 2026-11-20, rounds 1-3) and
+`https://www.ons.gov.uk/explore-local-statistics/indicators/gross-disposable-household-income-per-head`.
 
-## Rules taken from its CSS
-1. **Prose stops at about 42rem.** `max-width:42rem` is the most common width rule in the stylesheet (14 uses).
-   It is the measure for running text. For us that means intros, notes and metode paragraphs stay at or under
-   `max-w-2xl` (42rem) or `60ch`, while figure blocks can use the full column.
-2. **Few sizes, generous line heights, numbers right aligned.** Body runs at 1–1.125rem. Headings step through
-   1.25 / 1.5 / 1.75 / 2.25 / 3rem with line heights of 1.25–1.75 (`line-height:1.75` is the most common value).
-   Numeric table cells are `text-align:right` (`.ons-table__cell--numeric`). For us: our six sizes stay (13, 15,
-   17, 20, 28, 40). Row labels move down to 15/600 and block titles up to 28 on wider screens, so title, label and
-   figure no longer sit within 3px of each other. Kroner stay right-aligned or column-aligned with tabular figures.
-3. **Spacing is vertical rhythm on one rem scale, and colour carries meaning.** `margin-bottom` uses
-   0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 / 2.5 / 3 / 4 / 5rem (each about 115 uses), with almost no ad-hoc values. Text is
-   near-black (`--ons-color-black: #222`), there is one brand colour with tints, and greys are used for borders.
-   Every other colour is semantic (errors, focus). For us: the 4px scale in `DESIGN.md` stays, and colour is used
-   only for kommune identity (teal/plum) and for missing or bad data (amber). No other accents.
+Same job: official figures per local area, read by the public on a phone.
+- Prose stops at about 42rem; numbers right aligned in tabular figures; few type sizes, generous line height (round 1).
+- Colour is semantic: one brand colour, greys for borders, other colours only for meaning (errors, focus).
+- "Data source:" is a bold label line with a linked publisher and a publication date, repeated under each chart. The
+  caption names the set being compared ("lower tier/unitary authorities, 2024").
+- Page order goes from the picture to the exact figures: map, chart, table, then "About these estimates" and "Get the
+  data". The audit material is complete but comes after the reading.
+- **Taken:** source + date as a visible line under every figure block; caption names the comparison set ("af 98",
+  "blandt kommuner, der har offentliggjort begge"); explanation after evidence.
+- **Not taken:** ONS blue, masthead, mega-menu, components.
 
-## How round 1 applied it
-- Kommune names appear once, in a sticky header, instead of in every card. Colour now marks identity, not
-  decoration.
-- Row label, figure and block title are three distinct steps (15/600, 20/600, 20→28).
-- Metode tables become one block per row on phones instead of scrolling sideways. This follows the reference's rule that tables and numbers are the main content, so they must be readable on a
-  phone.
-- Missing data looks the same everywhere: an amber left-rule note, never a dash or a zero.
+## 2. GOV.UK Design System: question pages
+`https://design-system.service.gov.uk/patterns/question-pages/` (and `https://www.gov.uk/childcare-calculator`).
+
+Same job: a citizen types facts about their household into a public service.
+- Labels say what to type; hints are one short sentence without a full stop at the end; optional fields say
+  "(optional)" in the label, never an asterisk.
+- Buttons are verbs, aligned left.
+- One question per page is their rule for long services. We deliberately do not take it: our answer must update
+  live beside the inputs (a 10-second answer, see `TASKS.md` T1/T5), so the household stays one short form.
+- **Taken:** "Grundværdi (valgfri)", verb buttons ("Skriv jeres løn", "Tilføj barn", "Sammenlign <kommune>"),
+  left-aligned actions, hints under the label.
+- **Not taken:** the crown masthead, one-question-per-page flow, Continue buttons.
+
+## 3. Our World in Data: grapher pages
+`https://ourworldindata.org/grapher/life-expectancy`.
+
+Same job: one figure, its source and freshness, with a full audit trail for the sceptical reader.
+- A short inline citation sits in the header of the figure; the long citation (retrieved on, retrieved from, how to
+  cite) is folded in `<details>` sections below.
+- The source block is a definition list: data source, unit, date range, last updated, next expected update.
+- **Taken:** a short source line under every block (table, period, "opdateret <date>"), the long version on
+  `/metode#kilder`; long footnotes folded in `<details>` (round 3, BOERN8); "the headline figure gets its own
+  source cue" (v2: the answer panel names the tables it is computed from).
+- **Not taken:** the donation call-out, the CC BY wording style, the chart/table tab chrome.
+
+## 4. Numbeo: compare two cities
+`https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Denmark&city1=Copenhagen&country2=Denmark&city2=Aarhus`.
+
+Same job, closest of all: pick two places, see the difference for a household.
+- The headline is a direction sentence, not a signed number: "Cost of Living in Aarhus is 8.7% lower than in
+  Copenhagen (excluding rent)", with its qualifier in the same sentence.
+- A money sentence with an editable amount: "You would need around ... in Aarhus to maintain the same standard of life
+  that you can have with ... in Copenhagen."
+- Per-row table: item, city 1, city 2, difference; a "Reverse Order" control next to the two city names.
+- Its weakness, which we avoid: the table switches to signed percentages ("+11.1 %") whose sign depends on the column
+  order, while the headline says "lower" in words; freshness sits at the foot of the table.
+- **Taken:** the answer as a sentence naming the cheaper place, with the scope inside it ("... i skat og
+  grundskyld"); the swap control next to the pair, which heads the comparison; both places as column heads.
+- **Not taken:** signed differences, ad chrome, "Add data" blocks.
+
+## 5. NerdWallet: cost-of-living calculator
+`https://www.nerdwallet.com/cost-of-living-calculator` (page partly truncated in the fetch; layout claims below rest on
+the visible part and a summary).
+
+Same job: two places and a household income in, a difference out.
+- The two places are the column heads of every category table; categories come in a fixed order.
+- The answer is a sentence leading into a number, then a qualifier line.
+- **Taken:** fixed block order (never re-ordered by the result, so typing never moves the page); the pair as the head
+  of every two-column comparison.
+- **Not taken:** the product-catalogue navigation, advertiser disclosure, per-category percentage badges.
+
+## What v2 round 1 applied from these
+- The pair is the head of the result (Numbeo, NerdWallet): the "To kommuner" panel sits directly above the answer,
+  its two pickers aligned with the two columns of every row below. Swap stays next to the pair.
+- The answer is a direction sentence with its scope (Numbeo), placed before the household form on phones.
+- The answer panel carries its own source cue (OWID, ONS).
+- Blocks in the sum and blocks beside it are told apart by a section heading, so the reader sees what the number is
+  made of (ONS page order: argument first, context and audit after).
+- Labels, hints and verb buttons follow GOV.UK.
+
+## Round 1 notes (kept)
+Round 1 took three rules from the ONS Design System CSS (measure ~42rem, few sizes and right-aligned numbers, a rem
+spacing scale with semantic colour). They still hold and are folded into `DESIGN.md`.
