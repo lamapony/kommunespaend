@@ -115,7 +115,7 @@ function RankStrip({ pos, national, ends = false }: { pos: number; national?: nu
  */
 function StripKey({ name }: { name: string }) {
   return (
-    <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted" data-testid="strip-key">
+    <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted" data-testid="strip-key">
       <span className="inline-flex items-center gap-1.5">
         <span data-mark aria-hidden="true" className="inline-block size-3 rounded-full bg-ka" /> {name}
       </span>
@@ -319,16 +319,17 @@ export default async function KommunePage({ params }: Props) {
       </div>
 
       {/* Contents in one line, no figures: on a phone Pasning and Normering are one tap away instead of two screens. */}
-      <nav aria-label="På siden" className="mt-4 flex flex-wrap items-center gap-x-1 text-sm text-muted">
-        <span>På siden:</span>
+      <nav aria-label="På siden" className="mt-4 flex flex-wrap items-center text-sm text-muted">
+        <span className="pr-1">På siden:</span>
         {[
           ["h-skat", "Skat"],
           ["h-pasning", "Pasning"],
           ["h-normering", "Normering"],
         ].map(([id, label], i) => (
           <span key={id} className="inline-flex items-center">
-            {i > 0 ? <span aria-hidden="true" className="px-1">·</span> : null}
-            <a href={`#${id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink underline">
+            {i > 0 ? <span aria-hidden="true">·</span> : null}
+            {/* 8 px either side: every link is at least 44 px wide, and the gaps around the dots are even. */}
+            <a href={`#${id}`} className="inline-flex min-h-11 items-center px-2 text-ink underline">
               {label}
             </a>
           </span>
