@@ -248,3 +248,119 @@ What the three rounds changed, in one line each:
 
 Every round kept every figure, source line, control and state (`INVENTORY.md` round checks), the audit stayed at 0
 mismatches, and Lighthouse stayed at 99 / 100 / 100 / 100. The 8.5 target was not reached in any round.
+
+## Redesign v2, round 1 (2026-11-21, PR #8): task-first structure
+
+The method changed (Dima approved the v2 protocol on 21.11.2026 after rounds 1-3 plateaued at 7.5-8 against the old
+8.5 beauty gate). No single beauty score any more: a separate critic subagent walks the eight reader tasks in
+`TASKS.md` on Playwright shots (375, 768, 1440) and a live build, and scores each page 0-10 on seven questions (first
+read, time to answer, audit path, language, composition, evidence/restraint, mobile/trust). New files: `TASKS.md`,
+`DESIGN.md` (product system with the "reject generated-design reflexes" list and named anti-patterns),
+`REFERENCE.md` (five live references of the same job: ONS, GOV.UK question pages, Our World in Data, Numbeo,
+NerdWallet). Scope: home and the result (the comparator). Kommune pages, metode and 404 were walked for the tasks but
+not restructured.
+
+Three critic passes, each a fresh subagent with no access to the author's plan: baseline, variant comparison, after.
+Shots in `.orchestra/shots/v2-r1/{before,variant-a,variant-b,after}/` (not committed).
+
+### Baseline (before), task walks
+| Task | 375 | 1440 |
+|---|---|---|
+| T1 couple, two incomes | Pass, but only via the fixed phone bar; the answer itself at y 1.513-1.639, two screens down | Pass, answer at y 399 |
+| T2 children's care | Pass barely: "Se summen", then 1 scroll for the breakdown, 3 more for the care cells | Pass |
+| T3 curious, nothing typed | **Partial fail**: first viewport is H1 + form, no figure and no relationship for the pair | Pass |
+| T4 one kommune vs the country | Pass for tax; care strips 2 scrolls | Pass |
+| T5 try three B kommuner | Pass (bar updates) | Pass from the top |
+| T6 Fanø vs Haderslev | Pass; the same reason printed 3 times | Pass |
+| T7 where from | Pass with a gap: the answer has no source line | Same gap |
+| T8 compare from a kommune page | Pass | Pass |
+
+### Two variants (composition, not palette)
+- **A "Parret øverst"**: the pair panel heads the result column (pickers side by side in the two row columns), the
+  answer directly under it, the household after the answer on phones and as the sticky left column from 1024 px; a
+  fixed names bar replaces the sticky names header.
+- **B "Arbejdsbord"**: the v1 topology (kommuner and household in one form, then names header, answer, evidence),
+  with the same new H1 and empty-state sentence.
+
+| Variant (critic pass 2) | T1 375 | T2 375 | T3 375 | T5 375 | T6 375 | 1440 |
+|---|---|---|---|---|---|---|
+| A | Pass | Pass (breakdown in first viewport) | Pass | Pass, 0 scrolls | Pass, 0 scrolls | all pass |
+| B | Pass (bar only) | Partial (2 scrolls) | Weak pass | Partial | Partial | all pass |
+
+Rubric means (first read / time / audit / language / composition / evidence / mobile), phone: A empty 7 7 6 8 7 7 8,
+filled 8 8 7 8 7 6 8, missing 8 8 6 8 6 5 8; B empty 4 6 6 8 5 6 7, filled 5 6 7 8 5 6 7, missing 5 6 6 8 5 5 7.
+Desktop near equal (B's fold shows the whole breakdown; A shows names once). **Winner: A**, on the phone tasks.
+
+### Page scores, before → after (0-10 per rubric question; after = critic pass 3)
+| Page | Before (FR / TtA / Aud / Lang / Comp / Evid / Mob) | After | Mean before → after |
+|---|---|---|---|
+| home-empty, phone | 4 / 5 / 7 / 8 / 4 / 7 / 7 | 8 / 8 / 7 / 8 / 7.5 / 7.5 / 7 | 6.0 → 7.6 |
+| home-empty, desktop | 7 / 8 / 7 / 8 / 6 / 7 / 8 | 8 / 8.5 / 8 / 8 / 8 / 7.5 / 8.5 | 7.3 → 8.1 |
+| home-filled, phone | 7 / 7 / 6 / 8 / 5 / 6 / 8 | 9 / 7 / 6.5 / 8 / 7.5 / 7.5 / 6.5 | 6.7 → 7.4 |
+| home-filled, desktop | 8 / 8 / 8 / 8 / 6 / 6 / 8 | 9 / 9 / 8 / 8 / 8 / 7.5 / 8.5 | 7.4 → 8.3 |
+| home-missing, phone | 7 / 7 / 6 / 8 / 5 / 5 / 8 | 8.5 / 8 / 7 / 8 / 7.5 / 7 / 7 | 6.6 → 7.6 |
+| home-missing, desktop | 8 / 8 / 8 / 8 / 6 / 5 / 8 | 8.5 / 8.5 / 8 / 8 / 8 / 7 / 8.5 | 7.3 → 8.1 |
+| kommune-kbh | 7 / 7 / 8 / 6 / 6 / 8 / 8 | 8 / 8.5 / 8 / 8 / 7.5 / 7 / 7.5 | 7.1 → 7.8 |
+| kommune-fanoe | 7 / 7 / 8 / 6 / 6 / 8 / 8 | 8 / 8 / 8 / 8 / 7.5 / 7 / 7.5 | 7.1 → 7.7 |
+| metode | 5 / 6 / 9 / 7 / 5 / 8 / 7 | 7.5 / 8 / 9 / 8 / 7.5 / 8 / 7.5 | 6.7 → 7.9 |
+| 404 | 8 / 8 / – / 8 / 8 / 8 / 8 | 8 / 8.5 / 7 / 8.5 / 8 / 8 / 7.5 | 8.0 → 7.9 |
+
+Kommune pages, metode and 404 were not changed in code (only the header's narrow-screen label); their differences
+come from the critic, not from the page, and should be read as noise. Task results after: T1-T8 pass at 375 and 1440
+(T1 at 375 was a weak pass because the phone bar stayed hidden while typing; fixed after the pass, below).
+
+Measured, not scored: the answer sentence on a phone moved from y 1.321 / 1.639 / 1.557 (empty / filled / missing) to
+y 395 / 441 / 441, inside the first screen. On desktop it moved from y 399 to 479 (the pair panel now sits above it),
+still in the first viewport.
+
+### What changed
+| Problem (critic) | Change |
+|---|---|
+| Setup before argument on phones (T1, T3, T5) | Variant A: pair panel → answer → household → evidence, in DOM order |
+| Empty state wastes the best position (T3) | "Kommuneskatten er lavere i <A> end i <B>." above the verb button |
+| The answer has no source (T7) | Source cue in the answer panel: tables used, update dates, "Sådan regner vi" |
+| Blocks outside the sum look like the number (T2, T6) | Two groups: "Tallene bag summen" (white panels) and "Uden for summen" (outlined on paper); "Billigere pasning fra 2027?" renamed "Pasning 2027" with a caption, like every other block |
+| Same reason printed three times (T6) | Breakdown gives the gist ("Taksterne dækker ikke det samme (frokost), se Pasning."), the full reason with the missing cell once in the row; the note under the totals drops what the breakdown lists |
+| Tapping "Tilføj barn" moved the button (critic, iOS-like without scroll anchoring) | The control in use keeps its screen position when the answer above changes (also "Fjern", via the grundværdi field) |
+| Sticky form's last field under the fixed bar on desktop | Form bottom kept 96 px above the window edge |
+| Phone bar hidden while typing (after pass, T1) | The bar watches the answer sentence under the names bar, not the whole panel |
+| Care qualifier far from the answer (after pass, T2) | Scope line adds "pasning til fuld takst før tilskud" when a child is in the sum |
+| Skat and Grundskyld titles without a caption (after pass) | One muted line under each, like the other blocks |
+| Header overflowed at 320 (after pass) | "Metode og kilder" → "Metode" below 360 px |
+
+The last five rows were fixed after the final critic pass and were not re-scored.
+
+Encoded back into the guidance: `docs/redesign/DESIGN.md` §2 composition, §3 component rules (group heading, aside
+block, answer source cue, phone bar, missing-data gist), §6 reflexes, §7 named anti-patterns ("Setup before argument",
+"Everything looks like the number", "Answer without a source"); root `DESIGN.md` layout decision; `CLAUDE.md` § taste
+(seven v2 lines).
+
+Declined, with reasons: removing the per-row bar sentences because the breakdown repeats their amounts (taste: the bar
+needs its words so direction never rides on colour; the breakdown is the index, the rows the proof); putting the two
+rates in the empty-state sentence (each published figure is audited inside a block with its source line; the rates sit
+in the Skat block); dropping "I alt i <kommune>" from the answer panel (round 2 decision, covered by tests, shows the
+two sums the difference is taken from).
+
+### Checks at the end of v2 round 1
+- Lint 0, typecheck 0, unit 81 passed, build ok, e2e 41 passed (tests updated for the new contract: the breakdown
+  carries left-out reasons, the phone prompt shows once the answer is scrolled away, row titles are h4 under the block
+  h3 and group h2). Audit unchanged: 30 pairs, 693 figures, 25 missing cells, 0 mismatches.
+- No horizontal overflow at 320, 375, 768 or 1440 on `/` (three states), a kommune page, metode and 404.
+- No jump under a tap or keystroke at 375 with and without native scroll anchoring (`overflow-anchor: none`): income
+  fields, church checkbox, "2 voksne", "Tilføj barn", care select, "Fjern" (script `.orchestra/anchor.mjs`).
+- Lighthouse, built with a real-looking `NEXT_PUBLIC_SITE_URL`: 99 / 100 / 100 / 100 on `/` and `/kommune/fanoe`
+  (LCP 2.0-2.2 s, CLS 0, TBT 0-10 ms).
+- Inventory re-checked (`INVENTORY.md`, v2 r1 row): nothing dropped.
+
+### For v2 round 2 (review / fix round)
+1. The breakdown table at 320: column heads break mid-name ("Frederiksbe/rg") and "10.973 kr." can overflow its cell;
+   an auto label column with `minmax(0,1fr)` amount columns, names without `overflow-wrap:anywhere`.
+2. On phones the household form is about 1.400 px when filled; T2's care cells sit about 2.900 px down. Test a
+   "Se tallene bag summen" jump link under the total, and the long-standing idea of folding church and "Avanceret"
+   (needs usage data).
+3. Kommune page: three rank phrasings and a per-card key ("● København | hele landet"); label the national tick
+   directly on the strip; Skat card caption.
+4. iOS: the keyboard covers the bottom bar while typing; consider the live sentence in the top bar while a field has
+   focus.
+5. Run the review protocol: five read-only checkers (consistency, mobile, states, live scenario, launch), then
+   `baseline-ui` → `fixing-accessibility` → `fixing-motion-performance`.
