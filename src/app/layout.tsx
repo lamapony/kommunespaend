@@ -16,9 +16,9 @@ const brand = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner", template: `%s | ${SITE_NAME}` },
+  title: { default: "Kommuneskat, pris på daginstitution og grundskyld: sammenlign to kommuner", template: `%s | ${SITE_NAME}` },
   description:
-    "Sammenlign to kommuner: kommuneskat 2026, kirkeskat, pris på vuggestue, børnehave og SFO, grundskyld og normering. Tal fra Danmarks Statistik.",
+    "Sammenlign to kommuner: kommuneskat, kirkeskat, pris på vuggestue, børnehave og SFO, grundskyld og normering. Tal fra Danmarks Statistik.",
   applicationName: SITE_NAME,
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: "website", locale: "da_DK", siteName: SITE_NAME, images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_NAME }] },
@@ -39,7 +39,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="da" className={brand.variable}>
-      <body className="flex min-h-screen flex-col antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
           Spring til indhold
         </a>

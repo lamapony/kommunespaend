@@ -19,7 +19,7 @@ test("out/ has the static pages and no server code", () => {
 test("home: Danish, canonical, Open Graph, noindex on the default domain, JSON-LD WebApplication", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "da");
-  await expect(page).toHaveTitle(/Kommuneskat, daginstitution pris og grundskyld/);
+  await expect(page).toHaveTitle(/Kommuneskat, pris på daginstitution og grundskyld/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://kommunespaend.pages.dev");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -137,4 +137,25 @@ test("kommune strips: equal to hele landet means dot and tick meet; wide ties na
     }
   }
   expect(sawEqual, "at least one row equal to hele landet among the sampled pages").toBe(true);
+});
+
+// v2 round 2: one key per kommune page (not one per card); a care type RES88 says does not exist next to a BOERN8
+// ratio for it says why the two can disagree (different tables and years), instead of looking contradictory.
+test("kommune page: one strip key per page, and a missing care type next to its normering explains the years", async ({ page }) => {
+  const code = KOMMUNER.map((k) => k.code).find((c) => RAW.RES88.data[c].F47 === null && (RAW.BOERN8.data[c]["1"] ?? 0) > 0);
+  test.skip(!code, "no kommune without dagpleje but with a dagpleje ratio in the current extract");
+  await page.goto(`/kommune/${slugOf(code!)}`);
+  await expect(page.getByTestId("strip-key")).toHaveCount(1);
+  await expect(page.getByTestId("block-normering").getByTestId("year-note")).toContainText(`viser ingen dagpleje`);
+  await expect(page.getByTestId("block-pasning")).toContainText("Findes ikke i kommunen");
+});
+
+test("method page starts with the three steps and each table's update date", async ({ page }) => {
+  await page.goto("/metode");
+  const kort = page.getByTestId("metode-kort");
+  await expect(kort.getByRole("listitem")).toHaveCount(3);
+  for (const t of ["PSKAT", "RES88", "BOERN8"]) {
+    const updated = new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" }).format(new Date(RAW[t].updated));
+    await expect(kort).toContainText(`${t} ${updated}`);
+  }
 });

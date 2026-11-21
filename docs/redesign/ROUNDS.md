@@ -364,3 +364,174 @@ two sums the difference is taken from).
    focus.
 5. Run the review protocol: five read-only checkers (consistency, mobile, states, live scenario, launch), then
    `baseline-ui` → `fixing-accessibility` → `fixing-motion-performance`.
+
+## Redesign v2, round 2 (2026-11-21, PR #9): review and fix
+
+Review / fix round on top of v2 round 1 (no new visual identity). Five read-only checker subagents ran in parallel
+(consistency, mobile, states, live scenario with keyboard-only, launch), plus a separate baseline critic. One
+main-session fix pass took their combined list. Then the polish pipeline: `baseline-ui`, `fixing-accessibility`,
+`fixing-motion-performance`. Secondary pages (kommune pages, metode, 404) were in scope and the kommune page got the
+structural change. Three critic passes, each a fresh subagent that did not read this file: baseline, kommune-page
+variant comparison, after. Shots: `.orchestra/shots/v2-r2/{before,variant-a,variant-b,after}/` (not committed).
+The before shots and the checkers ran on a build of the same commit (`20b4b97`) served from the v2-r1 worktree.
+
+### What the checkers found (combined, deduplicated)
+| Area | Finding (checker) | Severity |
+|---|---|---|
+| Data honesty | Kommune page: Pasning says dagpleje "Findes ikke i kommunen" (RES88 2026) while Normering ranks a dagpleje ratio (BOERN8 2025), e.g. Haderslev, Hørsholm (consistency) | P1 |
+| States | Only an uncomparable child typed: the panel asked to "tilføj et barn" and said the figure was missing "i den ene kommune" when both lacked it (states) | P1 |
+| Keyboard | "1 voksen / 2 voksne" showed no focus ring (states, live) | P1 |
+| Mobile, keyboard | The bottom bar covered the footer's last link at every width (states, live, mobile) | P1 |
+| Mobile | 200 % text: header, kommune rows, pair panel and metode tables overflowed or overlapped (mobile) | P1 |
+| States | Same kommune on both sides ("samme samme" in every row); `?a=147` alone gave Frederiksberg twice (states, live) | P2 |
+| States | Kirkeskat "Ingen voksne er medlem" when the member had no income typed (states) | P2 |
+| States | A half-typed amount flagged on blur pushed the next control 52 px under the tap (states) | P2 |
+| Keyboard | Focus and "Se summen" landed under the fixed names bar; focus lost after removing the last child; Tilføj barn left focus on the button; skip link did not move focus; 404 list link landed on a closed box (live, mobile) | P2 |
+| Consistency | Skat card without a caption; missing lunch amber without its rule; three rank phrasings; "Frokost: indgår i taksten" vs "takst, inkl. frokost"; 700 weights; "Byt om" and "Fjern" in two extra button styles; groups 24 px apart instead of 40; grey 4 px rules on metode shaped like missing-data notes (consistency) | P1-P3 |
+| Launch | 404 used the home title and two contradicting robots tags; `interest-cohort` console warning; long descriptions; "daginstitution pris" (launch) | P2-P3 |
+| Mobile | Breakdown names broke mid-word at 320; names bar cut long names; phone bar three lines at 320; 768 form one long column (mobile) | P2-P3 |
+
+### Kommune page: two variants (structure, not palette)
+Both put the cards in one column (the 768+ two-up grid had ragged heights and a visual order that differed from the
+DOM) and give each row two columns from 640 px, figure | strip, so all strips share one x; one key per page instead
+of three per-card legends.
+- **A "Én kolonne"**: that, and nothing more.
+- **B "Med indeks"**: A plus an index under the lede listing every row's place ("Skat: Kommuneskat 15.–22. højeste af
+  98, ...").
+
+| Variant (critic pass 2) | T4 375 | T4 1440 | Phone FR/TtA/Aud/Lang/Comp/Evid/Mob | Desktop |
+|---|---|---|---|---|
+| A | Tax in the first screen, vuggestue about 1.7 screens | Whole Skat block in view | 7 / 6 / 8 / 8 / 8 / 8 / 7 | 8 / 8 / 8 / 8 / 8 / 8 / 8 |
+| B | Every place as text at once, no strip in view | Index plus 2 rows | 6 / 8 / 8 / 6 / 5 / 4 / 6 | 7 / 8 / 8 / 7 / 6 / 4 / 7 |
+
+**Winner: A.** B restated each place at the row's own weight (DESIGN §6 "same claim restated at equal weight") and
+pushed the strips that prove the places out of the phone's first screen. A's one gap (vuggestue a scroll away on a
+phone) was closed with a contents line ("På siden: Skat · Pasning · Normering", links only).
+
+### Task walks, before → after (critic passes 1 and 3)
+| Task | 375 before → after | 1440 before → after |
+|---|---|---|
+| T1 couple, two incomes | Pass → Pass | Pass → Pass |
+| T2 children's care | Weak pass (care cells 3 screens down) → Weak pass (one tap from the breakdown row to its Pasning row; no care subtotal) | Pass → Pass |
+| T3 curious, nothing typed | Weak pass → Weak pass (rate rows now say where each rate is lower; still no size) | Weak pass → Weak pass |
+| T4 one kommune vs the country | Weak pass (care 1.5 scrolls, no contents) → Pass for tax, care one tap or one scroll | Pass → Pass |
+| T5 three B kommuner | Pass → Pass | Pass → Pass |
+| T6 Fanø vs Haderslev | Pass → Pass | Pass → Pass |
+| T7 where from | Pass → Pass (metode starts with each table's update date) | Pass → Pass |
+| T8 compare from a kommune page | Pass → Pass | Pass → Pass |
+
+### Page scores, before → after (0-10 per rubric question, critic passes 1 and 3)
+| Page | Before (FR / TtA / Aud / Lang / Comp / Evid / Mob) | After | Mean before → after |
+|---|---|---|---|
+| home-empty, phone | 7 / 7 / 8 / 8 / 7 / 7 / 8 | 7 / 7 / 8 / 8 / 7 / 7 / 8 | 7.4 → 7.4 |
+| home-empty, desktop | 7 / 8 / 8 / 8 / 7 / 7 / 8 | 7 / 7 / 8 / 8 / 7 / 7 / 8 | 7.6 → 7.4 |
+| home-filled, phone | 8 / 8 / 8 / 8 / 7 / 7 / 8 | 8 / 9 / 8 / 8 / 8 / 8 / 8 | 7.7 → 8.1 |
+| home-filled, desktop | 9 / 9 / 8 / 8 / 8 / 7 / 8 | 9 / 9 / 8 / 8 / 8 / 8 / 8 | 8.1 → 8.3 |
+| home-missing, phone | 8 / 8 / 8 / 8 / 7 / 7 / 8 | 9 / 9 / 8 / 9 / 8 / 8 / 8 | 7.7 → 8.4 |
+| home-missing, desktop | 9 / 9 / 8 / 8 / 8 / 7 / 8 | 9 / 9 / 8 / 9 / 8 / 8 / 8 | 8.1 → 8.4 |
+| kommune-kbh, phone | 6 / 6 / 8 / 7 / 6 / 7 / 8 | 7 / 7 / 8 / 7 / 7 / 8 / 8 | 6.9 → 7.4 |
+| kommune-kbh, desktop | 7 / 8 / 8 / 7 / 6 / 7 / 8 | 8 / 8 / 8 / 7 / 7 / 8 / 8 | 7.3 → 7.7 |
+| kommune-fanoe, phone | 6 / 6 / 8 / 7 / 6 / 7 / 8 | 7 / 7 / 8 / 7 / 7 / 8 / 7 | 6.9 → 7.3 |
+| kommune-fanoe, desktop | 7 / 8 / 8 / 7 / 6 / 7 / 8 | 8 / 8 / 8 / 7 / 7 / 8 / 7 | 7.3 → 7.6 |
+| metode, phone | 6 / 6 / 9 / 7 / 6 / 7 / 8 | 8 / 7 / 9 / 8 / 7 / 8 / 8 | 7.0 → 7.9 |
+| metode, desktop | 6 / 7 / 9 / 7 / 6 / 7 / 8 | 8 / 8 / 9 / 8 / 7 / 8 / 8 | 7.1 → 8.0 |
+| 404 | 8 / 8 / 7 / 8 / 7 / 8 / 6 | 8 / 8 / 7 / 8 / 7 / 8 / 8 | 7.4 → 7.7 |
+
+Home-empty did not move (its first screen states one relationship with no size; see Next). The before and after
+critics were different subagents, so a half point either way is noise; the kommune, metode and filled-home gains
+follow changes the critics named.
+
+Measured, not scored: the answer sentence on a phone sits at y 429 / 475 / 475 (empty / filled / missing), was 395 /
+441 / 441; the lede is now 17 px like every other page's lede and wraps to two lines. Still in the first screen.
+
+### After the final critic pass (not re-scored)
+From the after critic's list, fixed: the care qualifier ("..., pasning til fuld takst før tilskud. Vejledende.") moved
+from under the totals to directly under the answer sentence; rate rows before input say where the rate is lower
+("Lavere i København"); the kommune key line lost its second sentence (the first strip names its ends). The blur
+message fix was re-measured: a half-typed amount followed by a tap on "Tilføj barn" leaves the button at y 368 → 368
+(375) and 502 → 502 (1440), and the tap lands.
+
+### What changed
+| Problem | Change |
+|---|---|
+| Tables that seem to disagree | Normering row note: "Taksterne for 2026 (RES88) viser ingen dagpleje i <kommune>; normeringen er fra 2025." (kommune page and comparator) |
+| Prompt that ignores input | Prompts follow what is typed; each left-out line in the panel note gives its own reason (`missingReason`) |
+| One kommune twice | Picking the other side's kommune swaps the pair; one-kommune, same-twice, zero-padded and slug links are rewritten |
+| Kirkeskat sentence false | "Kirkeskat er ikke med: voksen 2 har ingen indkomst skrevet." |
+| Invisible radio focus | 3 px ink ring on the chosen label via `:has(:focus-visible)` |
+| Footer under the bar; focus under the names bar | Footer padding while a bar is shown; `scroll-padding-top` on the comparator; `#total` and rows `scroll-mt-16` |
+| Focus lost or left behind | After "Fjern": the next Fjern, else the one above, else "Tilføj barn"; after "Tilføj barn": the new child's select; `main` takes focus from the skip link |
+| Message that moves the next tap | Waits for the tap's click to render, then the control in use keeps its place |
+| Kommune page (structure) | Variant A: one column, figure \| strip rows, one key, one rank phrasing, contents line, Skat caption, "Taksten alene", missing lunch with its rule, "takst, inkl. frokost" |
+| Metode entry | "Kort fortalt": three steps and each table's DST update date; constants' sources on their own line; neutral 1 px rules |
+| Audit path from the sum | Breakdown row names link to their evidence row |
+| Normering direction only in a caption | "<kommune> har færre børn pr. voksen" per row (outside the sum, no bar) |
+| 2027 block 900 px on a phone | Ministry table behind "Vis" (same rows, still in the HTML) |
+| Enlarged text | Header wraps; pair, row and kommune columns are fluid; metode table cells wrap. No overflow at 768 with 200 % text |
+| Polish pipeline | Fixed bars opaque (no `backdrop-blur` while scrolling), safe-area top on the names bar, `min-h-dvh`, `size-*`; no animation exists, nothing else for the motion skill |
+| Launch | 404 title "Siden findes ikke", noindex; `interest-cohort` removed, HSTS added; shorter descriptions; "pris på daginstitution" |
+| Consistency | "Byt om", "Fjern" in `BTN_SECONDARY`; weights 400/600 only; amber rules `pl-3`; groups 40 apart; "Alle 98 kommuner" outlined on paper and opened by `/#alle-kommuner`; combobox finds "Høje Taastrup" |
+
+Encoded back into the guidance: `docs/redesign/DESIGN.md` §2 (kommune page variant A, metode, 404), §3 (secondary
+buttons, panel label, breakdown links, pair rule, normering sentences, place wording), §4 (no blur), §7 five new
+anti-patterns ("Index that restates", "Prompt that ignores input", "Tables that seem to disagree", "One kommune
+twice", "Message that moves the next tap"), §8 (200 % text at 768); root `DESIGN.md` kommune page layout; `CLAUDE.md`
+§ taste (five lines).
+
+Declined, with reasons: the three sums under the headline (round 2 and v2 r1 decision; "I alt i <kommune>" shows the
+two sums the difference is taken from); renumbering children when one is "Ingen pasning" (the result keeps the form's
+"Barn N", so the two always match); a key repeated in each kommune card (taste: names once per screen); DOM order on
+desktop (phone reading order is the DOM order by design, so the keyboard order zigzags at 1440; a second copy of the
+form would cost more than it gives); hiding the pair until hydration on shared links (no-JS readers need the server
+HTML); prefetch off on the metode link (it only costs bytes after load); new dependencies the `baseline-ui` skill
+names (`cn`, `motion`, Radix): the product has none and needs none. At 375 px with 200 % text (about a 190 px
+viewport) the wordmark and some kroner amounts still overflow; amounts never break mid-number.
+
+### Checks at the end of v2 round 2
+- Lint 0, typecheck 0, unit 81 passed, build ok, e2e 46 passed (5 new: one key and the year note on a kommune page,
+  metode "Kort fortalt", the uncomparable-child prompt, kirkeskat without income, breakdown links; 2 updated: the
+  pair swap, the preview prefix). Audit unchanged: 30 pairs, 693 figures, 25 missing cells, 0 mismatches.
+- No horizontal overflow at 320, 375, 768 or 1440 on `/` (three states), two kommune pages, metode and 404; none at
+  768 with 200 % text.
+- No jump under a tap or keystroke at 375 with and without native scroll anchoring (`.orchestra/anchor.mjs`), and
+  none after a half-typed amount followed by a tap (`.orchestra/blurtap.mjs`).
+- Lighthouse, built with a real-looking `NEXT_PUBLIC_SITE_URL`: 99 / 100 / 100 / 100 on `/`, `/kommune/fanoe` and
+  `/metode` (LCP 2.0-2.2 s, CLS 0, TBT 0-10 ms).
+- Inventory re-checked (`INVENTORY.md`, v2 r2 row): nothing dropped.
+
+### For a next round
+1. Home-empty (7.4): before input, show what the rates settle in the breakdown's two-column shape ("Lavere i A" /
+   "Lavere i B": kommuneskat, kirkeskat, grundskyld, each care type), still without kroner.
+2. The sticky form at 1440 is taller than a 900 px window; fold church and "Avanceret" (needs usage data), or put each
+   church checkbox on its income row.
+3. Kommune care rows: the dot ranks takst + frokost while the national line compares the takst alone; put the
+   national comparison beside the takst cell it uses.
+4. Inline links carry a 44 px tap box, so their focus ring covers the neighbouring line; draw the ring on the text.
+5. 404: the primary button reads as the finder's submit; make the finder the action and the button a text link.
+
+## v2 summary (rounds 1 and 2)
+
+| Page | v2 r1 before → after | v2 r2 before → after |
+|---|---|---|
+| home-empty, phone / desktop | 6.0 → 7.6 / 7.3 → 8.1 | 7.4 → 7.4 / 7.6 → 7.4 |
+| home-filled, phone / desktop | 6.7 → 7.4 / 7.4 → 8.3 | 7.7 → 8.1 / 8.1 → 8.3 |
+| home-missing, phone / desktop | 6.6 → 7.6 / 7.3 → 8.1 | 7.7 → 8.4 / 8.1 → 8.4 |
+| kommune-kbh | 7.1 → 7.8 | 6.9 → 7.4 (phone) / 7.3 → 7.7 (desktop) |
+| kommune-fanoe | 7.1 → 7.7 | 6.9 → 7.3 / 7.3 → 7.6 |
+| metode | 6.7 → 7.9 | 7.0 → 7.9 / 7.1 → 8.0 |
+| 404 | 8.0 → 7.9 | 7.4 → 7.7 |
+
+Each round's critics were fresh subagents, so compare within a round. Across v2, every reader task (T1-T8) passes at
+375 and 1440; T2 and T3 stay weak passes on phones.
+
+- **Round 1 (structure):** the pair heads the result and the answer comes before the household on phones (answer
+  from about 1.300-1.650 px down to about 400-475 px); the first screen states a relationship before anything is
+  typed; evidence in two groups (in the sum, outside it); the answer carries its own source.
+- **Round 2 (review and fix):** five checkers' findings fixed in one pass; the kommune page restructured (one column,
+  aligned strips, one key, one phrasing; the rank-index variant lost); metode opens with "Kort fortalt"; states that
+  contradicted the page (prompts, same kommune twice, kirkeskat, RES88 vs BOERN8 years) now agree with it; keyboard and
+  enlarged text hold.
+
+Across both rounds every figure, source line, control and state survived (`INVENTORY.md`), the audit stayed at 0
+mismatches, and Lighthouse stayed at 99 / 100 / 100 / 100. Weakest pages left: home-empty and the kommune pages on
+phones (7.3-7.4). Next lever: a pre-input summary of what the rates settle, and the care rows' national comparison.

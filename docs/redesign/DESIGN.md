@@ -47,13 +47,19 @@ Why this composition (task walks in `ROUNDS.md`): on a phone the answer moved fr
 about 400 px, inside the first screen; changing kommune B updates the sentence right under the picker (T5); the
 first screen states a relationship for the pair before anything is typed (T3).
 
-### Kommune page
-One kommune among 98: H1, lede, one primary button "Sammenlign <kommune>" in the first viewport, then Skat, Pasning,
-Normering cards, each row with its rank sentence on the shared lavest-højest strip. Unchanged in v2 round 1.
+### Kommune page (chosen in v2 round 2: variant A "Én kolonne")
+One kommune among 98: H1, lede, one primary button "Sammenlign <kommune>" in the first viewport, a one-line contents
+("På siden: Skat · Pasning · Normering", links only, no figures), one key line ("● <kommune> | hele landet, hvor der
+er et landstal."), then one column of cards Skat, Pasning,
+Normering. From 640 px each row is two columns, what the kommune has (label, figure, published cells; 2 parts) |
+where that puts it (strip, place, hele landet; 3 parts), so every strip on the page starts and ends at the same x.
+The first strip of each card names its ends. The variant with a rank index under the lede (B) lost: it restated
+every place at the row's weight and pushed the strips that prove them out of the phone's first screen (`ROUNDS.md`).
 
 ### Metode, 404
-Metode: contents first, sections with anchors, constants with their source on the row. 404: one sentence, a finder,
-one primary action. Unchanged in v2 round 1.
+Metode: H1, lede, "Kort fortalt" (three steps and each table's DST update date, link to `#kilder`), contents, then
+sections with anchors; constants show their source on its own line under the name. 404: own title ("Siden findes
+ikke"), noindex, one sentence, a finder, one primary action; the list link opens the closed list.
 
 ## 3. Component rules
 - **Answer sentence:** 28/600 phone, 40/600 desktop; the cheaper kommune named in its colour and in words; the amount
@@ -71,7 +77,13 @@ one primary action. Unchanged in v2 round 1.
   paper, no shadow.
 - **Source line:** 13 px muted, "Kilde: Danmarks Statistik, <TABLE> (link), <period>, opdateret <date>." The answer
   panel's cue: "Regnet ud fra Danmarks Statistik, <TABLE> <period> (opdateret <date>) ... Sådan regner vi".
-- **Buttons:** one primary style (ink fill, 48 px, `BTN_PRIMARY`), one secondary (ink outline). Verbs only.
+- **Buttons:** one primary style (ink fill, 48 px, `BTN_PRIMARY`), one secondary (ink outline, `BTN_SECONDARY`: "Byt
+  om", "Tilføj barn", "Fjern"). Verbs only.
+- **Panel labels:** "Forskel om året" is a 15/600 muted label on purpose: the answer sentence under it is the panel's
+  voice. The other panels ("To kommuner", "Jeres husstand") use 20/600 headings.
+- **Breakdown rows** link to their evidence row (`#row-<line>`), so the audit path is one tap from the sum.
+- **Same kommune twice is impossible:** picking the other side's kommune swaps the pair; a link with one kommune, the
+  same one twice, a zero-padded code or a slug is rewritten to the pair on screen.
 - **Fields:** `field` border (3.8:1), 48 px, label above, hint under the label without a closing full stop where it
   is a fragment, "(valgfri)" in the label. Bad input is amber and named in the total.
 - **Missing data:** amber text with a 4 px amber left rule, everywhere, one block per left-out row. In the
@@ -80,14 +92,21 @@ one primary action. Unchanged in v2 round 1.
 - **Phone answer bar:** shows when the answer sentence (not the whole panel) is out of view below the names bar, so it
   is there while the household is typed. The answer panel's scope line names the care basis ("pasning til fuld takst
   før tilskud") when a child is in the sum.
-- **Header:** "Metode og kilder" shortens to "Metode" below 360 px, so nothing overflows at 320.
+- **Header:** "Metode og kilder" shortens to "Metode" below 360 px, so nothing overflows at 320; it wraps under
+  enlarged text.
+- **Normering rows** (outside the sum, no bar) say the direction in words: "<kommune> har færre børn pr. voksen".
+  A normering figure for a care type RES88 says does not exist carries the note that the tables are different years.
+- **Kommune page places** read "<n>. laveste|højeste af <m>"; a tie of 2-3 adds "(delt plads)"; a wider tie names its
+  span ("40.–75. laveste af 97"), counted from the low end when it crosses the middle. Care rows with lunch compare
+  "Taksten alene" with hele landet (no national lunch figure).
 
 ## 4. Tokens (summary; full table in the root `DESIGN.md`)
 - Colour: paper `#F2F5F4`, surface `#FFFFFF`, ink `#13201D`, muted `#4C5C58`, line `#D3DDDA`, field `#768682`,
   kommune A `#0A6B5C`, kommune B `#80366F`, warn `#7A4B00` on `#FFF4DC`. Light only.
 - Type: Public Sans 400/600, self-hosted; sizes 13, 15, 17, 20, 28, 40; tabular figures for numbers.
 - Spacing: 4 px base (4, 8, 12, 16, 24, 32, 40, 48, 64); panels pad 16 / 24; result groups 40 apart, blocks 24.
-- Radius: fields 10, panels 16. One shadow, on white panels only. No gradients, no blur except the two fixed bars.
+- Radius: fields 10, panels 16. One shadow, on white panels only. No gradients, no blur (the fixed bars are opaque
+  since v2 round 2).
 
 ## 5. Data-honesty rules (observable)
 1. Every published figure on screen is a `Fig` with `data-figure="<TABLE>:<area>:<series>"`, inside a block whose
@@ -129,9 +148,15 @@ The critic fails a page that shows any of these:
 | Teal action | Primary button and focus ring in kommune A's colour | Ink primary, 3 px ink focus ring |
 | Everything looks like the number | Normering and 2027 panels identical to the blocks in the sum | Two groups; outside-the-sum blocks outlined on paper |
 | Answer without a source | Only the detail blocks had source lines | Answer panel source cue with tables and dates |
+| Index that restates (v2 r2) | A rank list under the kommune H1 repeating each row's place at the same weight | Contents links only; each claim once, next to the strip that proves it |
+| Prompt that ignores input (v2 r2) | "tilføj et barn" with a child already added; "mangler i den ene kommune" when both lack it | Prompts follow what is typed; left-out lines give the row's own reason |
+| Tables that seem to disagree (v2 r2) | "Findes ikke i kommunen" (RES88 2026) beside a dagpleje ratio (BOERN8 2025) | A note naming the two tables and years |
+| One kommune twice (v2 r2) | `?a=101&b=101` showed "samme" in both columns | Swap on pick; rewrite such links |
+| Message that moves the next tap (v2 r2) | A half-typed amount flagged on blur pushed "Tilføj barn" 52 px | The message waits for the tap's click and the control in use keeps its place |
 
 ## 8. Checks before a UI change ships
-- Screens at 375, 768, 1440 (`.orchestra/shots/<round>/`), no horizontal overflow, tap targets ≥ 44 px, reflow at 320.
+- Screens at 375, 768, 1440 (`.orchestra/shots/<round>/`), no horizontal overflow, tap targets ≥ 44 px, reflow at 320,
+  no overflow at 768 with 200 % text.
 - Typing or tapping never moves the page (fixed bars only; no block re-ordering; amber messages reserve no jump on
   blur).
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e` (audit 0 mismatches, axe 0

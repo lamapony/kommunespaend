@@ -62,3 +62,9 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - A left-out row: the breakdown gives the gist ("Taksterne dækker ikke det samme (frokost), se Pasning."); the full
   reason with the missing cell is said once, in the row's own amber sentence.
 - No jump under a tap: in one column, the control being used keeps its screen position when the answer above changes.
+- Kommune page: one column; from 640 px each row is figure | strip, so all strips share one x; contents links under
+  the button, never a second list of ranks (v2 r2: an index restating each place lost to the plain column).
+- The pair is never one kommune twice: picking the other side's kommune swaps them; odd links are rewritten.
+- Prompts follow what is typed (no "tilføj et barn" once a child is added); a left-out line says its own reason.
+- When two DST tables seem to disagree (RES88 2026 "findes ikke" vs a BOERN8 2025 ratio), say which tables and years.
+- Fixed bars are opaque (no blur); the page ends above the bottom bar, focus never lands under the names bar.

@@ -180,7 +180,7 @@ export function compare(a: Area, b: Area, h: Household): Comparison {
     const careA = side(a.care[type.code], (v) => v);
     const careB = side(b.care[type.code], (v) => v);
     const careLine = line(
-      { id: `barn${n}-pasning`, kind: "pasning", label: `Barn ${n}: ${type.label.toLowerCase()}`, detail: type.age, table: "RES88", series: type.code },
+      { id: `barn${n}-pasning`, kind: "pasning", label: `Barn ${n}: ${type.label === "SFO" ? type.label : type.label.toLowerCase()}`, detail: type.age, table: "RES88", series: type.code },
       careA,
       careB,
     );

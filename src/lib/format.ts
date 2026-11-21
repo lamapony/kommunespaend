@@ -53,6 +53,13 @@ export function krInvalidShown(input: string, touched: boolean): boolean {
   return touched || !canComplete(input);
 }
 
+/** Why a kroner text is not an amount, so the field and the total name the same reason. */
+export function krInvalidReason(input: string): "negative" | "large" | "unreadable" {
+  if (/[-\u2212]/.test(input)) return "negative";
+  const t = input.trim().replace(KR_SUFFIX, "").trim();
+  return KR_AMOUNT.test(t) ? "large" : "unreadable";
+}
+
 /** The amount to calculate with: a number only when the whole input is a valid amount. Empty or invalid → null. */
 export function parseKr(input: string): number | null {
   const p = parseKrInput(input);

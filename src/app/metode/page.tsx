@@ -48,7 +48,7 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 export default function Metode() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+    <main id="main" tabIndex={-1} className="focus:outline-none mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <div className="max-w-[40rem]">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Metode og kilder</h1>
         <p className="mt-3 text-base text-muted">
@@ -56,6 +56,29 @@ export default function Metode() {
           få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
         </p>
       </div>
+
+      {/* The method in three steps and how fresh the tables are, before the detail: the executive path of this page. */}
+      <section aria-labelledby="h-kort" className="mt-6 max-w-[40rem] border-l-2 border-ink pl-4" data-testid="metode-kort">
+        <h2 id="h-kort" className="text-lg font-semibold">
+          Kort fortalt
+        </h2>
+        <ol className="mt-2 ml-5 list-decimal space-y-1 text-base">
+          <li>Satser og takster kommer fra Danmarks Statistik: PSKAT (skat og grundskyld), RES88 (pasning) og BOERN8 (normering).</li>
+          <li>Vi regner jeres husstand om til kroner om året, linje for linje, rundet til hele kroner.</li>
+          <li>Forskellen er summen af de linjer, hvor begge kommuner har et tal. En linje, der mangler, står uden for summen.</li>
+        </ol>
+        <p className="mt-2 text-sm text-muted">
+          Senest opdateret af Danmarks Statistik:{" "}
+          {manifest.sources
+            .filter((x) => x.table !== "EJDSK2")
+            .map((x) => `${x.table} ${dateDa(x.updated)}`)
+            .join(", ")}
+          .{" "}
+          <a href="#kilder" className="underline">
+            Alle datakilder
+          </a>
+        </p>
+      </section>
 
       {/* One measure (40rem, under 80 characters a line) for prose, tables and footnotes; from lg the contents sit in a sticky rail to the right. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-12">
@@ -104,7 +127,7 @@ export default function Metode() {
           Beløbet er den fulde takst før søskendetilskud og økonomisk fripladstilskud. Søskendetilskud er ikke med i denne version, fordi det
           beregnes efter fripladstilskud og ud fra kommunens tilskud, som tabellen ikke viser.
         </p>
-        <blockquote className="max-w-[60ch] border-l-4 border-line pl-4 text-sm text-muted">
+        <blockquote className="max-w-[60ch] border-l border-line pl-4 text-sm text-muted">
           Fodnote fra Danmarks Statistik ({res88.table}): {res88.footnote?.text}
         </blockquote>
 
@@ -113,13 +136,11 @@ export default function Metode() {
           Promillen er tabel PSKAT (grundskyldspromille). Den er kontrolleret mod tabel EJDSK2, som har den samme promille for alle kommuner.
           Hvis du skriver en grundværdi, regner vi grundskyld for en ny køber som promillen × 80 % af grundværdien. De 80 % er
           beskatningsgrundlaget efter ejendomsskattelovens § 17, stk. 2{" "}
-          <span className="whitespace-nowrap">
-            (
-            <a href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url} className="underline" target="_blank" rel="noopener noreferrer">
-              Den juridiske vejledning C.H.4.3.4.1
-            </a>
-            ).
-          </span>
+          (
+          <a href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url} className="underline" target="_blank" rel="noopener noreferrer">
+            Den juridiske vejledning C.H.4.3.4.1
+          </a>
+          ).
         </p>
         <p>
           Det er vejledende. Stigningsbegrænsningen (
@@ -136,7 +157,7 @@ export default function Metode() {
           Tallet vises ved siden af beløbene og regnes ikke om til kroner.
         </p>
         {/* A long footnote (about 1.000 characters): folded, one tap to read. It is a footnote, not the source line. */}
-        <details className="max-w-[60ch] border-l-4 border-line pl-4 text-sm text-muted">
+        <details className="max-w-[60ch] border-l border-line pl-4 text-sm text-muted">
           <summary className="flex min-h-11 cursor-pointer items-center text-ink underline">Fodnote fra Danmarks Statistik ({boern8.table})</summary>
           <p className="pb-2 whitespace-pre-line">{boern8.footnote?.text?.trim()}</p>
         </details>
@@ -145,8 +166,8 @@ export default function Metode() {
         <p>
           Kommunesiderne viser kommunens plads blandt de kommuner, der har et tal, på én strimmel fra lavest til højest. Den sorte streg er
           hele landet. Delt plads betyder, at flere kommuner har samme tal; prikken står midt i gruppen. Deler mere end tre kommuner
-          pladsen, står hele spændet af pladser (&quot;N.&ndash;M. laveste&quot; eller &quot;N.&ndash;M. højeste&quot;), og går spændet over
-          midten, står der &quot;N.&ndash;M. af 98 fra lavest&quot;.
+          pladsen, står hele spændet af pladser (&quot;N.&ndash;M. laveste&quot; eller &quot;N.&ndash;M. højeste&quot;); går spændet over
+          midten, tælles det fra lavest.
         </p>
         <ul className="ml-5 list-disc space-y-1">
           <li>Pasning: placeringen tæller kun kommuner, der har pasningstypen.</li>
@@ -187,22 +208,24 @@ export default function Metode() {
             {CHECKED_ONCE && <caption className="pb-1 text-left text-sm text-muted">Alle satser kontrolleret {CHECKED_ONCE}.</caption>}
             <thead>
               <tr className="text-muted">
-                <th scope="col" className="py-2 pr-2 font-normal">Sats</th>
+                <th scope="col" className="py-2 pr-2 font-normal">Sats og kilde</th>
                 <th scope="col" className="py-2 pr-2 text-right font-normal">Værdi</th>
-                <th scope="col" className="py-2 pr-2 font-normal">Kilde</th>
                 {CHECKED_ONCE ? null : <th scope="col" className="py-2 font-normal">Kontrolleret</th>}
               </tr>
             </thead>
             <tbody>
               {CONSTANTS.map((c) => (
                 <tr key={c.id} className="border-t border-line align-top">
-                  <td className="py-2 pr-2 font-semibold sm:font-normal">{c.label} ({c.year})</td>
-                  <td data-label="Værdi" className="num py-2 whitespace-nowrap sm:pr-2 sm:text-right">{valueText(c)}</td>
-                  <td data-label="Kilde" className={CHECKED_ONCE ? "py-2" : "py-2 pr-2"}>
+                  {/* The source sits on its own line under the constant, so a long source name never wraps in a narrow column. */}
+                  <td className="py-2 pr-2">
+                    <span className="block font-semibold">
+                      {c.label} ({c.year})
+                    </span>
                     <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
                       {c.source.name}
                     </a>
                   </td>
+                  <td data-label="Værdi" className="num py-2 whitespace-nowrap sm:pr-2 sm:text-right">{valueText(c)}</td>
                   {CHECKED_ONCE ? null : (
                     <td data-label="Kontrolleret" className="py-2 whitespace-nowrap">
                       {dateDa(c.verifiedOn)}
@@ -239,7 +262,7 @@ export default function Metode() {
                 <th scope="col" className="py-2 pr-2 font-normal">Periode</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Opdateret af DST</th>
                 {FETCHED_ONCE ? null : <th scope="col" className="py-2 pr-2 font-normal">Hentet</th>}
-                <th scope="col" className="py-2 text-right font-normal whitespace-nowrap">Celler (heraf mangler)</th>
+                <th scope="col" className="py-2 text-right font-normal">Celler (heraf mangler)</th>
               </tr>
             </thead>
             <tbody>
@@ -252,9 +275,9 @@ export default function Metode() {
                     <span className="block text-muted">{s.title}</span>
                   </td>
                   <td data-label="Periode" className="py-2 pr-2">{s.period}</td>
-                  <td data-label="Opdateret af DST" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.updated)}</td>
+                  <td data-label="Opdateret af DST" className="py-2 pr-2">{dateDa(s.updated)}</td>
                   {FETCHED_ONCE ? null : <td data-label="Hentet" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.fetchedAt)}</td>}
-                  <td data-label="Celler (heraf mangler)" className="num py-2 whitespace-nowrap sm:text-right">
+                  <td data-label="Celler (heraf mangler)" className="num py-2 sm:text-right">
                     {s.cells.toLocaleString("da-DK")} ({s.missing.toLocaleString("da-DK")})
                   </td>
                 </tr>

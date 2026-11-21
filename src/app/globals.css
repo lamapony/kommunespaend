@@ -87,6 +87,15 @@ a {
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* On the comparator, focus and anchor targets also stay clear of the fixed names bar at the top (48 px). */
+html:has([data-testid="names"]) {
+  scroll-padding-top: 4rem;
+}
+/* While a fixed bottom bar is on screen, the page ends above it, so the footer's last link can be read and tapped. */
+body:has([data-testid="phone-total"]) footer,
+body:has([data-testid="phone-prompt"]) footer {
+  padding-bottom: 6rem;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
