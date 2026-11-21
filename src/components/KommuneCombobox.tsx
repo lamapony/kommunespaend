@@ -14,7 +14,9 @@ export function fold(s: string) {
     .replace(/ø/g, "o")
     .replace(/å/g, "aa")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+    .replace(/[̀-ͯ]/g, "")
+    // "Høje Taastrup" finds "Høje-Taastrup", "Lyngby Taarbæk" finds "Lyngby-Taarbæk".
+    .replace(/[-\s]+/g, " ");
 }
 
 export function filterOptions(options: Option[], query: string): Option[] {

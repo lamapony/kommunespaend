@@ -30,7 +30,7 @@ export function Wordmark() {
 export function Header() {
   return (
     <header className="border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6">
         <Link href="/" className="inline-flex min-h-11 items-center no-underline" aria-label="Kommunespænd, forside">
           <Wordmark />
         </Link>

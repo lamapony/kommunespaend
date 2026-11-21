@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparator } from "@/components/Comparator";
+import { OpenOnHash } from "@/components/OpenOnHash";
 import { KOMMUNER, SOURCES } from "@/lib/data";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 
-const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
+const title = "Kommuneskat, pris på daginstitution og grundskyld: sammenlign to kommuner";
 const description =
-  "Hvad koster det at bo i den ene kommune frem for den anden? Se forskellen om året i kommuneskat 2026, kirkeskat, vuggestue, børnehave, SFO og grundskyld. Tal fra Danmarks Statistik.";
+  "Hvad koster det at bo i den ene kommune frem for den anden? Forskellen om året i skat, pasning og grundskyld. Tal fra Danmarks Statistik.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | ${SITE_NAME}` },
@@ -31,7 +32,7 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6 sm:pt-10">
+    <main id="main" tabIndex={-1} className="focus:outline-none mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mb-6 max-w-2xl sm:mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
@@ -39,7 +40,7 @@ export default function Home() {
         </h1>
         {/* The H1 asks the question the answer sentence answers ("<Kommune> er <kr.> billigere om året"); the lede says
             what "billigere" covers, so the question never claims more than is compared (no housing, no prices). */}
-        <p className="mt-3 text-sm text-muted sm:text-base">
+        <p className="mt-3 text-base text-muted">
           Forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld for jeres husstand.
           <span className="hidden sm:inline"> Tal fra Danmarks Statistik.</span>
         </p>
@@ -51,7 +52,8 @@ export default function Home() {
         </p>
       </noscript>
       <Comparator />
-      <details id="alle-kommuner" className="group mt-12 scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      {/* A list of links, not part of the sum: outlined on paper like the other blocks outside it. */}
+      <details id="alle-kommuner" className="group mt-10 scroll-mt-4 rounded-2xl border border-line bg-paper p-4 sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
           <span>Alle 98 kommuner: satser, takster og normering</span>
           <span className="shrink-0 text-sm font-normal underline">
@@ -69,6 +71,7 @@ export default function Home() {
           ))}
         </ul>
       </details>
+      <OpenOnHash id="alle-kommuner" />
     </main>
   );
 }

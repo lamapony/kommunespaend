@@ -16,9 +16,9 @@ const brand = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner", template: `%s | ${SITE_NAME}` },
+  title: { default: "Kommuneskat, pris på daginstitution og grundskyld: sammenlign to kommuner", template: `%s | ${SITE_NAME}` },
   description:
-    "Sammenlign to kommuner: kommuneskat 2026, kirkeskat, pris på vuggestue, børnehave og SFO, grundskyld og normering. Tal fra Danmarks Statistik.",
+    "Sammenlign to kommuner: kommuneskat, kirkeskat, pris på vuggestue, børnehave og SFO, grundskyld og normering. Tal fra Danmarks Statistik.",
   applicationName: SITE_NAME,
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: "website", locale: "da_DK", siteName: SITE_NAME, images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_NAME }] },

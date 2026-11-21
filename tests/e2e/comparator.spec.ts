@@ -103,19 +103,23 @@ test("rates are shown before any input, each with its source", async ({ page }) 
   await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
 });
 
-test("the same kommune on both sides keeps two columns per row after an update", async ({ page }) => {
+test("picking the other side's kommune swaps the pair, so one kommune is never compared with itself", async ({ page }) => {
   await openPair(page, "101", "147");
   const b = page.getByRole("combobox", { name: "Kommune B" });
   await b.click();
   await b.fill("københavn");
   await page.getByRole("option", { name: "København" }).click();
-  await expect(page).toHaveURL(/\?a=101&b=101$/);
+  await expect(page).toHaveURL(/\?a=147&b=101$/);
+  await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("Frederiksberg");
   await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue"] });
   for (const line of ["kommuneskat", "barn1-pasning"]) {
     await expect(page.locator(`[data-line="${line}"] .border-l-2`)).toHaveCount(2);
   }
-  await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveCount(2);
-  await expect(page.getByTestId("total")).toContainText("Samme beløb i begge kommuner");
+  // A shared address with the same kommune twice, or only one kommune, gets a second, different kommune.
+  await page.goto("/?a=101&b=101");
+  await expect(page).toHaveURL(/\?a=101&b=147$/);
+  await page.goto("/?a=147");
+  await expect(page).toHaveURL(/\?a=147&b=101$/);
 });
 
 test("lunch missing in one kommune: preview, row, bar and total all compare the takst only (København vs Haderslev)", async ({ page }) => {
@@ -224,7 +228,7 @@ test("a care type missing in both kommuner names both", async ({ page }) => {
   test.skip(!a || !b, "fewer than two kommuner without dagpleje in this extract");
   await openPair(page, a!, b!);
   const row = page.getByTestId("block-pasning").locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Dagpleje/ }) });
-  await expect(row.getByTestId("line-excluded")).toHaveText(`Hverken ${nameOf(a!)} eller ${nameOf(b!)} har dagpleje.`);
+  await expect(row.getByTestId("line-excluded")).toHaveText(`Kan ikke sammenlignes: Hverken ${nameOf(a!)} eller ${nameOf(b!)} har dagpleje.`);
 });
 
 test("selected care bars are scaled from the takst + frokost difference they show", async ({ page }) => {
@@ -353,4 +357,34 @@ test("phone bar: the live answer stays in view while the household is typed belo
   await expect(bar).toContainText("billigere om året");
   await expect(page.getByTestId("phone-prompt")).toHaveCount(0);
   expect(num((await bar.locator(".num").textContent())!)).toBe(num((await page.getByTestId("total-diff").textContent())!));
+});
+
+// v2 round 2 review: the answer panel never contradicts the rows, and each breakdown row leads to its evidence.
+test("only an uncomparable child typed: the panel names the reason and does not ask for a child", async ({ page }) => {
+  const a = findKommune((c) => c.F47 === null, "563")!;
+  const b = findKommune((c) => c.F47 === null, "510", [a]);
+  test.skip(!b, "needs two kommuner without dagpleje");
+  await openPair(page, a, b!);
+  await page.getByRole("button", { name: "Tilføj barn" }).click();
+  await page.getByLabel("Barn 1", { exact: true }).selectOption("dagpleje");
+  const total = page.getByTestId("total");
+  await expect(total).toContainText("Skriv jeres løn eller en grundværdi");
+  await expect(total).not.toContainText("tilføj et barn");
+  await expect(page.getByTestId("block-pasning")).toContainText(`Hverken ${nameOf(a)} eller ${nameOf(b!)} har dagpleje.`);
+});
+
+test("church member without an income: the Skat block says so instead of 'no members'", async ({ page }) => {
+  await openPair(page, "101", "147");
+  await page.getByText("2 voksne", { exact: true }).click();
+  await page.getByLabel("Voksen 1: løn før skat om året").fill("480000");
+  await page.getByLabel("Voksen 2 er medlem af folkekirken").check();
+  await expect(page.getByTestId("block-skat")).toContainText("Kirkeskat er ikke med: voksen 2 har ingen indkomst skrevet.");
+});
+
+test("each breakdown row links to its evidence row below", async ({ page }) => {
+  await openPair(page, "101", "147");
+  await fillHousehold(page, { children: ["vuggestue"] });
+  const link = page.getByTestId("breakdown").getByRole("link", { name: "Barn 1" });
+  await expect(link).toHaveAttribute("href", "#row-barn1-pasning");
+  await expect(page.locator("#row-barn1-pasning")).toHaveAttribute("data-line", "barn1-pasning");
 });

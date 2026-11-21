@@ -20,11 +20,19 @@ export function Info2027() {
         er et lovforslag, ikke en vedtaget lov. {L35.proposal}
       </p>
       <p className="mt-2 text-sm">
-        Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
+        Status {dateDa(L35.checkedOn)}: <strong className="font-semibold">{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
         {dateDa(reading("2."))} og 3. behandling {dateDa(reading("3."))}.
       </p>
-      <table className="mt-3 w-full text-left text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</caption>
+      {/* Outside the sum and not a price for either kommune: the ministry's table is one tap away, not a second answer. */}
+      <details className="group mt-3 text-sm">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+          <span>Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</span>
+          <span className="shrink-0 font-normal underline">
+            <span className="group-open:hidden">Vis</span>
+            <span className="hidden group-open:inline">Skjul</span>
+          </span>
+        </summary>
+      <table className="w-full text-left text-sm">
         <tbody>
           {MINISTRY_SAVINGS.rows.map((r) => (
             <tr key={r.label} className="border-t border-line">
@@ -37,6 +45,7 @@ export function Info2027() {
         </tbody>
       </table>
       <p className="mt-2 text-sm text-muted">{MINISTRY_SAVINGS.basis} Besparelsen varierer mellem kommuner og familier.</p>
+      </details>
       <p className="mt-2 text-sm text-muted">
         Vi regner ikke 2027-priser ud for de enkelte kommuner. Statistikbankens takster ({SOURCES.RES88.table}) går til{" "}
         {SOURCES.RES88.period}.
