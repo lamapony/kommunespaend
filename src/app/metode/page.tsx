@@ -136,13 +136,11 @@ export default function Metode() {
           Promillen er tabel PSKAT (grundskyldspromille). Den er kontrolleret mod tabel EJDSK2, som har den samme promille for alle kommuner.
           Hvis du skriver en grundværdi, regner vi grundskyld for en ny køber som promillen × 80 % af grundværdien. De 80 % er
           beskatningsgrundlaget efter ejendomsskattelovens § 17, stk. 2{" "}
-          <span className="whitespace-nowrap">
-            (
-            <a href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url} className="underline" target="_blank" rel="noopener noreferrer">
-              Den juridiske vejledning C.H.4.3.4.1
-            </a>
-            ).
-          </span>
+          (
+          <a href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url} className="underline" target="_blank" rel="noopener noreferrer">
+            Den juridiske vejledning C.H.4.3.4.1
+          </a>
+          ).
         </p>
         <p>
           Det er vejledende. Stigningsbegrænsningen (
@@ -264,7 +262,7 @@ export default function Metode() {
                 <th scope="col" className="py-2 pr-2 font-normal">Periode</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Opdateret af DST</th>
                 {FETCHED_ONCE ? null : <th scope="col" className="py-2 pr-2 font-normal">Hentet</th>}
-                <th scope="col" className="py-2 text-right font-normal whitespace-nowrap">Celler (heraf mangler)</th>
+                <th scope="col" className="py-2 text-right font-normal">Celler (heraf mangler)</th>
               </tr>
             </thead>
             <tbody>
@@ -277,9 +275,9 @@ export default function Metode() {
                     <span className="block text-muted">{s.title}</span>
                   </td>
                   <td data-label="Periode" className="py-2 pr-2">{s.period}</td>
-                  <td data-label="Opdateret af DST" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.updated)}</td>
+                  <td data-label="Opdateret af DST" className="py-2 pr-2">{dateDa(s.updated)}</td>
                   {FETCHED_ONCE ? null : <td data-label="Hentet" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.fetchedAt)}</td>}
-                  <td data-label="Celler (heraf mangler)" className="num py-2 whitespace-nowrap sm:text-right">
+                  <td data-label="Celler (heraf mangler)" className="num py-2 sm:text-right">
                     {s.cells.toLocaleString("da-DK")} ({s.missing.toLocaleString("da-DK")})
                   </td>
                 </tr>

@@ -160,10 +160,10 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     // DOM order is the phone reading order: the pair, the answer, the household, the evidence. From lg the household
     // takes the left column (sticky) and the pair, answer and evidence stack on the right, so the answer is always
     // directly under the two kommuner it compares, and changing one of them updates the sentence in view.
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:gap-x-8">
       <section ref={pairRef} aria-labelledby="h-kommuner" data-testid="pair" className={`rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:row-start-1 ${RESULT_COL}`}>
         {/* "Byt om" ends the heading row: it acts on both fields, so it belongs to neither. */}
-        <div className="mb-2 flex items-center justify-between gap-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <h2 id="h-kommuner" className="text-lg font-semibold">
             To kommuner
           </h2>
@@ -177,7 +177,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
           </button>
         </div>
         {/* The same two columns as every row below (panel padding, 12 px gap): the pair is the column head. */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
           <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={pickA} compact />
           <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={pickB} compact />
         </div>
@@ -940,9 +940,9 @@ function PairRow({
     <div id={id ? `row-${id}` : undefined} data-testid={id ? "line" : undefined} data-line={id} className="scroll-mt-16 border-t border-line py-3 first:border-t-0 first:pt-0">
       <h4 className="text-sm font-semibold">
         {label}
-        {detail ? <span className="font-normal whitespace-nowrap text-muted"> ({detail})</span> : null}
+        {detail ? <span className="font-normal text-muted"> ({detail})</span> : null}
       </h4>
-      <div className="mt-1 grid grid-cols-2 gap-3">
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
         {[
           ["a", A, a, aSub, aNote, "border-ka"],
           ["b", B, b, bSub, bNote, "border-kb"],

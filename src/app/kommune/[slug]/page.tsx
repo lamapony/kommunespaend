@@ -155,7 +155,7 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
         return (
           // From 640 px two columns: what the kommune has (label, figure, published cells) | where that puts it (strip,
           // place, hele landet). Every strip on the page then starts and ends at the same x.
-          <div key={r.series} className="border-t border-line py-4 first:border-t-0 first:pt-0 sm:grid sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-x-8" data-row={r.series}>
+          <div key={r.series} className="border-t border-line py-4 first:border-t-0 first:pt-0 sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-x-8" data-row={r.series}>
             <div>
             {/* Label and figure share a line while they fit; with enlarged text the figure wraps under the label. */}
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">

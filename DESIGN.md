@@ -39,7 +39,7 @@ verb button "Skriv løn" that focuses the first income field; with an answer, th
 Kommune page (v2 round 2): one key line under the lede ("● <kommune> | hele landet. Hver streg går fra den laveste til
 den højeste kommune."), then one column of cards in the order Skat, Pasning, Normering, each titled "<Topic> <year>"
 with a 15 px muted line saying what is measured. From 640 px every row has two columns: label, figure and published
-cells (17 rem) | strip, place and the comparison with hele landet, so all strips on the page start and end at the
+cells (2 parts) | strip, place and the comparison with hele landet (3 parts), so all strips on the page start and end at the
 same x; each card's strip column has one "lavest / højest" head. On phones the rows stack and the first strip of a
 card names its ends. Each ranked row, normering included, has a lavest-højest strip (dot = the kommune, inset by its
 radius; 2 px ink tick = hele landet when it is on the same basis; 2 px muted end caps). Places read "<n>. laveste|højeste
