@@ -239,7 +239,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                     type="checkbox"
                     checked={church[i]}
                     onChange={(e) => setChurch((xs) => xs.map((x, j) => (j === i ? e.target.checked : x)))}
-                    className="h-5 w-5 accent-[var(--ka)]"
+                    className="size-5 accent-[var(--ka)]"
                   />
                   Voksen {i + 1} er medlem af folkekirken
                 </label>
@@ -247,7 +247,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             ))}
             </div>
             <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-muted">
-              <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--ka)]" />
+              <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ka)]" />
               <span>
                 <span className="font-semibold text-ink">Avanceret:</span> skriv skattepligtig indkomst (fx fra årsopgørelsen) i stedet for løn
               </span>
@@ -431,13 +431,13 @@ function NamesBar({ A, B, show }: { A: Area; B: Area; show: boolean }) {
     <div aria-hidden="true" data-testid="names" hidden={!show} className="pointer-events-none fixed inset-x-0 top-0 z-20">
       {/* Only the result column gets the paper backing, so on wide screens the household column is never covered. */}
       <div className="mx-auto grid max-w-6xl lg:grid-cols-12 lg:gap-x-8 lg:px-6">
-        <div className="grid grid-cols-2 gap-3 bg-paper/95 px-8 py-2 text-sm font-semibold backdrop-blur sm:px-12 lg:col-span-7 lg:col-start-6 lg:px-6">
+        <div className="grid grid-cols-2 gap-3 bg-paper px-8 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-sm font-semibold sm:px-12 lg:col-span-7 lg:col-start-6 lg:px-6">
           {[
             [A, "bg-ka", "border-ka"],
             [B, "bg-kb", "border-kb"],
           ].map(([area, bg, border], i) => (
             <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
-              <span data-mark className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
+              <span data-mark className={`inline-block size-3 shrink-0 rounded-[3px] ${bg as string}`} />
               {/* The only column key while scrolling: long names wrap (at the hyphen) instead of being cut. */}
               <span className="min-w-0 leading-tight [overflow-wrap:break-word] max-[399px]:text-xs">{(area as Area).name}</span>
             </span>
@@ -614,7 +614,7 @@ function RowLabel({ label, out, reason, href }: { label: string; out?: boolean; 
   const [head, tail] = label.split(": ");
   // The row's name links to its evidence below (figures, bar, source), so the audit path is one tap from the sum.
   const name = (text: string) => (
-    <a href={href} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+    <a href={href} className="text-ink underline decoration-muted underline-offset-4 hover:decoration-ink">
       {text}
     </a>
   );
@@ -747,7 +747,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   // Before there is an answer, phones (where the result is below the form) learn where it will appear.
   if (!ans)
     return (
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel lg:hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <a
             href="#income-0"
@@ -769,7 +769,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
       </div>
     );
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
       {/* Two lines at most at 375 px: the balanced sentence (with its scope when something is left out of the sum) beside
           "Se summen", with the amber "Ikke alt er med" stacked over it when the sum is incomplete. */}

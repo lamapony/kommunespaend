@@ -36,11 +36,16 @@ verb button "Skriv løn" that focuses the first income field; with an answer, th
 "Se summen" (two lines at 375), with an amber ruled "Ikke alt er med" over it when the sum is incomplete. `html` has
 `scroll-padding-bottom: 6rem` so a focused field scrolls clear of the bar. "Byt om" ends the "To kommuner" heading row.
 
-Kommune page: one card per topic in the order Skat, Pasning, Normering, titled "<Topic> <year>" with a 15 px muted line saying what is measured (Pasning
-spans two rows from 768 px, where the cards go two-up). Each ranked row, normering included, has a lavest-højest strip
-(dot = the kommune, inset by its radius; 2 px ink tick = hele landet when it is on the same basis; 2 px muted end caps
-so the dot reads against both ends). The first strip of a card names its ends "lavest" / "højest"; the key above
-names only the dot and the tick. A 0,0 for a care type that does not exist is left out of the normering ranking.
+Kommune page (v2 round 2): one key line under the lede ("● <kommune> | hele landet. Hver streg går fra den laveste til
+den højeste kommune."), then one column of cards in the order Skat, Pasning, Normering, each titled "<Topic> <year>"
+with a 15 px muted line saying what is measured. From 640 px every row has two columns: label, figure and published
+cells (17 rem) | strip, place and the comparison with hele landet, so all strips on the page start and end at the
+same x; each card's strip column has one "lavest / højest" head. On phones the rows stack and the first strip of a
+card names its ends. Each ranked row, normering included, has a lavest-højest strip (dot = the kommune, inset by its
+radius; 2 px ink tick = hele landet when it is on the same basis; 2 px muted end caps). Places read "<n>. laveste|højeste
+af <m>", a tie of 2-3 adds "(delt plads)", a wider tie names its span ("40.–75. laveste af 97"; across the middle it
+counts from the low end). A 0,0 for a care type that does not exist is left out of the normering ranking; a normering
+figure for a care type RES88 says does not exist carries a note that the tables are different years.
 
 ## Actions and focus (round 3)
 - One primary action style on every page (`BTN_PRIMARY` in `src/components/ui.ts`): ink fill, white text, 48 px.

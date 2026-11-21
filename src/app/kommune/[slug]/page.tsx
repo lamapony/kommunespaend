@@ -95,13 +95,13 @@ function RankStrip({ pos, national, ends = false }: { pos: number; national?: nu
   return (
     <div aria-hidden="true">
       {ends && (
-        <div className="mt-2 flex justify-between text-xs text-muted sm:hidden">
+        <div className="mt-2 flex justify-between text-xs text-muted sm:mt-0">
           <span>lavest</span>
           <span>højest</span>
         </div>
       )}
       <div className={`relative ${ends ? "mt-1" : "mt-2"} h-3 rounded-[2px] sm:mt-1.5 border-x-2 border-muted bg-paper`} data-mark="track">
-        <span data-mark="dot" className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+        <span data-mark="dot" className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
         {/* The tick is drawn over the dot and overhangs it, so it stays visible when the kommune equals hele landet. */}
         {national != null && <span data-mark className="absolute -inset-y-1.5 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
       </div>
@@ -117,26 +117,13 @@ function StripKey({ name }: { name: string }) {
   return (
     <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted" data-testid="strip-key">
       <span className="inline-flex items-center gap-1.5">
-        <span data-mark aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-ka" /> {name}
+        <span data-mark aria-hidden="true" className="inline-block size-3 rounded-full bg-ka" /> {name}
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span data-mark aria-hidden="true" className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet
+        <span data-mark aria-hidden="true" className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet, hvor der er et landstal
       </span>
       <span>Hver streg går fra den laveste til den højeste kommune.</span>
     </p>
-  );
-}
-
-/** From 640 px the strips share one column; its head names the ends once per block. */
-function StripHead() {
-  return (
-    <div className="hidden sm:grid sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-x-8" aria-hidden="true">
-      <span />
-      <span className="flex justify-between text-xs text-muted">
-        <span>lavest</span>
-        <span>højest</span>
-      </span>
-    </div>
   );
 }
 
@@ -146,7 +133,8 @@ function Missing({ children }: { children: React.ReactNode }) {
 }
 
 function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) {
-  // The first strip in the card names its ends ("lavest", "højest"); rows without a strip (missing cell) are skipped.
+  // The first strip in the card names its ends ("lavest", "højest"), at every width; rows without a strip (a missing
+  // cell) are skipped, so the labels always sit over a strip.
   let endsShown = false;
   return (
     <div>
@@ -171,14 +159,7 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
             <div>
             {/* Label and figure share a line while they fit; with enlarged text the figure wraps under the label. */}
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h3 className="min-w-0 text-sm font-semibold">
-                {r.label}
-                {r.detail || sumRow || takstOnly ? (
-                  <span className="block text-sm font-normal text-muted">
-                    {[r.detail, takstOnly ? "kun takst" : null].filter(Boolean).join(", ")}
-                  </span>
-                ) : null}
-              </h3>
+              <h3 className="min-w-0 text-sm font-semibold">{r.label}</h3>
               <p className="text-right text-lg font-semibold">
                 <span className="sr-only">{k.name}: </span>
                 {zeroNoCare ? null : sumRow && lunch !== 0 ? (
@@ -190,6 +171,10 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
                 )}
               </p>
             </div>
+            {/* The detail under the label row, so the figure keeps its place beside the label. */}
+            {r.detail || takstOnly ? (
+              <p className="text-sm text-muted">{[r.detail, takstOnly ? "kun takst" : null].filter(Boolean).join(", ")}</p>
+            ) : null}
             {zeroNoCare ? (
               <Missing>
                 {MISSING_CARE}. Danmarks Statistik viser <Fig table={r.table} area={k.code} series={r.series} value={takst} format={r.format} className="text-warn" />.
@@ -235,10 +220,10 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
                   {/* Hele landet has no lunch figure, so a row that leads with takst + frokost names the takst it compares. */}
                   {r.lunch && sumRow && lunch !== 0 ? (
                     <>
-                      Taksten <Fig table={r.table} area={k.code} series={r.series} value={takst} format={r.format} /> er{" "}
+                      Taksten alene, <Fig table={r.table} area={k.code} series={r.series} value={takst} format={r.format} />, er{" "}
                     </>
                   ) : r.lunch ? (
-                    "Taksten er "
+                    "Taksten alene er "
                   ) : null}
                   {diffText(r, takst - n)} (
                   <Fig table={r.table} area="000" series={r.series} value={n} format={r.format} />)
@@ -288,52 +273,6 @@ const ratioRow = (label: string, series: "1" | "2" | "3", care: CareCode): Row =
 
 const RATIO_ROWS: Row[] = [ratioRow("Dagpleje", "1", "F47"), ratioRow("Daginstitution 0-2 år", "2", "F03"), ratioRow("Daginstitution 3-5 år", "3", "F50")];
 
-/** The place a row's strip shows, by the same rules as the row itself (null when there is no strip). */
-function placeOf(k: Area, r: Row) {
-  const takst = r.get(k);
-  const lunch = r.lunch ? k.care[r.lunch] : undefined;
-  const zeroNoCare = r.table === "BOERN8" && takst === 0 && !!r.care && k.care[r.care] === null;
-  if (zeroNoCare || takst === null) return null;
-  const sumRow = !!r.lunch && lunch !== null;
-  return rankText(sumRow ? pays(r)(k) : takst, KOMMUNER.map(sumRow ? pays(r) : (r.rankGet ?? r.get)))?.text ?? null;
-}
-
-/**
- * Variant B: an index under the lede, one line per block, each row's place in the same words as the row below. It
- * links to the block; it is not a second set of figures (no values, no strips).
- */
-const SHOW_INDEX = process.env.NEXT_PUBLIC_KS_KOMMUNE_INDEX === "1";
-function PlaceIndex({ k }: { k: Area }) {
-  const groups: [string, string, Row[]][] = [
-    ["Skat", "h-skat", TAX_ROWS],
-    ["Pasning", "h-pasning", CARE_ROWS],
-    ["Normering", "h-normering", RATIO_ROWS],
-  ];
-  return (
-    <dl className="mt-6 max-w-3xl space-y-2 border-l-2 border-ink pl-4 text-sm" data-testid="place-index">
-      {groups.map(([title, id, rows]) => (
-        <div key={id}>
-          <dt className="inline font-semibold">
-            <a href={`#${id}`} className="underline">
-              {title}
-            </a>
-            :{" "}
-          </dt>
-          <dd className="inline">
-            {rows
-              .map((r) => {
-                const place = placeOf(k, r);
-                return `${r.label.replace("Daginstitution ", "")} ${place ?? (r.table === "PSKAT" ? NOT_PUBLISHED.toLowerCase() : "ikke placeret")}`;
-              })
-              .join(", ")}
-            .
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 const CARE_WORD: Partial<Record<CareCode, string>> = { F47: "dagpleje", F03: "vuggestue", F50: "børnehave" };
 
 /** Why a normering figure can sit next to "Findes ikke i kommunen" under Pasning: different tables, maybe different years. */
@@ -380,7 +319,22 @@ export default async function KommunePage({ params }: Props) {
         </p>
       </div>
 
-      {SHOW_INDEX ? <PlaceIndex k={k} /> : null}
+      {/* Contents in one line, no figures: on a phone Pasning and Normering are one tap away instead of two screens. */}
+      <nav aria-label="På siden" className="mt-4 flex flex-wrap items-center gap-x-1 text-sm text-muted">
+        <span>På siden:</span>
+        {[
+          ["h-skat", "Skat"],
+          ["h-pasning", "Pasning"],
+          ["h-normering", "Normering"],
+        ].map(([id, label], i) => (
+          <span key={id} className="inline-flex items-center">
+            {i > 0 ? <span aria-hidden="true" className="px-1">·</span> : null}
+            <a href={`#${id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink underline">
+              {label}
+            </a>
+          </span>
+        ))}
+      </nav>
       <StripKey name={k.name} />
       {/* One column of blocks in reading order (Skat, Pasning, Normering), each row's strip in the same column. */}
       <div className="mt-4 max-w-4xl space-y-6">
@@ -389,7 +343,6 @@ export default async function KommunePage({ params }: Props) {
             Skat {SOURCES.PSKAT.period}
           </h2>
           <p className="mb-3 text-sm text-muted">Skatteprocenter og grundskyldspromille. Et lavere tal betyder lavere skat.</p>
-          <StripHead />
           <FigureRows k={k} rows={TAX_ROWS} rank />
           <p className="mt-3 text-sm text-muted">Hele landet er Danmarks Statistiks gennemsnit.</p>
           <SourceLine source={SOURCES.PSKAT} />
@@ -400,7 +353,6 @@ export default async function KommunePage({ params }: Props) {
             Pasning {SOURCES.RES88.period}
           </h2>
           <p className="mb-3 text-sm text-muted">Forældrebetaling om året for et barn, med frokost hvor den koster ekstra.</p>
-          <StripHead />
           <FigureRows k={k} rows={CARE_ROWS} rank />
           <p className="mt-3 text-sm text-muted">
             Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Vuggestue og børnehave placeres efter
@@ -417,7 +369,6 @@ export default async function KommunePage({ params }: Props) {
             Normering {SOURCES.BOERN8.period}
           </h2>
           <p className="mb-3 text-sm text-muted">Børn pr. voksen. Et lavere tal betyder flere voksne pr. barn.</p>
-          <StripHead />
           <FigureRows k={k} rows={RATIO_ROWS} rank />
           <p className="mt-3 text-sm text-muted">
             Kommuner uden pasningstypen (0,0) er ikke med i placeringen.{" "}

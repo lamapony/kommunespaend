@@ -96,7 +96,7 @@ export function KommuneCombobox({
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
-        {swatch && <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 rounded-[3px] ${swatch}`} />}
+        {swatch && <span aria-hidden="true" data-mark className={`inline-block size-3 rounded-[3px] ${swatch}`} />}
         {label}
       </label>
       <input
