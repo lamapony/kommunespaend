@@ -121,19 +121,23 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   // change that grows or shrinks it (the first amount, a new breakdown row, an added child) would push the control the
   // person is using up or down. The control's position is taken before the update and restored after it. Browsers
   // with native scroll anchoring usually leave nothing to restore; the sticky two-column layout never needs it.
-  const anchor = useRef<{ el: Element; top: number } | null>(null);
+  // A control that disappears (a child's "Fjern") falls back to the grundværdi field, which is always below it.
+  const anchor = useRef<{ el: Element; top: number; fallback: Element | null; fallbackTop: number } | null>(null);
   const remember = (e: React.SyntheticEvent) => {
     const el = e.target as Element;
     if (!formRef.current || getComputedStyle(formRef.current).position === "sticky") return;
-    anchor.current = { el, top: el.getBoundingClientRect().top };
+    const fallback = document.getElementById("land");
+    anchor.current = { el, top: el.getBoundingClientRect().top, fallback, fallbackTop: fallback?.getBoundingClientRect().top ?? 0 };
     // Discrete events render synchronously; anything later is not caused by this event.
     requestAnimationFrame(() => (anchor.current = null));
   };
   useLayoutEffect(() => {
     const a = anchor.current;
     anchor.current = null;
-    if (!a || !a.el.isConnected) return;
-    const d = a.el.getBoundingClientRect().top - a.top;
+    if (!a) return;
+    const [el, top] = a.el.isConnected ? [a.el, a.top] : [a.fallback, a.fallbackTop];
+    if (!el?.isConnected) return;
+    const d = el.getBoundingClientRect().top - top;
     if (Math.abs(d) >= 1) window.scrollBy(0, d);
   });
 
@@ -445,7 +449,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         Forskel om året
       </h2>
       {/* Order: the claim, how it is built, what each kommune comes to, then what the sum covers and leaves out. */}
-      <div aria-live="polite">
+      <div aria-live="polite" id="total-answer">
         {!ans ? (
           <>
             <EmptyLead A={A} B={B} />
@@ -486,7 +490,8 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <div aria-live="polite">
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
-            {inSum(result)} i alt for jeres husstand. Vejledende.
+            {inSum(result)} i alt for jeres husstand
+            {result.lines.some((l) => l.kind === "pasning" && l.inTotal) ? ", pasning til fuld takst før tilskud" : ""}. Vejledende.
           </p>
         )}
         {invalidFields.length > 0 && (
@@ -599,8 +604,11 @@ function Breakdown({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
     if (diff !== null) return undefined;
     if (l.unlike) {
       const prev = rows.slice(0, i).reverse().find((r) => r.diff === null);
+      // The full reason, with the unpublished cell, is the child's own sentence under Pasning; here only its gist.
       const reason = unlikeReason(lunchFor(result, l)!, A, B);
-      return prev?.l.unlike && unlikeReason(lunchFor(result, prev.l)!, A, B) === reason ? "Af samme grund." : reason;
+      return prev?.l.unlike && unlikeReason(lunchFor(result, prev.l)!, A, B) === reason
+        ? "Af samme grund."
+        : "Taksterne dækker ikke det samme (frokost), se Pasning.";
     }
     return missingReason(l, A, B);
   });
@@ -674,9 +682,11 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   const ans = answer(result, A, B);
   const [panelVisible, setPanelVisible] = useState(true);
   useEffect(() => {
-    const el = document.getElementById("total");
+    // Watches the answer itself (sentence or prompt), not the whole panel: while only the breakdown's foot is on
+    // screen the reader cannot see the answer, so the bar takes over. The top 56 px are under the names bar.
+    const el = document.getElementById("total-answer");
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setPanelVisible(e.isIntersecting), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => setPanelVisible(e.isIntersecting), { threshold: 0, rootMargin: "-56px 0px 0px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -945,7 +955,7 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
     .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
   const scale = barScale([result]);
   return (
-    <Block id="h-skat" title={`Skat ${SOURCES.PSKAT.period}`} testid="block-skat" A={A} B={B}>
+    <Block id="h-skat" title={`Skat ${SOURCES.PSKAT.period}`} sub="Kommuneskat og kirkeskat: satsen og beløbet om året for jeres husstand." testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
         <>
           <RateRow label="Kommuneskat" series="KOM" A={A} B={B} />
@@ -1204,7 +1214,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
 function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
   const line = result.lines.find((l) => l.kind === "grundskyld");
   return (
-    <Block id="h-grundskyld" title={`Grundskyld ${SOURCES.PSKAT.period}`} testid="block-grundskyld" A={A} B={B}>
+    <Block id="h-grundskyld" title={`Grundskyld ${SOURCES.PSKAT.period}`} sub="Skat af grundens værdi om året, vejledende for en ny køber." testid="block-grundskyld" A={A} B={B}>
       {line ? (
         <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={barScale([result])} />
       ) : (

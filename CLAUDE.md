@@ -59,5 +59,6 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Before anything is typed, the answer panel still says one thing the rates settle ("Kommuneskatten er lavere i ...").
 - The answer carries its own source cue: the tables it is computed from, their update dates, "Sådan regner vi".
 - Two evidence groups only: "Tallene bag summen" (white panels) and "Uden for summen" (outlined on paper).
-- A left-out row's reason is said once in the answer panel (its breakdown row), once in its own row with the cell.
+- A left-out row: the breakdown gives the gist ("Taksterne dækker ikke det samme (frokost), se Pasning."); the full
+  reason with the missing cell is said once, in the row's own amber sentence.
 - No jump under a tap: in one column, the control being used keeps its screen position when the answer above changes.

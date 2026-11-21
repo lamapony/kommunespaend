@@ -35,7 +35,9 @@ export function Header() {
           <Wordmark />
         </Link>
         <nav aria-label="Hovedmenu">
-          <NavLink href="/metode">Metode og kilder</NavLink>
+          <NavLink href="/metode">
+            Metode<span className="max-[359px]:hidden"> og kilder</span>
+          </NavLink>
         </nav>
       </div>
     </header>

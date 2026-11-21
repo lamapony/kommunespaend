@@ -74,7 +74,13 @@ one primary action. Unchanged in v2 round 1.
 - **Buttons:** one primary style (ink fill, 48 px, `BTN_PRIMARY`), one secondary (ink outline). Verbs only.
 - **Fields:** `field` border (3.8:1), 48 px, label above, hint under the label without a closing full stop where it
   is a fragment, "(valgfri)" in the label. Bad input is amber and named in the total.
-- **Missing data:** amber text with a 4 px amber left rule, everywhere, one block per left-out row.
+- **Missing data:** amber text with a 4 px amber left rule, everywhere, one block per left-out row. In the
+  breakdown a left-out row gives only the gist ("Taksterne dækker ikke det samme (frokost), se Pasning.", or the
+  short missing-type sentence); the full reason with the audited missing cell is the row's own sentence.
+- **Phone answer bar:** shows when the answer sentence (not the whole panel) is out of view below the names bar, so it
+  is there while the household is typed. The answer panel's scope line names the care basis ("pasning til fuld takst
+  før tilskud") when a child is in the sum.
+- **Header:** "Metode og kilder" shortens to "Metode" below 360 px, so nothing overflows at 320.
 
 ## 4. Tokens (summary; full table in the root `DESIGN.md`)
 - Colour: paper `#F2F5F4`, surface `#FFFFFF`, ink `#13201D`, muted `#4C5C58`, line `#D3DDDA`, field `#768682`,

@@ -145,7 +145,7 @@ test("lunch missing in one kommune: preview, row, bar and total all compare the 
   await expect(page.getByTestId("total-a")).toHaveText(kr(CARE[a].F03!));
   await expect(page.getByTestId("total-b")).toHaveText(kr(CARE[b!].F03!));
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksten for ${nameOf(b!)} ikke er offentliggjort.`);
-  await expect(page.getByTestId("total-parts")).toHaveText("Pasning i alt for jeres husstand. Vejledende.");
+  await expect(page.getByTestId("total-parts")).toHaveText("Pasning i alt for jeres husstand, pasning til fuld takst før tilskud. Vejledende.");
   if (gap !== 0) {
     await expect(page.getByTestId("total")).toContainText(`${cheaper} er`);
     expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(Math.abs(gap));
@@ -188,7 +188,8 @@ test("lunch included opposite lunch not published: the child is not compared, in
     // Round 2 critic: the headline says what the amount covers when a child is left out.
     await expect(page.getByTestId("total-sentence")).toContainText(/billigere om året i skat$|Samme beløb i begge kommuner i skat$/);
     // The breakdown lists the child too, as left out, so it accounts for everything typed.
-    await expect(page.getByTestId("breakdown-out")).toHaveText(new RegExp(`^Barn 1\\s*vuggestue: ikke med i summen\\. ${reason.replace(/[.,]/g, "\\$&")}$`));
+    // The gist here; the full reason with the unpublished cell is the child's own sentence under Pasning (checked above).
+    await expect(page.getByTestId("breakdown-out")).toHaveText(/^Barn 1\s*vuggestue: ikke med i summen\. Taksterne dækker ikke det samme \(frokost\), se Pasning\.$/);
     const taxGap = Math.abs(Math.round((BASE_500K * TAX[a].KOM!) / 100) - Math.round((BASE_500K * TAX[b].KOM!) / 100));
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }
@@ -208,8 +209,10 @@ test("two children left out for the same reason are named once in the total", as
   // v2: the breakdown lists both children; the second refers to the first instead of repeating the reason.
   const out = page.getByTestId("breakdown-out");
   await expect(out).toHaveCount(2);
-  await expect(out.nth(0)).toContainText(
-    `vuggestue: ikke med i summen. I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
+  await expect(out.nth(0)).toContainText("vuggestue: ikke med i summen. Taksterne dækker ikke det samme (frokost), se Pasning.");
+  await expect(page.locator('[data-line="barn1-pasning"]').getByTestId("line-excluded")).toContainText(
+    `I ${nameOf(incl!)} er frokost med i taksten, men frokosttaksten for ${nameOf(unpub!)} er ikke offentliggjort, så taksterne dækker ikke det samme.`,
+    { useInnerText: true },
   );
   await expect(out.nth(1)).toContainText("børnehave: ikke med i summen. Af samme grund.");
   await expect(page.getByTestId("excluded-note")).toHaveCount(0);
