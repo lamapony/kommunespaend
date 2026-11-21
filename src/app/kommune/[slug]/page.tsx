@@ -146,7 +146,6 @@ const RATIO_ROWS: Row[] = [
 export default async function KommunePage({ params }: Props) {
   const k = bySlug((await params).slug);
   if (!k) notFound();
-  const other = k.code === "101" ? "147" : "101";
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <div className="max-w-3xl">
@@ -160,14 +159,38 @@ export default async function KommunePage({ params }: Props) {
       <p className="mt-3 text-base text-muted">
         Satser og takster for {k.name} sammenlignet med hele landet, og kommunens plads blandt de 98 kommuner.
       </p>
-      <p className="mt-4">
-        <Link
-          href={`/?a=${k.code}&b=${other}`}
-          className="inline-flex min-h-12 items-center rounded-[10px] bg-ka px-5 text-base font-semibold text-surface no-underline hover:opacity-90"
-        >
-          Sammenlign {k.name}
-        </Link>
-      </p>
+      {/* The reader picks the other kommune here, so the comparator opens on their pair (/?a=&b=), not on a fixed
+          partner. A plain GET form: works without JavaScript, and the URL carries only the two codes. */}
+      <form action="/" method="get" className="mt-4 max-w-xl" data-testid="compare-with">
+        <input type="hidden" name="a" value={k.code} />
+        <label htmlFor="compare-b" className="mb-1 block text-sm font-semibold">
+          Sammenlign {k.name} med
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <select
+            id="compare-b"
+            name="b"
+            required
+            defaultValue=""
+            className="block min-h-12 min-w-0 flex-1 basis-48 rounded-[10px] border border-line bg-surface px-3 text-base"
+          >
+            <option value="" disabled>
+              Vælg kommune
+            </option>
+            {KOMMUNER.filter((o) => o.code !== k.code).map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="inline-flex min-h-12 items-center rounded-[10px] bg-ka px-5 text-base font-semibold text-surface hover:opacity-90"
+          >
+            Sammenlign
+          </button>
+        </div>
+      </form>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">

@@ -58,7 +58,7 @@ test("titles and descriptions are unique per page type", async ({ page }) => {
   }
 });
 
-test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", async ({ page }) => {
+test("kommune page: ranks, figures vs Hele landet, comparator form pre-filled", async ({ page }) => {
   await page.goto("/kommune/koebenhavn");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("København Kommune: skat, pasning og normering");
   // Expectations come from the extract, so a refreshed or corrected rate does not need a test edit.
@@ -67,9 +67,11 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(kom));
   await expect(page.locator(`[data-rank="${rank}/98"]`).first()).toBeVisible();
   for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
-  await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
+  await page.getByLabel("Sammenlign København med").selectOption("147");
+  await page.getByTestId("compare-with").getByRole("button", { name: "Sammenlign" }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
+  await expect(page.getByRole("combobox", { name: "Kommune B" })).toHaveValue("Frederiksberg");
 });
 
 test("method page prints the manifest, licence and constants", async ({ page }) => {
