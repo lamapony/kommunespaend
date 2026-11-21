@@ -334,6 +334,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <div aria-live="polite">
         {!ans ? (
           <>
+            <EmptyLead A={A} B={B} />
             <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
             <a
               href="#income-0"
@@ -405,6 +406,27 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Before anything is typed, the one thing the published rates already settle for any income: which kommune has the
+ * lower kommuneskat. Words only (the rates themselves sit in the Skat block with their source line), so the first
+ * screen says where the pair differs instead of only asking for input.
+ */
+function EmptyLead({ A, B }: { A: Area; B: Area }) {
+  const [a, b] = [A.tax.KOM, B.tax.KOM];
+  if (a === null || b === null) return null;
+  return (
+    <p className="mt-2 text-lg font-semibold text-balance" data-testid="empty-lead">
+      {a === b ? (
+        "Kommuneskatten er den samme i begge kommuner."
+      ) : (
+        <>
+          Kommuneskatten er lavere i <span className={a < b ? "text-ka" : "text-kb"}>{(a < b ? A : B).name}</span> end i {(a < b ? B : A).name}.
+        </>
+      )}
+    </p>
   );
 }
 

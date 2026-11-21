@@ -35,11 +35,12 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mb-6 max-w-2xl sm:mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
-          Hvad koster det at bo i den ene kommune frem for den anden?
+          Hvilken kommune er billigere for jer?
         </h1>
-        {/* Phones: one short sentence, so the household controls start sooner (the source shows on every block). */}
+        {/* The H1 asks the question the answer sentence answers ("<Kommune> er <kr.> billigere om året"); the lede says
+            what "billigere" covers, so the question never claims more than is compared (no housing, no prices). */}
         <p className="mt-3 text-sm text-muted sm:text-base">
-          Se forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld for jeres husstand.
+          Forskellen om året i kommuneskat, kirkeskat, pasning og grundskyld for jeres husstand.
           <span className="hidden sm:inline"> Tal fra Danmarks Statistik.</span>
         </p>
       </div>
