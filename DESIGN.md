@@ -36,8 +36,7 @@ verb button "Skriv løn" that focuses the first income field; with an answer, th
 "Se summen" (two lines at 375), with an amber ruled "Ikke alt er med" over it when the sum is incomplete. `html` has
 `scroll-padding-bottom: 6rem` so a focused field scrolls clear of the bar. "Byt om" ends the "To kommuner" heading row.
 
-Kommune page (v2 round 2): one key line under the lede ("● <kommune> | hele landet. Hver streg går fra den laveste til
-den højeste kommune."), then one column of cards in the order Skat, Pasning, Normering, each titled "<Topic> <year>"
+Kommune page (v2 round 2): one key line under the lede ("● <kommune> | hele landet, hvor der er et landstal"), then one column of cards in the order Skat, Pasning, Normering, each titled "<Topic> <year>"
 with a 15 px muted line saying what is measured. From 640 px every row has two columns: label, figure and published
 cells (2 parts) | strip, place and the comparison with hele landet (3 parts), so all strips on the page start and end at the
 same x; each card's strip column has one "lavest / højest" head. On phones the rows stack and the first strip of a

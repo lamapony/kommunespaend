@@ -51,10 +51,14 @@ export function KrField({
       done = true;
       document.removeEventListener("click", finish, true);
       clearTimeout(timer);
-      const active = document.activeElement;
-      const el = active && active !== document.body ? active : (e?.target as Element | undefined);
-      if (el && el.id !== id) anchor.current = { el, top: el.getBoundingClientRect().top };
-      setTouched(true);
+      // After the tap's own update has rendered (e.g. "Tilføj barn"), anchor on what was tapped, else on the focus.
+      setTimeout(() => {
+        const target = e?.target instanceof Element && e.target.isConnected ? e.target : null;
+        const active = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+        const el = target ?? active;
+        if (el && el.id !== id) anchor.current = { el, top: el.getBoundingClientRect().top };
+        setTouched(true);
+      }, 0);
     };
     document.addEventListener("click", finish, true);
     const timer = setTimeout(finish, 700);

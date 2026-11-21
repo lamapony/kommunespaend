@@ -513,9 +513,17 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             </a>
           </>
         ) : (
-          <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
-            <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
-          </p>
+          <>
+            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl" data-testid="total-sentence">
+              <AnswerSentence ans={ans} scope={scope} amountTestId="total-diff" />
+            </p>
+            {/* What the amount covers, right under the claim: the qualifier the answer depends on (care before tilskud). */}
+            <p className="mt-1 text-base text-muted" data-testid="total-parts">
+              {ans.amount === 0 && allZero ? "Under personfradraget betaler man ingen kommuneskat. " : ""}
+              {inSum(result)} i alt for jeres husstand
+              {result.lines.some((l) => l.kind === "pasning" && l.inTotal) ? ", pasning til fuld takst før tilskud" : ""}. Vejledende.
+            </p>
+          </>
         )}
       </div>
       {ans && <Breakdown result={result} A={A} B={B} />}
@@ -533,13 +541,6 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         </div>
       )}
       <div aria-live="polite">
-        {ans && (
-          <p className="mt-3 text-sm text-muted" data-testid="total-parts">
-            {ans.amount === 0 && allZero ? "Under personfradraget betaler man ingen kommuneskat. " : ""}
-            {inSum(result)} i alt for jeres husstand
-            {result.lines.some((l) => l.kind === "pasning" && l.inTotal) ? ", pasning til fuld takst før tilskud" : ""}. Vejledende.
-          </p>
-        )}
         {invalidFields.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="invalid-note">
             {invalidFields.map((n) => (
@@ -1001,7 +1002,14 @@ function RateRow({ label, series, A, B }: { label: string; series: "KOM" | "KIRK
   const fig = (area: Area) => (
     <Fig table="PSKAT" area={area.code} series={series} value={area.tax[series]} format={fmtFor(series)} missing={NOT_PUBLISHED} />
   );
-  return <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)} />;
+  // Before anything is typed the rate rows have no bar; the direction is still said in words, never left to the reader.
+  const [va, vb] = [A.tax[series], B.tax[series]];
+  const say = va === null || vb === null ? null : va === vb ? "Samme sats" : `Lavere i ${va < vb ? A.name : B.name}`;
+  return (
+    <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)}>
+      {say ? <p className="mt-1.5 text-sm text-ink" data-testid="rate-text">{say}</p> : null}
+    </PairRow>
+  );
 }
 
 function TaxBlock({

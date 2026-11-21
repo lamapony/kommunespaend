@@ -166,3 +166,13 @@ panel heads the result, answer directly under it, household after the answer on 
 e2e 41, audit 30 pairs / 693 figures / 25 missing / 0 mismatches, no overflow at 320-1440, no jump under a tap at 375
 with and without native scroll anchoring, Lighthouse 99/100/100/100 on `/` and `/kommune/fanoe` (real-looking site
 URL). Scores and remaining items: `docs/redesign/ROUNDS.md`.
+
+## Redesign v2 round 2 (PR #9, 2026-11-21)
+Review / fix round: five read-only checkers (consistency, mobile, states, live scenario with keyboard, launch), one
+fix pass, then `baseline-ui`, `fixing-accessibility`, `fixing-motion-performance`. Kommune page restructured (one
+column, figure | strip rows, one key per page, one rank phrasing); variant with a rank index lost. Metode gains
+"Kort fortalt". Comparator: one kommune can no longer be compared with itself, prompts follow what is typed, focus
+stays visible and clear of both fixed bars, breakdown rows link to their evidence. A normering ratio next to "Findes
+ikke i kommunen" now names the two tables and years (RES88 2026, BOERN8 2025). Verified: lint, typecheck, unit 81,
+e2e 46, audit 30 pairs / 693 figures / 25 missing / 0 mismatches, no overflow at 320-1440 and at 768 with 200 % text,
+no jump under a tap, Lighthouse 99/100/100/100 on `/`, `/kommune/fanoe`, `/metode`. Scores: `docs/redesign/ROUNDS.md`.

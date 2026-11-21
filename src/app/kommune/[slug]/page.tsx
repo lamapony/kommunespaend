@@ -122,7 +122,6 @@ function StripKey({ name }: { name: string }) {
       <span className="inline-flex items-center gap-1.5">
         <span data-mark aria-hidden="true" className="inline-block h-3.5 w-0.5 rounded-full bg-ink" /> hele landet, hvor der er et landstal
       </span>
-      <span>Hver streg går fra den laveste til den højeste kommune.</span>
     </p>
   );
 }
