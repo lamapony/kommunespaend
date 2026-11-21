@@ -31,6 +31,7 @@ export function KommuneCombobox({
   value,
   onChange,
   tone,
+  compact = false,
 }: {
   label: string;
   options: Option[];
@@ -38,6 +39,8 @@ export function KommuneCombobox({
   onChange: (code: string) => void;
   /** a = teal (kommune A), b = plum (kommune B), n = neutral (a lookup that is not one of the pair). */
   tone: "a" | "b" | "n";
+  /** Side by side in half a phone column: 15 px with narrower padding below 640 px, long names end in an ellipsis. */
+  compact?: boolean;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -119,7 +122,7 @@ export function KommuneCombobox({
           setQuery(null);
         }}
         onKeyDown={onKeyDown}
-        className={`block min-h-12 w-full rounded-[10px] border-2 bg-surface px-3 text-base font-semibold text-ink placeholder:font-normal placeholder:text-muted ${ring}`}
+        className={`block min-h-12 w-full rounded-[10px] border-2 bg-surface font-semibold text-ellipsis ${compact ? "px-2 text-sm sm:px-3 sm:text-base" : "px-3 text-base"} text-ink placeholder:font-normal placeholder:text-muted ${ring}`}
       />
       <ul
         ref={listRef}
@@ -127,7 +130,7 @@ export function KommuneCombobox({
         role="listbox"
         aria-label={label}
         hidden={!open}
-        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-[10px] border border-line bg-surface py-1 shadow-panel"
+        className={`absolute z-20 mt-1 max-h-72 overflow-auto ${compact ? `w-max min-w-full max-w-[min(20rem,calc(100vw-2rem))] ${tone === "b" ? "right-0" : "left-0"}` : "w-full"} rounded-[10px] border border-line bg-surface py-1 shadow-panel`}
       >
         {results.length === 0 ? (
           <li role="option" aria-selected={false} aria-disabled="true" className="px-3 py-3 text-sm text-muted">

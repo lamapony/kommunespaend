@@ -81,38 +81,83 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     };
   }, []);
 
+  // The names come back as a fixed bar over the top of the screen while a result block (the answer or the evidence)
+  // is under it and the pair panel has scrolled away, so the two columns of every row stay named. Fixed, not sticky,
+  // so showing it never moves the page; the pair panel itself is the names header at the top.
+  const pairRef = useRef<HTMLElement>(null);
+  const evidenceRef = useRef<HTMLDivElement>(null);
+  const [namesShown, setNamesShown] = useState(false);
+  useEffect(() => {
+    const pair = pairRef.current;
+    const total = document.getElementById("total");
+    const evidence = evidenceRef.current;
+    if (!pair || !total || !evidence || typeof IntersectionObserver === "undefined") return;
+    const under = new Map<Element, boolean>();
+    let pairVisible = true;
+    const sync = () => setNamesShown(!pairVisible && [...under.values()].some(Boolean));
+    // A result element counts while it crosses the top tenth of the viewport, where the bar sits.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) under.set(e.target, e.isIntersecting);
+        sync();
+      },
+      { rootMargin: "0px 0px -90% 0px", threshold: 0 },
+    );
+    const pio = new IntersectionObserver(([e]) => {
+      pairVisible = e.isIntersecting;
+      sync();
+    });
+    io.observe(total);
+    io.observe(evidence);
+    pio.observe(pair);
+    return () => {
+      io.disconnect();
+      pio.disconnect();
+    };
+  }, []);
+
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
+  // Result column on wide screens: columns 6-12. Phones: one column in DOM order (pair, answer, household, evidence).
+  const RESULT_COL = "lg:col-span-7 lg:col-start-6";
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+    // DOM order is the phone reading order: the pair, the answer, the household, the evidence. From lg the household
+    // takes the left column (sticky) and the pair, answer and evidence stack on the right, so the answer is always
+    // directly under the two kommuner it compares, and changing one of them updates the sentence in view.
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-8">
+      <section ref={pairRef} aria-labelledby="h-kommuner" data-testid="pair" className={`rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:row-start-1 ${RESULT_COL}`}>
+        {/* "Byt om" ends the heading row: it acts on both fields, so it belongs to neither. */}
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="h-kommuner" className="text-lg font-semibold">
+            To kommuner
+          </h2>
+          <button
+            type="button"
+            onClick={() => setPair(codeB, codeA)}
+            aria-label="Byt om på kommune A og B"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-paper"
+          >
+            <span aria-hidden="true">⇄</span> Byt om
+          </button>
+        </div>
+        {/* The same two columns as every row below (panel padding, 12 px gap): the pair is the column head. */}
+        <div className="grid grid-cols-2 gap-3">
+          <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={(c) => setPair(c, codeB)} compact />
+          <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} compact />
+        </div>
+      </section>
+
+      <div className={`lg:row-start-2 ${RESULT_COL}`}>
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+      </div>
+
       <form
         ref={formRef}
         style={{ top: stickyTop }}
-        className="space-y-6 lg:sticky lg:col-span-5 lg:self-start"
+        className="space-y-6 lg:sticky lg:col-span-5 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start"
         onSubmit={(e) => e.preventDefault()}
-        aria-label="Kommuner og husstand"
+        aria-label="Jeres husstand"
       >
-        <section aria-labelledby="h-kommuner" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-          {/* "Byt om" ends the heading row: it acts on both fields, so it belongs to neither. */}
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="h-kommuner" className="text-lg font-semibold">
-              To kommuner
-            </h2>
-            <button
-              type="button"
-              onClick={() => setPair(codeB, codeA)}
-              aria-label="Byt om på kommune A og B"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-paper"
-            >
-              <span aria-hidden="true">⇅</span> Byt om
-            </button>
-          </div>
-          <div className="space-y-4">
-            <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={(c) => setPair(c, codeB)} />
-            <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
-          </div>
-        </section>
-
         <section aria-labelledby="h-husstand" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
           <h2 id="h-husstand" className="mb-1 text-lg font-semibold">
             Jeres husstand
@@ -226,15 +271,14 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
         </section>
       </form>
 
-      <div className="space-y-6 lg:col-span-7">
-        <Names A={A} B={B} />
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+      <div ref={evidenceRef} className={`space-y-6 lg:row-start-3 ${RESULT_COL}`}>
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
       </div>
+      <NamesBar A={A} B={B} show={namesShown} />
       <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
     </div>
   );
@@ -283,22 +327,26 @@ function AnswerSentence({ ans, scope, amountTestId }: { ans: NonNullable<ReturnT
 }
 
 /**
- * The two kommune names once, pinned above the result blocks while they scroll, lined up with the two columns of
- * every row (same horizontal padding and gap as the panels), so each row's teal and plum columns are always named.
+ * The two kommune names, back over the top of the screen once the pair panel has scrolled away and a result block is
+ * under the top edge. Built on the page grid (same container, result column, panel padding and 12 px gap), so its
+ * teal and plum halves sit exactly over the two columns of every row. Hidden (not removed) when not needed.
  */
-function Names({ A, B }: { A: Area; B: Area }) {
+function NamesBar({ A, B, show }: { A: Area; B: Area; show: boolean }) {
   return (
-    <div className="sticky top-0 z-20 bg-paper/95 py-2 backdrop-blur" data-testid="names">
-      <div className="grid grid-cols-2 gap-3 px-4 text-sm font-semibold sm:px-6">
-        {[
-          [A, "bg-ka", "border-ka"],
-          [B, "bg-kb", "border-kb"],
-        ].map(([area, bg, border], i) => (
-          <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
-            <span aria-hidden="true" data-mark className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
-            <span className="truncate">{(area as Area).name}</span>
-          </span>
-        ))}
+    <div aria-hidden="true" data-testid="names" hidden={!show} className="pointer-events-none fixed inset-x-0 top-0 z-20">
+      {/* Only the result column gets the paper backing, so on wide screens the household column is never covered. */}
+      <div className="mx-auto grid max-w-6xl lg:grid-cols-12 lg:gap-x-8 lg:px-6">
+        <div className="grid grid-cols-2 gap-3 bg-paper/95 px-8 py-2 text-sm font-semibold backdrop-blur sm:px-12 lg:col-span-7 lg:col-start-6 lg:px-6">
+          {[
+            [A, "bg-ka", "border-ka"],
+            [B, "bg-kb", "border-kb"],
+          ].map(([area, bg, border], i) => (
+            <span key={i} className={`flex min-w-0 items-center gap-2 border-b-4 pb-1.5 ${border as string}`}>
+              <span data-mark className={`inline-block h-3 w-3 shrink-0 rounded-[3px] ${bg as string}`} />
+              <span className="truncate">{(area as Area).name}</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
