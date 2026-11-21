@@ -53,3 +53,12 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   (equal values meet), and a tie wider than 3 names its span ("40.–74. laveste af 97").
 - Same block, same title and size on every page: "<Topic> <year>" with one 15 px muted line under it saying what is measured and how to read it (never two stacked muted lines) ("Pasning 2026" / "Forældrebetaling om året").
 - A row left out of the sum has one amber block: the missing cell sits inside that sentence, not in a second note.
+- v2: read `docs/redesign/DESIGN.md` before UI work; walk `docs/redesign/TASKS.md` and score tasks, never one beauty number.
+- The pair heads the result: "To kommuner" sits directly above the answer, its pickers in the two row columns; on a
+  phone the answer comes before the household form (DOM order = reading order).
+- Before anything is typed, the answer panel still says one thing the rates settle ("Kommuneskatten er lavere i ...").
+- The answer carries its own source cue: the tables it is computed from, their update dates, "Sådan regner vi".
+- Two evidence groups only: "Tallene bag summen" (white panels) and "Uden for summen" (outlined on paper).
+- A left-out row: the breakdown gives the gist ("Taksterne dækker ikke det samme (frokost), se Pasning."); the full
+  reason with the missing cell is said once, in the row's own amber sentence.
+- No jump under a tap: in one column, the control being used keeps its screen position when the answer above changes.

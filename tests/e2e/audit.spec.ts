@@ -145,7 +145,8 @@ test("30 kommune pairs: every rendered figure equals data/statbank and carries i
     const excluded = await page.getByTestId("line-excluded").count();
     const careMissing = (["F47", "F03", "F50", "F55"] as const).filter((s) => RAW.RES88.data[a][s] === null || RAW.RES88.data[b][s] === null).length;
     expect(excluded, `${label} excluded lines`).toBeGreaterThanOrEqual(careMissing);
-    if (excluded > 0) await expect(page.getByTestId("excluded-note"), label).toBeVisible();
+    // Said in the total panel: the breakdown's left-out rows when it is shown, otherwise the note under the totals.
+    if (excluded > 0) await expect(page.getByTestId("excluded-note").or(page.getByTestId("breakdown-out")).first(), label).toBeVisible();
   }
   console.log(`Audit: ${pairs.length} pairs, ${checked} figures equal data/statbank, ${missing} cells correctly shown as missing, 0 mismatches.`);
   expect(checked).toBeGreaterThan(pairs.length * 15);

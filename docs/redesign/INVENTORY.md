@@ -23,17 +23,26 @@ Legend: **F** figure from data/statbank (audited by `tests/e2e/audit.spec.ts` vi
 | No-JS | all pages render server-side HTML; only the comparator's interactivity needs JS (see `/`) |
 
 ## `/` comparator
-**Intro**: H1 "Hvad koster det at bo i den ene kommune frem for den anden?", lead paragraph (round 2: one sentence on
-phones, "Tal fra Danmarks Statistik." from 640 px). JSON-LD `WebApplication` with
-`isBasedOn` the four datasets.
+**Intro**: H1 "Hvilken kommune er billigere for jer?" (v2 r1; was "Hvad koster det at bo i den ene kommune frem for den
+anden?", which stays in the meta description), lead paragraph (one sentence on phones, "Tal fra Danmarks Statistik."
+from 640 px). JSON-LD `WebApplication` with `isBasedOn` the four datasets.
 
-**Form "Kommuner og husstand"** (left column ≥ lg, sticky behaviour not used; top on phones)
+**Order (v2 r1, variant A "Parret øverst")**: DOM and phone order is "To kommuner" → "Forskel om året" → "Jeres
+husstand" → "Tallene bag summen" (Skat, Pasning, Grundskyld) → "Uden for summen" (Normering, Pasning 2027) → "Alle 98
+kommuner". From lg the household form is the sticky left column (5/12); pair, answer and evidence stack on the right
+(7/12).
+
+**"To kommuner" panel** (`data-testid="pair"`, head of the result column)
 | Control | States |
 |---|---|
-| Kommune A combobox (teal swatch + border) | type-ahead with diacritic folding (o→ø, aa→å), arrow keys, Enter, Escape, Tab picks; empty result "Ingen kommune hedder sådan"; default København (101) |
-| "Byt om" button | swaps A and B, updates `?a=&b=`; round 2: at the end of the "To kommuner" heading row, aria-label "Byt om på kommune A og B" |
+| Kommune A combobox (teal swatch + border), side by side with B in the two row columns | type-ahead with diacritic folding (o→ø, aa→å), arrow keys, Enter, Escape, Tab picks; empty result "Ingen kommune hedder sådan"; default København (101); 15 px below 640 px, long names end in an ellipsis; list may be wider than the field (B's anchored right) |
+| "Byt om" button | swaps A and B, updates `?a=&b=`; at the end of the "To kommuner" heading row, aria-label "Byt om på kommune A og B" |
 | Kommune B combobox (plum) | as A; default Frederiksberg (147) |
 | URL state | only `?a=<code>&b=<code>`; read after hydration; invalid codes ignored |
+
+**Form "Jeres husstand"** (left column ≥ lg, sticky with its bottom clear of the answer bar; after the answer on phones)
+| Control | States |
+|---|---|
 | Privacy sentence | "Det, du skriver, bliver i din browser..." |
 | Voksne segmented control (1 voksen / 2 voksne) | radio inputs |
 | Per adult: income field (kroner) | label switches "løn før skat om året" / "skattepligtig indkomst om året"; Danish amount parser; regroups on blur; invalid → amber message under field, `aria-invalid`, named in the total; shown while typing once the text can no longer become an amount |
@@ -41,21 +50,24 @@ phones, "Tal fra Danmarks Statistik." from 640 px). JSON-LD `WebApplication` wit
 | "Avanceret" checkbox | switches to taxable income (skips am-bidrag/fradrag) |
 | Børn i pasning: list of up to 4 children, each a select (dagpleje, vuggestue, børnehave, SFO with ages) + "Fjern" | empty: "Ingen børn tilføjet."; "Tilføj barn" hidden at 4 |
 | Grundværdi (valgfri) field + hint | same kroner rules |
+| No jump under a tap (v2 r1) | below lg the tapped or typed control keeps its screen position when the answer above it grows or shrinks |
 
 **Result column**
 | Block | Content | States |
 |---|---|---|
-| Total "Forskel om året" (`#total`) | sentence "<cheaper> er <C kr.> billigere om året" (round 2: + " i <what is in the sum>" when incomplete); round 2: breakdown table "Hvor forskellen kommer fra" (C, one line per row, amounts under "Billigere i <A>" / "Billigere i <B>", "I alt billigere", "Forskel"; left-out rows "<type>: ikke med i summen" in amber); "I alt i <kommune>" per kommune (C); "<Skat, pasning og grundskyld> i alt for jeres husstand. Vejledende." | empty: prompt to type + button "Skriv jeres løn" (round 2, focuses the first income field); equal: "Samme beløb i begge kommuner"; invalid-field note (amber); excluded note (amber): lines missing, lunch-only per child, unlike children grouped |
+| Total "Forskel om året" (`#total`), directly under the pair | v2 r1: before input "Kommuneskatten er lavere i <A> end i <B>." (or "den samme"; `empty-lead`); source cue "Regnet ud fra Danmarks Statistik, <tables used> (opdateret ...). Sådan regner vi" (`total-source`; "Kilde:" before input); left-out rows carry their reason in the breakdown (a second child out for the same reason: "Af samme grund."), the note under the totals keeps only what the breakdown does not list; sentence "<cheaper> er <C kr.> billigere om året" (round 2: + " i <what is in the sum>" when incomplete); round 2: breakdown table "Hvor forskellen kommer fra" (C, one line per row, amounts under "Billigere i <A>" / "Billigere i <B>", "I alt billigere", "Forskel"; left-out rows "<type>: ikke med i summen" in amber); "I alt i <kommune>" per kommune (C); "<Skat, pasning og grundskyld> i alt for jeres husstand. Vejledende." | empty: prompt to type + button "Skriv jeres løn" (round 2, focuses the first income field); equal: "Samme beløb i begge kommuner"; invalid-field note (amber); excluded note (amber): lines missing, lunch-only per child, unlike children grouped |
+| Names bar (v2 r1) | fixed top, over the result column only, shown while the answer or the evidence is under the top edge and the pair panel is out of view (replaces the sticky names header) | |
 | Phone total bar | fixed bottom, appears when `#total` is out of view and there is an answer; "Ikke alt er med" (amber rule) when incomplete; link "Se summen"; round 2: before any answer, below `lg`, a prompt with button "Skriv løn" | |
 | Skat | before income: rate rows Kommuneskat, Kirkeskat (F); after: per line kroner (C) with "sats" (F), diff bar + sentence; kirkeskat line names which adults; note when no church member; simplification note + link `/metode#skat`; **S** PSKAT | missing rate → "Ikke offentliggjort" amber, line out of sum |
 | Pasning om året | note (full takst before tilskud, 1 Jan); empty state: preview of 4 care types as one-child households (C main = takst + frokost, F cells under) + prompt "Tilføj et barn..."; with children: one row per child "Barn N: <type>" | care type missing "Findes ikke i kommunen" (amber) + "ikke med i summen"/"kan ikke sammenlignes"; both missing names both; lunch missing → "(kun takst)" on bar + amber note; lunch included vs unpublished → "unlike": muted figures, no bar, reason, grouped "af samme grund som ovenfor"; legend sentences for "Frokost indgår i taksten" and "Findes ikke i kommunen"; private institutions note; **S** RES88 |
 | Grundskyld | without land value: promille row (F); with: "For en ny køber, vejledende" kroner (C) + promille (F) + bar; cap/rabat limitation + link `/metode#grundskyld`; **S** PSKAT "Samme promille som EJDSK2." | |
+| Group headings (v2 r1) | "Tallene bag summen" (sub: what the lines show, or before input that the rates become kroner) over Skat, Pasning, Grundskyld; "Uden for summen" ("Indgår ikke i forskellen: ...") over Normering and Pasning 2027, which are outlined on paper instead of white panels | |
 | Normering: børn pr. voksen | 3 rows (dagpleje, 0-2, 3-5) (F); "lower = more adults"; "Indgår ikke i summen" | 0,0 where care type missing → "–" + "Findes ikke i kommunen" + "DST: 0,0"; missing → "Ikke offentliggjort"; **S** BOERN8 "Opgjort i den kommune, hvor institutionen ligger." |
-| Billigere pasning fra 2027? | L 35 status (K, checked date), 2nd/3rd reading dates (K), ministry savings table (K, 4 rows), basis note, "we do not compute 2027 prices"; **S** Folketingets åbne data + ministry, with fetched dates | |
+| Pasning 2027 (was "Billigere pasning fra 2027?") | sub "Lovforslaget om lavere forældrebetaling og ministeriets skøn."; L 35 status (K, checked date), 2nd/3rd reading dates (K), ministry savings table (K, 4 rows), basis note, "we do not compute 2027 prices"; **S** Folketingets åbne data + ministry, with fetched dates | |
 | Signed difference bar | one scale per screen (`barScale`), centre axis, teal left / plum right, cheaper named in words | "Samme beløb" |
 | "Alle 98 kommuner" disclosure | `<details>`, links to all 98 kommune pages | closed by default (works without JS) |
 
-**No-JS**: renders København vs Frederiksberg rates, care preview, normering and 2027 box from the server HTML; inputs
+**No-JS**: renders the pair panel, the empty answer with the kommuneskat sentence, København vs Frederiksberg rates, care preview, normering and 2027 box from the server HTML; inputs
 and swap do nothing; `?a=&b=` is not applied.
 
 ## `/kommune/[slug]` (98 static pages)
@@ -85,8 +97,8 @@ H1 "Siden findes ikke", one sentence on the address pattern, "Find en kommune" c
 | 1 (start) | 2026-11-20 | 4 types, 101 pages + 404 | as above | audit: 30 pairs, 693 figures, 25 missing, 0 mismatches | baseline |
 | 1 (end) | 2026-11-20 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; per-card legends replaced by one sticky names header (same names, same colours); "Se summen" kept on the phone bar | audit unchanged: 30 pairs, 693 figures, 25 missing, 0 mismatches; source lines: 5 on `/`, 3 per kommune page (each now with the DST update date); kommune care rows add a takst + frokost headline, every published cell still shown | nothing dropped |
 | 2 (end) | 2026-11-20 | same 101 pages + 404 | all controls and states present; "Byt om" moved to the heading row; phone bar note shortened to "Ikke alt er med" (same signal, amber rule), plus the scope in the sentence | audit unchanged: 30 pairs, 693 figures, 25 missing, 0 mismatches; 5 source lines on `/`; care cells where lunch adds nothing show the published takst as the main figure (it was printed twice); every published cell still shown; line amounts now whole kroner before differences (at most 1 kr. per line) | nothing dropped; added breakdown table, scoped headline, empty-state verb buttons |
-
 | 3 (end) | 2026-11-21 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; 404 adds a "Find en kommune" combobox (goes to the kommune page; without JS the list link does the same) and drops its body link to metode (header and footer still link there); header link marks the current page | audit unchanged: 30 pairs, 693 figures, 25 missing cells, 0 mismatches; source lines unchanged (5 on `/`, 3 per kommune page); kommune normering rows gain rank + strip; the pasning note's ranking details moved to metode `#placering` (nothing dropped); metode "Kontrolleret"/"Hentet" dates shown once in a caption while all rows share one date (a column again if they differ); BOERN8 footnote folded in `<details>` (still in the HTML); the left-out child's missing lunch cell moved from a column note into its row sentence (same audited `data-figure`) | nothing dropped; added 404 finder, metode `#placering`, normering ranks |
+| v2 r1 (end) | 2026-11-21 | same 101 pages + 404, sitemap 100 URLs | all controls and states present; pair moved out of the form into the "To kommuner" panel heading the result column (same two comboboxes and "Byt om"); sticky names header replaced by a fixed names bar (same names, same colours); 2027 block renamed "Pasning 2027" (same content); Normering's "Indgår ikke i summen" moved into the group heading "Uden for summen" | audit unchanged: 30 pairs, 693 figures, 25 missing cells, 0 mismatches; source lines unchanged on blocks (5 on `/`, 3 per kommune page) plus the answer's source cue; left-out reasons moved from the note under the totals into the breakdown rows (same words; the row sentences with the audited missing cells unchanged) | nothing dropped; added empty-answer sentence, answer source cue, group headings, tap anchoring |
 
 Round 3 additions (now part of the inventory): metode section `#placering` (how kommune pages rank, ties, lunch,
 0,0); 404 "Find en kommune" combobox; kommune page normering rank strip and "Sådan placerer vi" links on Pasning and

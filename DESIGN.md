@@ -2,12 +2,17 @@
 
 Studio family: calm, official-data, phone-first (same family as Lønspænd, own accent and wordmark).
 
-## Layout decision (one layout, no variants)
-One column on phones, in reading order: question → two kommuner → household → result. On wide screens the
-inputs sit in a sticky left column (5/12) and the result scrolls on the right (7/12), so changing an input
-updates the figures in view. Chosen over a wizard (too slow for a 10-second answer) and over a dashboard grid
-(cards chopped into equal boxes hide which line drives the total). Left aligned throughout; numbers right aligned
-in tabular figures so kroner line up.
+Composition, page rules and the "reject generated-design reflexes" list: `docs/redesign/DESIGN.md` (v2). This file
+keeps the settled tokens and component specs.
+
+## Layout decision (v2 round 1: variant A "Parret øverst", chosen over the v1 workbench by the task walks)
+DOM order is the phone reading order: question → "To kommuner" (the two pickers side by side, in the two row columns)
+→ "Forskel om året" (the answer, directly under the pair) → "Jeres husstand" → "Tallene bag summen" (Skat, Pasning,
+Grundskyld) → "Uden for summen" (Normering, Pasning 2027, outlined on paper). On wide screens the household form is the
+sticky left column (5/12) and the pair, answer and evidence stack on the right (7/12), so changing an input or a
+kommune updates the answer in view. Chosen over the v1 layout (kommuner and household in one form before the answer)
+because on a phone the answer moved from about 1.300-1.650 px down into the first screen, and over a wizard or a
+dashboard grid for the reasons v1 gave. Left aligned throughout; numbers right aligned in tabular figures.
 
 The memorable element is the **signed difference bar** on each line: a 12 px track with a 2 px ink centre axis
 that overhangs it, teal to the left when kommune A is cheaper, plum to the right when kommune B is cheaper, scaled
@@ -21,9 +26,10 @@ and "Forskel" under a 2 px ink rule, 17/600 in the cheaper kommune's colour; fro
 halves of the panel, the same grid as the names header and the rows; shown when two or more rows are listed); "I alt
 i <kommune>" per kommune with the kommune rules (15/600); what the sum covers; amber notes.
 
-The two kommune names appear **once**, in a sticky header above the result column (colour square, name, 4 px rule
-in the kommune colour), lined up with the two columns of every row. No per-card legends. On wide screens the form
-column is sticky too; when it is taller than the window it scrolls until its bottom is in view, then sticks.
+The two kommune names appear **once**: the pair panel is the column head at the top; once it has scrolled away, a fixed
+names bar (colour square, name, 4 px rule in the kommune colour) shows over the result column while the answer or the
+evidence is under the top edge, lined up with the two columns of every row. Fixed, so it never moves the page. No
+per-card legends. The sticky form column keeps its bottom 96 px above the window edge, clear of the answer bar.
 
 Phone bottom bar (fixed, appears when the total panel is out of view): before any input, below `lg`, a prompt with a
 verb button "Skriv løn" that focuses the first income field; with an answer, the balanced answer sentence beside

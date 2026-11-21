@@ -119,7 +119,7 @@ test.describe("forced colours", () => {
     const { bg, color } = await painted(bar);
     expect(bg).not.toBe("rgba(0, 0, 0, 0)");
     // Drawn in CanvasText: the same colour as the text around it.
-    expect(bg).toBe(await page.locator('[data-line="kommuneskat"] h3').evaluate((e) => getComputedStyle(e).color));
+    expect(bg).toBe(await page.locator('[data-line="kommuneskat"] h4').evaluate((e) => getComputedStyle(e).color));
     expect(color).toBeTruthy();
     const picked = page.locator("[data-selected]");
     await expect(picked).toHaveCount(1);
