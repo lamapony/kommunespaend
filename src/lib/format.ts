@@ -1,3 +1,5 @@
+import { MONTHLY_PAY_PROMPT } from "./constants";
+
 // Danish number formatting. Published cells keep their published precision (PSKAT 2 decimals, BOERN8 1 decimal).
 const int = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 });
 const two = new Intl.NumberFormat("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -58,6 +60,14 @@ export function parseKr(input: string): number | null {
   const p = parseKrInput(input);
   return p.kind === "ok" ? p.value : null;
 }
+
+/** A yearly pay that may be a monthly pay typed by mistake: the total asks, it never corrects on its own. */
+export function looksMonthly(pay: number | null): boolean {
+  return pay !== null && pay >= MONTHLY_PAY_PROMPT.min && pay <= MONTHLY_PAY_PROMPT.max;
+}
+
+/** The yearly amount for a monthly pay, as the field shows it: 45000 → "540.000". Whole kroner. */
+export const yearlyFromMonthly = (pay: number) => groupKr(String(Math.round(pay * 12)));
 
 export const MISSING_CARE = "Findes ikke i kommunen";
 export const NOT_PUBLISHED = "Ikke offentliggjort";

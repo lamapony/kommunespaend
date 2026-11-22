@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
-import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
+import { kr, krInvalidShown, looksMonthly, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED, yearlyFromMonthly } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -27,6 +27,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   // Per kroner field (income 1, income 2, land): has it been left or pasted into? Only then is bad input flagged.
   const [touched, setTouched] = useState([false, false, false]);
   const touch = (i: number) => (t: boolean) => setTouched((xs) => xs.map((x, j) => (j === i ? t : x)));
+  // The pay field being typed in, if any: the "is this monthly?" question waits until the person has left it.
+  const [editingPay, setEditingPay] = useState<number | null>(null);
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
   useEffect(() => {
@@ -61,6 +63,20 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   ]
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
+
+  // Pay fields whose yearly amount looks like a monthly pay ("45.000"). Asked about in the total, never changed silently.
+  const monthlyPays = advanced
+    ? []
+    : incomes
+        .slice(0, adults)
+        .map((v, i) => ({ i, pay: parseKr(v) }))
+        .filter((f): f is { i: number; pay: number } => f.i !== editingPay && looksMonthly(f.pay))
+        .map(({ i, pay }) => ({ i, name: `Voksen ${i + 1}`, pay, yearly: yearlyFromMonthly(pay) }));
+  function applyYearly(i: number, yearly: string) {
+    setIncomes((xs) => xs.map((x, j) => (j === i ? yearly : x)));
+    // The button goes away with the question: keep focus in the total, where the new answer is.
+    document.getElementById("total")?.focus({ preventScroll: true });
+  }
 
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
@@ -124,6 +140,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                   onChange={(v) => setIncomes((xs) => xs.map((x, j) => (j === i ? v : x)))}
                   touched={touched[i]}
                   setTouched={touch(i)}
+                  onFocusChange={(f) => setEditingPay((cur) => (f ? i : cur === i ? null : cur))}
                 />
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input
@@ -203,14 +220,20 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       </form>
 
       <div className="space-y-6 lg:col-span-7">
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} monthlyPays={monthlyPays} onUseYearly={applyYearly} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
       </div>
-      <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
+      <PhoneTotalBar
+        result={result}
+        A={A}
+        B={B}
+        incomplete={invalidFields.length > 0 || result.excluded.length > 0}
+        monthly={monthlyPays.length > 0}
+      />
     </div>
   );
 }
@@ -247,7 +270,23 @@ function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+type MonthlyPay = { i: number; name: string; pay: number; yearly: string };
+
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  monthlyPays,
+  onUseYearly,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  monthlyPays: MonthlyPay[];
+  onUseYearly: (i: number, yearly: string) => void;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -267,7 +306,8 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       id="total"
       aria-labelledby="h-total"
       data-testid="total"
-      className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6"
+      tabIndex={-1}
+      className="scroll-mt-4 rounded-2xl outline-none bg-surface p-4 shadow-panel sm:p-6"
     >
       <h2 id="h-total" className="mb-3 text-sm font-semibold text-muted">
         Forskel om året
@@ -304,6 +344,20 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             {inSum(result)} i alt for jeres husstand. Vejledende.
           </p>
         )}
+        {monthlyPays.map((m) => (
+          <div key={m.i} className="mt-3 border-l-4 border-line pl-3 text-sm" data-testid="monthly-note">
+            <p>
+              {m.name}: er <span className="num whitespace-nowrap">{kr(m.pay)}</span> lønnen om måneden? Feltet er løn om året.
+            </p>
+            <button
+              type="button"
+              onClick={() => onUseYearly(m.i, m.yearly)}
+              className="mt-2 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+            >
+              Regn med <span className="num ml-1 whitespace-nowrap">{m.yearly} kr.</span>&nbsp;om året
+            </button>
+          </div>
+        ))}
         {invalidFields.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="invalid-note">
             {invalidFields.map((n) => (
@@ -339,7 +393,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
 }
 
 /** The answer stays in view at the bottom of the screen while the total panel is scrolled away. */
-function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Area; B: Area; incomplete: boolean }) {
+function PhoneTotalBar({ result, A, B, incomplete, monthly }: { result: Comparison; A: Area; B: Area; incomplete: boolean; monthly: boolean }) {
   const ans = answer(result, A, B);
   const [panelVisible, setPanelVisible] = useState(true);
   useEffect(() => {
@@ -363,6 +417,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
               <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
             </>
           )}
+          {monthly && <span className="block">Er lønnen skrevet om måneden?</span>}
           {incomplete && <span className="block text-warn">Ikke alt er med i summen</span>}
         </span>
         <span className="shrink-0 underline">Se summen</span>

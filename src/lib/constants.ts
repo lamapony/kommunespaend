@@ -166,3 +166,10 @@ export const MINISTRY_SAVINGS = {
     { label: "Samlet for dagtilbud", kr: 3200 },
   ],
 };
+
+/**
+ * Not a tax rule and never used in a sum. A yearly pay typed in this range is often a monthly pay ("45.000"), which
+ * makes kommuneskat look equal everywhere. The total then asks whether it is monthly and offers ×12; the typed
+ * amount is never changed without the reader's tap, because some yearly incomes really are this low.
+ */
+export const MONTHLY_PAY_PROMPT = { min: 10_000, max: 99_999 } as const;

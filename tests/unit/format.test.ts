@@ -1,7 +1,7 @@
 // The kroner parser must read the whole input as a Danish amount, or refuse it. It must never calculate from a
 // different number than the one typed (review of #1: "500.000,00 kr." became 50.000.000, "-50.000" became positive).
 import { describe, expect, it } from "vitest";
-import { groupKr, krInvalidShown, parseKr, parseKrInput } from "@/lib/format";
+import { groupKr, krInvalidShown, looksMonthly, parseKr, parseKrInput, yearlyFromMonthly } from "@/lib/format";
 
 describe("parseKr", () => {
   it.each([
@@ -57,5 +57,16 @@ describe("krInvalidShown", () => {
   });
   it("never flags a valid or empty field", () => {
     for (const t of ["", "500.000", "500.000,00 kr."]) expect(krInvalidShown(t, true), t).toBe(false);
+  });
+});
+
+// A monthly pay typed into the yearly field ("45.000") makes kommuneskat look equal everywhere. The total asks.
+describe("looksMonthly", () => {
+  it.each([10_000, 45_000, 99_999])("%d is asked about", (pay) => expect(looksMonthly(pay)).toBe(true));
+  it.each([null, 0, 9_999, 100_000, 480_000])("%s is not", (pay) => expect(looksMonthly(pay)).toBe(false));
+  it("the yearly amount is ×12 in whole kroner, grouped like the field", () => {
+    expect(yearlyFromMonthly(45_000)).toBe("540.000");
+    expect(yearlyFromMonthly(42_500.5)).toBe("510.006");
+    expect(parseKr(yearlyFromMonthly(45_000))).toBe(540_000);
   });
 });
