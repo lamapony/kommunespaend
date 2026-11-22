@@ -35,6 +35,9 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     if (p.b) setCodeB(p.b);
   }, []);
 
+  // The side the reader picked last. When both sides end up as the same kommune, the other side is the one to change.
+  const [lastPicked, setLastPicked] = useState<"a" | "b">("a");
+
   function setPair(a: string, b: string) {
     setCodeA(a);
     setCodeB(b);
@@ -43,6 +46,15 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
   const A = byCode(codeA) as Area;
   const B = byCode(codeB) as Area;
+  // The same kommune on both sides has no difference to show. Say so and point to the side to change, instead of
+  // answering "Samme beløb".
+  const twice = codeA === codeB ? { name: A.name, side: lastPicked === "a" ? ("B" as const) : ("A" as const) } : null;
+  function pickOther() {
+    const el = document.getElementById(`kommune-${twice?.side.toLowerCase() ?? "b"}`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    el.focus({ preventScroll: true });
+  }
 
   const household: Household = useMemo(
     () => ({
@@ -76,7 +88,17 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             To kommuner
           </h2>
           <div className="space-y-3">
-            <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={(c) => setPair(c, codeB)} />
+            <KommuneCombobox
+              inputId="kommune-a"
+              label="Kommune A"
+              tone="a"
+              options={OPTIONS}
+              value={codeA}
+              onChange={(c) => {
+                setLastPicked("a");
+                setPair(c, codeB);
+              }}
+            />
             <div className="flex justify-center">
               <button
                 type="button"
@@ -86,7 +108,17 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 <span aria-hidden="true">⇅</span> Byt om
               </button>
             </div>
-            <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
+            <KommuneCombobox
+              inputId="kommune-b"
+              label="Kommune B"
+              tone="b"
+              options={OPTIONS}
+              value={codeB}
+              onChange={(c) => {
+                setLastPicked("b");
+                setPair(codeA, c);
+              }}
+            />
           </div>
         </section>
 
@@ -203,14 +235,21 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       </form>
 
       <div className="space-y-6 lg:col-span-7">
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} twice={twice} onPickOther={pickOther} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
       </div>
-      <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
+      <PhoneTotalBar
+        result={result}
+        A={A}
+        B={B}
+        incomplete={invalidFields.length > 0 || result.excluded.length > 0}
+        twice={twice}
+        onPickOther={pickOther}
+      />
     </div>
   );
 }
@@ -226,6 +265,9 @@ function inSum(result: Comparison) {
   const text = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} og ${parts[parts.length - 1]}` : parts[0] ?? "";
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Both sides are the same kommune: its name, and the side ("A" or "B") the reader should change. */
+type Twice = { name: string; side: "A" | "B" } | null;
 
 /** The answer in one sentence. Used by the total panel and the phone bar. */
 function answer(result: Comparison, A: Area, B: Area) {
@@ -247,8 +289,22 @@ function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
-  const ans = answer(result, A, B);
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  twice,
+  onPickOther,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  twice: Twice;
+  onPickOther: () => void;
+}) {
+  const ans = twice ? null : answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
   const lunchOnly = result.excluded.filter((l) => l.kind === "frokost" && result.lines.find((x) => x.id === l.id.replace("-frokost", "-pasning"))?.inTotal);
@@ -274,7 +330,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       </h2>
       <Legend A={A} B={B} />
       <div aria-live="polite">
-        {!ans ? (
+        {twice ? (
+          <div data-testid="same-kommune">
+            <p className="mt-4 text-base">
+              Du har valgt <strong className="font-semibold">{twice.name}</strong> som både kommune A og kommune B, så der er ingen forskel at
+              vise. Vælg en anden kommune som kommune {twice.side}.
+            </p>
+            <button
+              type="button"
+              onClick={onPickOther}
+              className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+            >
+              Vælg kommune {twice.side}
+            </button>
+          </div>
+        ) : !ans ? (
           <p className="mt-4 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
         ) : ans.amount === 0 ? (
           <p className="mt-4 text-xl font-semibold">Samme beløb i begge kommuner</p>
@@ -339,7 +409,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
 }
 
 /** The answer stays in view at the bottom of the screen while the total panel is scrolled away. */
-function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Area; B: Area; incomplete: boolean }) {
+function PhoneTotalBar({
+  result,
+  A,
+  B,
+  incomplete,
+  twice,
+  onPickOther,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  incomplete: boolean;
+  twice: Twice;
+  onPickOther: () => void;
+}) {
   const ans = answer(result, A, B);
   const [panelVisible, setPanelVisible] = useState(true);
   useEffect(() => {
@@ -349,10 +433,20 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  if (!ans || panelVisible) return null;
+  if (panelVisible || (!ans && !twice)) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl">
+      {twice ? (
+        <div data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink">
+          <span>
+            <strong>{twice.name}</strong> er valgt to gange
+          </span>
+          <button type="button" onClick={onPickOther} className="inline-flex min-h-11 shrink-0 items-center underline">
+            Vælg kommune {twice.side}
+          </button>
+        </div>
+      ) : ans && (
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink no-underline">
         <span>
           {ans.amount === 0 ? (
@@ -367,6 +461,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
         </span>
         <span className="shrink-0 underline">Se summen</span>
       </a>
+      )}
       </div>
     </div>
   );

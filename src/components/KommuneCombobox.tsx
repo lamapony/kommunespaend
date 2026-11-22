@@ -26,19 +26,23 @@ export function filterOptions(options: Option[], query: string): Option[] {
 }
 
 export function KommuneCombobox({
+  inputId,
   label,
   options,
   value,
   onChange,
   tone,
 }: {
+  /** Fixed id for the input, so another control can move focus to it. */
+  inputId?: string;
   label: string;
   options: Option[];
   value: string | null;
   onChange: (code: string) => void;
   tone: "a" | "b";
 }) {
-  const id = useId();
+  const autoId = useId();
+  const id = inputId ?? autoId;
   const listId = `${id}-list`;
   const selected = options.find((o) => o.code === value) ?? null;
   const [query, setQuery] = useState<string | null>(null); // null = not editing
