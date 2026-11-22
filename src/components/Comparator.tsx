@@ -6,6 +6,7 @@ import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data"
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
+import { recallHousehold, rememberHousehold } from "@/lib/household-memory";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
@@ -18,15 +19,22 @@ const MAX_CHILDREN = 4;
 export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: string; initialB?: string }) {
   const [codeA, setCodeA] = useState<string>(initialA);
   const [codeB, setCodeB] = useState<string>(initialB);
-  const [adults, setAdults] = useState<1 | 2>(1);
-  const [incomes, setIncomes] = useState(["", ""]);
-  const [church, setChurch] = useState([false, false]);
-  const [advanced, setAdvanced] = useState(false);
-  const [children, setChildren] = useState<CareType[]>([]);
-  const [land, setLand] = useState("");
+  // Back from "Sådan regner vi" or a kommune page in the same tab: the household comes back as typed. Null on a
+  // fresh page load, so the first render matches the static HTML.
+  const [saved] = useState(recallHousehold);
+  const [adults, setAdults] = useState<1 | 2>(saved?.adults ?? 1);
+  const [incomes, setIncomes] = useState(saved?.incomes ?? ["", ""]);
+  const [church, setChurch] = useState(saved?.church ?? [false, false]);
+  const [advanced, setAdvanced] = useState(saved?.advanced ?? false);
+  const [children, setChildren] = useState<CareType[]>(saved?.children ?? []);
+  const [land, setLand] = useState(saved?.land ?? "");
   // Per kroner field (income 1, income 2, land): has it been left or pasted into? Only then is bad input flagged.
-  const [touched, setTouched] = useState([false, false, false]);
+  const [touched, setTouched] = useState(saved?.touched ?? [false, false, false]);
   const touch = (i: number) => (t: boolean) => setTouched((xs) => xs.map((x, j) => (j === i ? t : x)));
+
+  useEffect(() => {
+    rememberHousehold({ adults, incomes, church, advanced, children, land, touched });
+  }, [adults, incomes, church, advanced, children, land, touched]);
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
   useEffect(() => {
