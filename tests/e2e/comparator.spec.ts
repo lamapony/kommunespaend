@@ -111,7 +111,57 @@ test("the same kommune on both sides keeps two columns per row after an update",
     await expect(page.locator(`[data-line="${line}"] .border-l-2`)).toHaveCount(2);
   }
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveCount(2);
-  await expect(page.getByTestId("total")).toContainText("Samme beløb i begge kommuner");
+  // No "Samme beløb" verdict for a kommune compared with itself: the panel asks for another kommune B instead.
+  await expect(page.getByTestId("total")).not.toContainText("Samme beløb");
+  await expect(page.getByTestId("same-kommune")).toContainText("Du har valgt København som både kommune A og kommune B");
+});
+
+test("the same kommune picked twice: the total asks for another kommune on the other side, then answers", async ({ page }) => {
+  // The default pair is København vs Frederiksberg, so a reader from Frederiksberg who types their own kommune into
+  // A gets Frederiksberg on both sides.
+  await openPair(page, "101", "147");
+  const a = page.getByRole("combobox", { name: "Kommune A" });
+  const b = page.getByRole("combobox", { name: "Kommune B" });
+  await a.click();
+  await a.fill("frederiksb");
+  await page.getByRole("option", { name: "Frederiksberg" }).click();
+  await expect(page).toHaveURL(/\?a=147&b=147$/);
+  await fillHousehold(page, { pay: ["500000"], church: [false] });
+  await page.getByLabel("Voksen 1: løn før skat om året").blur();
+
+  const total = page.getByTestId("total");
+  await expect(total).not.toContainText("Samme beløb");
+  await expect(total).not.toContainText("i alt for jeres husstand");
+  await expect(page.getByTestId("same-kommune")).toHaveText(
+    "Du har valgt Frederiksberg som både kommune A og kommune B, så der er ingen forskel at vise. Vælg en anden kommune som kommune B.Vælg kommune B",
+  );
+
+  // On a phone the bar at the bottom says the same while the total is out of view, and its button leads to kommune B.
+  await page.getByLabel("Voksen 1: løn før skat om året").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const bar = page.getByTestId("phone-total");
+  await expect(bar).toContainText("Frederiksberg er valgt to gange");
+  await bar.getByRole("button", { name: "Vælg kommune B" }).click();
+  await expect(b).toBeFocused();
+
+  // The button in the total panel does the same.
+  await page.getByLabel("Voksen 1: løn før skat om året").focus();
+  await total.getByRole("button", { name: "Vælg kommune B" }).click();
+  await expect(b).toBeFocused();
+
+  // Picking another kommune brings the answer back.
+  await b.fill("odense");
+  await page.getByRole("option", { name: "Odense" }).click();
+  await expect(page.getByTestId("same-kommune")).toHaveCount(0);
+  await expect(total).toContainText("billigere om året");
+
+  // Picking B equal to A asks for another kommune A: the side not just picked.
+  await b.click();
+  await b.fill("frederiksb");
+  await page.getByRole("option", { name: "Frederiksberg" }).click();
+  await expect(page.getByTestId("same-kommune")).toContainText("Vælg en anden kommune som kommune A.");
+  await total.getByRole("button", { name: "Vælg kommune A" }).click();
+  await expect(a).toBeFocused();
 });
 
 test("lunch missing in one kommune: preview, row, bar and total all compare the takst only (København vs Haderslev)", async ({ page }) => {
