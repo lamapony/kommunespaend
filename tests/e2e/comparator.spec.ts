@@ -284,3 +284,20 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("the pair links to each kommune's own page, and follows the pair when it changes", async ({ page }) => {
+  await openPair(page, "461", "751");
+  const block = page.getByTestId("block-hver");
+  const links = block.getByRole("link");
+  await expect(links).toHaveText([`Alle tal for ${nameOf("461")}`, `Alle tal for ${nameOf("751")}`]);
+  await page.getByRole("button", { name: "Byt om" }).click();
+  await expect(links).toHaveText([`Alle tal for ${nameOf("751")}`, `Alle tal for ${nameOf("461")}`]);
+  await links.nth(1).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${nameOf("461")} Kommune: skat, pasning og normering`);
+  await expect(page.locator('[data-rank]').first()).toBeVisible();
+});
+
+test("the same kommune twice links to its page once", async ({ page }) => {
+  await openPair(page, "101", "101");
+  await expect(page.getByTestId("block-hver").getByRole("link")).toHaveText([`Alle tal for ${nameOf("101")}`]);
+});

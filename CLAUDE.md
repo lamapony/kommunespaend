@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- The comparison says which of the two is cheaper, not where each stands nationally: it links to both kommune pages
+  ("Alle tal for …", in the pair's colours), links only, no extra figures.
