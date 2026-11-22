@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Comparator } from "@/components/Comparator";
 import { KOMMUNER, SOURCES } from "@/lib/data";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { pairPendingScript } from "@/lib/url-state";
 
 const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
 const description =
@@ -42,6 +43,8 @@ export default function Home() {
           Danmarks Statistik.
         </p>
       </div>
+      {/* Runs before the comparator is painted: hides it while it would show another pair than the link asks for. */}
+      <script dangerouslySetInnerHTML={{ __html: pairPendingScript() }} />
       <Comparator />
       <details className="group mt-12 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">

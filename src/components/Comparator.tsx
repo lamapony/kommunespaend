@@ -5,7 +5,7 @@ import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
-import { pairQuery, readPair } from "@/lib/url-state";
+import { DEFAULT_PAIR, PAIR_PENDING_ID, pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
@@ -15,7 +15,7 @@ import { KrField } from "./KrField";
 const OPTIONS = KOMMUNER.map((k) => ({ code: k.code, name: k.name }));
 const MAX_CHILDREN = 4;
 
-export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: string; initialB?: string }) {
+export function Comparator({ initialA = DEFAULT_PAIR.a, initialB = DEFAULT_PAIR.b }: { initialA?: string; initialB?: string }) {
   const [codeA, setCodeA] = useState<string>(initialA);
   const [codeB, setCodeB] = useState<string>(initialB);
   const [adults, setAdults] = useState<1 | 2>(1);
@@ -28,12 +28,20 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   const [touched, setTouched] = useState([false, false, false]);
   const touch = (i: number) => (t: boolean) => setTouched((xs) => xs.map((x, j) => (j === i ? t : x)));
 
+  const [pairRead, setPairRead] = useState(false);
+
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
   useEffect(() => {
     const p = readPair(window.location.search);
     if (p.a) setCodeA(p.a);
     if (p.b) setCodeB(p.b);
+    setPairRead(true);
   }, []);
+  // The inline script in page.tsx hides the comparator while the static HTML shows another pair than the URL asks
+  // for. Show it again after the render that put the URL pair on screen.
+  useEffect(() => {
+    if (pairRead) document.getElementById(PAIR_PENDING_ID)?.remove();
+  }, [pairRead]);
 
   function setPair(a: string, b: string) {
     setCodeA(a);
@@ -65,7 +73,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+    <div data-comparator="" className="grid gap-6 lg:grid-cols-12 lg:gap-8">
       <form
         className="space-y-6 lg:col-span-5"
         onSubmit={(e) => e.preventDefault()}
