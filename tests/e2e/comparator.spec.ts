@@ -284,3 +284,33 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("two adults with one pay left empty: the total says it only has one adult's tax", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const note = page.getByTestId("blank-pay-note");
+  await fillHousehold(page, { pay: ["500000"], church: [false] });
+  await expect(page.getByTestId("total-diff")).toBeVisible();
+  await expect(note).toHaveCount(0);
+
+  // Switching to two adults keeps the answer (it is real) but names the empty field and what the sum covers.
+  await page.getByText("2 voksne", { exact: true }).click();
+  await expect(page.getByTestId("total-diff")).toBeVisible();
+  await expect(note).toHaveText("Voksen 2: lønnen er ikke skrevet endnu, så skatten er kun regnet for voksen 1.");
+  await note.getByRole("link").click();
+  await expect(page.getByLabel("Voksen 2: løn før skat om året")).toBeFocused();
+
+  // The other way round, and in advanced mode the field is called indkomsten.
+  await page.getByLabel("Voksen 2: løn før skat om året").fill("450000");
+  await expect(note).toHaveCount(0);
+  await page.getByLabel("Voksen 1: løn før skat om året").fill("");
+  await expect(note).toHaveText("Voksen 1: lønnen er ikke skrevet endnu, så skatten er kun regnet for voksen 2.");
+  await page.getByLabel(/Avanceret/).check();
+  await expect(note).toHaveText("Voksen 1: indkomsten er ikke skrevet endnu, så skatten er kun regnet for voksen 2.");
+
+  // A pay of 0 kr. is an answer, not a gap; with no pay counted at all there is no tax and no note.
+  await page.getByLabel("Voksen 1: skattepligtig indkomst om året").fill("0");
+  await expect(note).toHaveCount(0);
+  await page.getByLabel("Voksen 1: skattepligtig indkomst om året").fill("");
+  await page.getByLabel("Voksen 2: skattepligtig indkomst om året").fill("");
+  await expect(note).toHaveCount(0);
+});
