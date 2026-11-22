@@ -1,7 +1,8 @@
 "use client";
 
 // ARIA 1.2 combobox with a listbox popup: type-ahead filter, arrow keys, Enter to pick, Escape to close.
-// The input always shows the chosen kommune when not editing.
+// The input always shows the chosen kommune when not editing. Leaving the field keeps a name typed in full
+// (or the only match), so a tap elsewhere does not throw away what was typed.
 import { useId, useMemo, useRef, useState } from "react";
 
 type Option = { code: string; name: string };
@@ -23,6 +24,20 @@ export function filterOptions(options: Option[], query: string): Option[] {
   const starts = options.filter((o) => fold(o.name).startsWith(q));
   const contains = options.filter((o) => !fold(o.name).startsWith(q) && fold(o.name).includes(q));
   return [...starts, ...contains];
+}
+
+/**
+ * The kommune a typed text names on its own: the exact name (folded), else the only match. Used when the field is
+ * left without picking from the list, so "Odense" typed and then a tap elsewhere is not silently thrown away.
+ * Empty or ambiguous text names nothing; the field then goes back to the chosen kommune, as before.
+ */
+export function namedBy(options: Option[], query: string): Option | null {
+  const q = fold(query.trim());
+  if (!q) return null;
+  const exact = options.filter((o) => fold(o.name) === q);
+  if (exact.length === 1) return exact[0];
+  const results = filterOptions(options, query);
+  return results.length === 1 ? results[0] : null;
 }
 
 export function KommuneCombobox({
@@ -114,6 +129,8 @@ export function KommuneCombobox({
         onFocus={(e) => e.currentTarget.select()}
         onClick={() => setOpen(true)}
         onBlur={() => {
+          const named = query === null ? null : namedBy(options, query);
+          if (named && named.code !== value) onChange(named.code);
           setOpen(false);
           setQuery(null);
         }}
