@@ -334,7 +334,75 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
           </p>
         )}
       </div>
+      {/* Keyed by the pair: a new pair starts from "Kopiér link" again. Same kommune twice is not worth sharing. */}
+      {A.code !== B.code && <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />}
     </section>
+  );
+}
+
+/** Copy text to the clipboard; falls back to a hidden textarea where the async API is missing or refused. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const back = document.activeElement as HTMLElement | null;
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.setAttribute("readonly", "");
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    t.remove();
+    back?.focus(); // the textarea took focus; give it back to the button
+    return ok;
+  }
+}
+
+/**
+ * Share the pair: copies a link that holds only the two kommune codes (?a=&b=), never pay, children or land value.
+ * Both labels and both notes sit in one grid cell each, so tapping never changes the panel's height.
+ */
+function ShareLink({ a, b }: { a: string; b: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  async function share() {
+    const query = pairQuery(a, b);
+    const url = `${window.location.origin}${window.location.pathname}${query}`;
+    if (await copyText(url)) return setState("copied");
+    // Copying is blocked (some in-app browsers): make sure the address bar holds the pair, and point there.
+    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+    setState("manual");
+  }
+  const stack = "[grid-area:1/1]";
+  return (
+    <div className="mt-4 border-t border-line pt-4" data-testid="share">
+      <button
+        type="button"
+        onClick={share}
+        className="inline-grid min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+      >
+        <span className={`${stack} ${state === "copied" ? "invisible" : ""}`}>Kopiér link til sammenligningen</span>
+        <span className={`${stack} ${state === "copied" ? "" : "invisible"}`}>
+          <span aria-hidden="true">✓ </span>Linket er kopieret
+        </span>
+      </button>
+      <p className="mt-2 grid text-sm text-muted">
+        <span className={`${stack} ${state === "manual" ? "invisible" : ""}`}>Linket viser de to kommuner, ikke jeres løn, børn eller grundværdi.</span>
+        <span className={`${stack} text-warn ${state === "manual" ? "" : "invisible"}`} data-testid="share-manual">
+          Kopiering virker ikke her. Kopiér adressen fra adresselinjen. Den viser kun de to kommuner.
+        </span>
+      </p>
+      <p role="status" className="sr-only">
+        {state === "copied" ? "Linket er kopieret." : state === "manual" ? "Kopiering virker ikke her. Kopiér adressen fra adresselinjen." : ""}
+      </p>
+    </div>
   );
 }
 
