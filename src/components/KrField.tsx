@@ -20,6 +20,7 @@ export function KrField({
   describedBy,
   touched,
   setTouched,
+  onFocusChange,
 }: {
   id: string;
   value: string;
@@ -28,6 +29,8 @@ export function KrField({
   describedBy?: string;
   touched: boolean;
   setTouched: (t: boolean) => void;
+  /** Told when the field gains or loses focus, so hints about the amount wait until the person is done typing. */
+  onFocusChange?: (focused: boolean) => void;
 }) {
   const invalid = krInvalidShown(value, touched);
   const errId = `${id}-error`;
@@ -44,7 +47,9 @@ export function KrField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onPaste={() => setTouched(true)}
+          onFocus={() => onFocusChange?.(true)}
           onBlur={(e) => {
+            onFocusChange?.(false);
             setTouched(true);
             onChange(groupKr(e.target.value));
           }}

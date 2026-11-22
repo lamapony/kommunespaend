@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- A pay that looks monthly (10.000-99.999 in the yearly field) is asked about in the total once the field is left,
+  with a one-tap "Regn med … om året". Never changed silently: some yearly incomes really are that low.
