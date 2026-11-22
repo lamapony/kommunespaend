@@ -61,6 +61,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   ]
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
+  // Two adults, one pay counted and the other field still empty: the sum is real but only has one adult's tax.
+  const blankPay = adults === 2 ? ([0, 1] as const).find((i) => incomes[i].trim() === "" && (parseKr(incomes[1 - i]) ?? 0) > 0) : undefined;
 
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
@@ -203,14 +205,19 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       </form>
 
       <div className="space-y-6 lg:col-span-7">
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} blankPay={blankPay} payWord={advanced ? "indkomsten" : "lønnen"} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
       </div>
-      <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
+      <PhoneTotalBar
+        result={result}
+        A={A}
+        B={B}
+        incomplete={invalidFields.length > 0 || result.excluded.length > 0 || blankPay !== undefined}
+      />
     </div>
   );
 }
@@ -247,7 +254,22 @@ function Legend({ A, B, compact = false }: { A: Area; B: Area; compact?: boolean
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  blankPay,
+  payWord,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  /** Index of the adult whose pay field is empty while the other adult's pay is counted. */
+  blankPay?: 0 | 1;
+  payWord: string;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -302,6 +324,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
             {inSum(result)} i alt for jeres husstand. Vejledende.
+          </p>
+        )}
+        {ans && blankPay !== undefined && (
+          <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="blank-pay-note">
+            <a
+              href={`#income-${blankPay}`}
+              className="underline"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(`income-${blankPay}`)?.focus();
+              }}
+            >
+              Voksen {blankPay + 1}: {payWord}
+            </a>{" "}
+            er ikke skrevet endnu, så skatten er kun regnet for voksen {2 - blankPay}.
           </p>
         )}
         {invalidFields.length > 0 && (
