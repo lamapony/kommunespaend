@@ -208,6 +208,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
+        <EachKommune A={A} B={B} />
         <Info2027 />
       </div>
       <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
@@ -792,5 +793,31 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
       )}
       <SourceLine source={SOURCES.BOERN8} extra="Opgjort i den kommune, hvor institutionen ligger." />
     </Block>
+  );
+}
+
+/**
+ * The comparison says which of the two is cheaper, not whether both are cheap or dear. Each kommune page answers
+ * that (its place among the 98 and Hele landet), so the pair links to both. Links only, no figures.
+ */
+function EachKommune({ A, B }: { A: Area; B: Area }) {
+  const pair = A.code === B.code ? [{ area: A, border: "border-ka" }] : [{ area: A, border: "border-ka" }, { area: B, border: "border-kb" }];
+  return (
+    <section aria-labelledby="h-hver" data-testid="block-hver" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      <h2 id="h-hver" className="mb-1 text-lg font-semibold">
+        Hver kommune for sig
+      </h2>
+      <p className="mb-3 text-sm text-muted">Summen siger, hvilken kommune der er billigst af de to. Kommunens egen side viser dens plads blandt alle 98 for hver sats og takst, ved siden af tallet for hele landet.</p>
+      <ul className={`grid gap-3 ${pair.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+        {pair.map(({ area, border }, i) => (
+          // Keyed by side, like PairRow: the same kommune may be picked twice.
+          <li key={i} className={`border-t-4 pt-1 ${border}`}>
+            <Link href={`/kommune/${area.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline">
+              Alle tal for {area.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
