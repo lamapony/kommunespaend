@@ -94,6 +94,14 @@ for (const path of ["/kommune/koebenhavn", "/kommune/fanoe", "/metode"]) {
   });
 }
 
+test("axe + tap targets + no overflow: 404 with kommune suggestions", async ({ page }) => {
+  await page.goto("/kommune/frederiks");
+  await expect(page.getByTestId("kommune-suggestion")).toBeVisible();
+  await axe(page);
+  await tapTargets(page);
+  await noHorizontalScroll(page);
+});
+
 // WCAG 1.4.10 Reflow: no horizontal scroll at 320 CSS px with a full result.
 test("reflow at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

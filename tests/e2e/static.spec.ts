@@ -85,4 +85,21 @@ test("unknown path shows the Danish 404", async ({ page }) => {
   const res = await page.goto("/findes-ikke");
   expect(res!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Siden findes ikke" })).toBeVisible();
+  await expect(page.getByTestId("kommune-suggestion")).toHaveCount(0);
+});
+
+test("a kommune address typed another way offers that kommune's page, and nothing moves when it appears", async ({ page }) => {
+  const res = await page.goto("/kommune/k%C3%B8benhavn");
+  expect(res!.status()).toBe(404);
+  const home = page.getByRole("link", { name: "Sammenlign to kommuner" });
+  const before = await home.boundingBox();
+  await expect(page.getByRole("heading", { name: "Mente du København?" })).toBeVisible();
+  expect(await home.boundingBox()).toEqual(before);
+  await page.getByRole("link", { name: "Se København Kommune" }).click();
+  await expect(page).toHaveURL(/\/kommune\/koebenhavn$/);
+  await expect(page.getByRole("heading", { level: 1, name: /^København Kommune/ })).toBeVisible();
+
+  await page.goto("/kommune/frederiks");
+  await expect(page.getByRole("heading", { name: "Mente du en af disse kommuner?" })).toBeVisible();
+  await expect(page.getByTestId("kommune-suggestion").getByRole("link")).toHaveCount(3);
 });
