@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { KommuneSuggestion } from "@/components/KommuneSuggestion";
+import { KOMMUNER } from "@/lib/data";
+
+// Names and slugs only: the suggestion needs nothing else, so the 404 page does not carry the figures.
+const REFS = KOMMUNER.map((k) => ({ name: k.name, slug: k.slug }));
 
 export default function NotFound() {
   return (
@@ -10,6 +15,7 @@ export default function NotFound() {
           Sammenlign to kommuner
         </Link>
       </p>
+      <KommuneSuggestion kommuner={REFS} />
     </main>
   );
 }
