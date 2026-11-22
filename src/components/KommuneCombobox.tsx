@@ -6,7 +6,11 @@ import { useId, useMemo, useRef, useState } from "react";
 
 type Option = { code: string; name: string };
 
-/** Lower case without diacritics; also lets "o" find "ø" and "aa" find "å". */
+/**
+ * Lower case without diacritics, for matching only. Also lets "o" and "oe" find "ø", "a" and "aa" find "å" and "aa",
+ * and treats a hyphen, a space or any other separator alike ("Høje Taastrup" finds "Høje-Taastrup").
+ * Applied to both the typed text and the names, so a rule can only widen a match, never change a name.
+ */
 export function fold(s: string) {
   return s
     .toLowerCase()
@@ -14,15 +18,52 @@ export function fold(s: string) {
     .replace(/ø/g, "o")
     .replace(/å/g, "aa")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/oe/g, "o")
+    .replace(/aa/g, "a")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
+/**
+ * Other names people type for a kommune, by kommune code: the English name an international uses and the common
+ * short form. Only names in wide use; a town inside a kommune is not an alias (it would pick a kommune for the reader).
+ */
+export const ALIASES: Record<string, string[]> = {
+  "101": ["Copenhagen", "Kbh"],
+  "217": ["Elsinore"],
+};
+
+/**
+ * The typed text, folded, without a trailing "Kommune" (or the start of it, while typing) or "Municipality", and
+ * without the genitive s before it: "Københavns Kommune" and "Gentofte Kom" find their kommune. Every rule only
+ * shortens the text, so it can only widen the list (no kommune name has a second word that starts with "k").
+ */
+function foldQuery(query: string) {
+  const f = fold(query);
+  const m = f.match(/^(.+) (k(o(m(m(u(n(en?)?)?)?)?)?)?|municipality)$/);
+  return m ? m[1].replace(/s$/, "") : f;
+}
+
+/** The alias a folded query starts, unless it starts the kommune's own name. */
+function aliasMatch(o: Option, q: string): string | null {
+  if (!q || fold(o.name).startsWith(q)) return null;
+  return (ALIASES[o.code] ?? []).find((a) => fold(a).startsWith(q)) ?? null;
+}
+
+/** Names first, then aliases, then names that contain the text, each group in the list's own order. */
 export function filterOptions(options: Option[], query: string): Option[] {
-  const q = fold(query.trim());
+  const q = foldQuery(query);
   if (!q) return options;
   const starts = options.filter((o) => fold(o.name).startsWith(q));
-  const contains = options.filter((o) => !fold(o.name).startsWith(q) && fold(o.name).includes(q));
-  return [...starts, ...contains];
+  const alias = options.filter((o) => aliasMatch(o, q));
+  const contains = options.filter((o) => !starts.includes(o) && !alias.includes(o) && fold(o.name).includes(q));
+  return [...starts, ...alias, ...contains];
+}
+
+/** The alias the typed text matched, shown next to the name in the list so the match explains itself. */
+export function aliasFor(o: Option, query: string): string | null {
+  return aliasMatch(o, foldQuery(query));
 }
 
 export function KommuneCombobox({
@@ -130,24 +171,30 @@ export function KommuneCombobox({
       >
         {results.length === 0 ? (
           <li role="option" aria-selected={false} aria-disabled="true" className="px-3 py-3 text-sm text-muted">
-            Ingen kommune hedder sådan
+            Ingen kommune hedder sådan. Skriv kommunens navn, ikke en by i kommunen.
           </li>
         ) : (
-          results.map((o, i) => (
-            <li
-              key={o.code}
-              id={`${id}-opt-${o.code}`}
-              data-index={i}
-              role="option"
-              aria-selected={o.code === value}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(o)}
-              onMouseMove={() => setActive(i)}
-              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-ka-soft" : "bg-kb-soft") : ""} ${o.code === value ? "font-semibold" : ""}`}
-            >
-              {o.name}
-            </li>
-          ))
+          results.map((o, i) => {
+            const alias = query ? aliasFor(o, query) : null;
+            return (
+              <li
+                key={o.code}
+                id={`${id}-opt-${o.code}`}
+                data-index={i}
+                role="option"
+                aria-selected={o.code === value}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => pick(o)}
+                onMouseMove={() => setActive(i)}
+                className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${i === active ? (tone === "a" ? "bg-ka-soft" : "bg-kb-soft") : ""} ${o.code === value ? "font-semibold" : ""}`}
+              >
+                <span>
+                  {o.name}
+                  {alias ? <span className="text-sm font-normal text-muted"> ({alias})</span> : null}
+                </span>
+              </li>
+            );
+          })
         )}
       </ul>
     </div>

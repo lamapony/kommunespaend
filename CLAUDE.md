@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- Kommune search forgives how people write the name (hyphen or space, oe/aa for ø/å, "Kommune" after it, the English
+  name) but never picks a kommune from a town name; a miss says to type the kommune's name.
