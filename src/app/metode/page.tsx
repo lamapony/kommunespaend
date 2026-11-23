@@ -5,6 +5,7 @@ import res88 from "../../../data/statbank/RES88.json";
 import boern8 from "../../../data/statbank/BOERN8.json";
 import { AM_BIDRAG, BESKAEFTIGELSESFRADRAG_MAX, BESKAEFTIGELSESFRADRAG_PCT, CONSTANTS, GRUNDSKYLD_CAP_SOURCE, JOBFRADRAG_BUND, JOBFRADRAG_MAX, JOBFRADRAG_PCT, PERSONFRADRAG, L35, MINISTRY_SAVINGS, type Constant } from "@/lib/constants";
 import { dateDa } from "@/lib/format";
+import { statusSentence } from "@/lib/l35";
 import { DISCLAIMER, openGraph } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -100,9 +101,9 @@ export default function Metode() {
         </blockquote>
 
         <H2 id="2027">2027</H2>
-        <p>
-          Vi regner ikke 2027-priser ud. {L35.number} er et lovforslag. Status i Folketingets åbne data {dateDa(L35.checkedOn)}:{" "}
-          {L35.status.toLowerCase()}.
+        <p data-testid="l35-status">
+          Vi regner ikke 2027-priser ud. {L35.number} er et lovforslag. {statusSentence()} Sagens trin i Folketingets åbne data på
+          den dag:
         </p>
         <ul className="ml-5 list-disc space-y-1">
           {L35.steps.map((s) => (
@@ -111,6 +112,13 @@ export default function Metode() {
             </li>
           ))}
         </ul>
+        <p>
+          Vi har ikke tjekket siden:{" "}
+          <a href={L35.caseUrl} className="underline" target="_blank" rel="noopener noreferrer">
+            se den aktuelle status hos Folketinget
+          </a>
+          .
+        </p>
         <p>
           Ministeriets skøn over den gennemsnitlige besparelse står i{" "}
           <a href={MINISTRY_SAVINGS.url} className="underline" target="_blank" rel="noopener noreferrer">

@@ -132,6 +132,8 @@ export const GRUNDSKYLD_CAP_SOURCE = {
 /**
  * 2027 information only. Nothing here is used in a calculation. Status read from Folketingets open data API
  * (oda.ft.dk, Sag 106031 and its Sagstrin) because ft.dk itself answered HTTP 403 to automated requests.
+ * Every sentence built from this is dated to `checkedOn` (see src/lib/l35.ts), so it stays true after a
+ * scheduled reading has passed. On a re-check: update `status`, `adopted`, `steps` and `checkedOn` together.
  */
 export const L35 = {
   number: "L 35",
@@ -141,7 +143,9 @@ export const L35 = {
   caseUrl: "https://www.ft.dk/samling/20261/lovforslag/L35/index.htm",
   dataUrl: "https://oda.ft.dk/api/Sag(106031)",
   status: "Betænkning afgivet",
-  checkedOn: "2026-11-18",
+  /** False while the status is before the final vote ("Vedtaget"). Only then do we say "endnu ikke vedtaget". */
+  adopted: false,
+  checkedOn: "2026-11-23",
   steps: [
     { date: "2026-10-07", label: "Fremsat" },
     { date: "2026-10-20", label: "1. behandling, henvist til udvalg" },

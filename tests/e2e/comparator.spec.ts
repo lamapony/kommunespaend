@@ -96,7 +96,11 @@ test("rates are shown before any input, each with its source", async ({ page }) 
   await openPair(page, "101", "147");
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(TAX["101"].KOM!));
   await expect(page.getByTestId("block-skat").getByTestId("source")).toHaveText(`Kilde: Danmarks Statistik, PSKAT, ${RAW.PSKAT.period}.`);
-  await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
+  // Dated to the check and pointing to the live status, so the box is not wrong once a reading has passed.
+  const l35 = page.getByTestId("block-2027").getByTestId("l35-status");
+  await expect(l35).toContainText(/^Status \d{1,2}\.\s\w+ \d{4}: .*, altså endnu ikke vedtaget\./);
+  await expect(l35).not.toContainText("er sat på dagsordenen");
+  await expect(l35.getByRole("link", { name: "se den aktuelle status hos Folketinget" })).toHaveAttribute("href", /ft\.dk\/samling\/.+\/L35\//);
 });
 
 test("the same kommune on both sides keeps two columns per row after an update", async ({ page }) => {
