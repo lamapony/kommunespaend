@@ -33,7 +33,11 @@ export function Header() {
         <Link href="/" className="inline-flex min-h-11 items-center no-underline" aria-label="Kommunespænd, forside">
           <Wordmark />
         </Link>
-        <nav aria-label="Hovedmenu">
+        <nav aria-label="Hovedmenu" className="flex items-center">
+          {/* No room next to the wordmark at 375 px; phones get the same link in the footer. */}
+          <Link href="/kommuner" className="hidden min-h-11 items-center px-2 text-sm text-ink underline sm:inline-flex">
+            Alle kommuner
+          </Link>
           <Link href="/metode" className="inline-flex min-h-11 items-center px-2 text-sm text-ink underline">
             Metode og kilder
           </Link>
@@ -61,7 +65,10 @@ export function Footer() {
           Tal fra Danmarks Statistik (Statistikbanken), {DATA.licence.name}. Data hentet {dateDa(DATA.sources.PSKAT.fetchedAt)}.
           Alt, du skriver, bliver i din browser.
         </p>
-        <p>
+        <p className="flex flex-wrap gap-x-6">
+          <Link href="/kommuner" className="inline-flex min-h-11 items-center text-ink underline">
+            Kommuneskat i alle {DATA.kommuner.length} kommuner
+          </Link>
           <Link href="/metode" className="inline-flex min-h-11 items-center text-ink underline">
             Metode, kilder og begrænsninger
           </Link>
