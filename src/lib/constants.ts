@@ -166,3 +166,10 @@ export const MINISTRY_SAVINGS = {
     { label: "Samlet for dagtilbud", kr: 3200 },
   ],
 };
+
+/**
+ * Reference amounts for the kommune page, where no household is typed: a rate gap is turned into kroner per this
+ * much taxed income or grundværdi. Plain round units for scale, not rates and not data.
+ */
+export const PER_TAXED_KR = 100_000;
+export const PER_LAND_KR = 1_000_000;

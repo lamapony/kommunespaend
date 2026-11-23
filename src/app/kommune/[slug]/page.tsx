@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
-import { rankOf } from "@/lib/model";
+import { gapKroner, rankOf } from "@/lib/model";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
 import { openGraph } from "@/lib/site";
+import { GRUNDSKYLD_BASE_ANDEL, PER_LAND_KR, PER_TAXED_KR } from "@/lib/constants";
 
 export const dynamicParams = false;
 
@@ -47,6 +48,25 @@ const diffText = (r: Row, d: number) => {
   if (Math.abs(d) < 1e-9) return "som hele landet";
   return `${amount} ${d < 0 ? "under" : "over"} hele landet`;
 };
+
+/**
+ * The rate gap in kroner a year, so a reader who typed nothing still sees what the points mean. Only for skat and
+ * grundskyld rows; nothing when the gap rounds to 0 kr.
+ */
+function GapKroner({ r, d, id }: { r: Row; d: number; id: string }) {
+  if (r.format !== "pct" && r.format !== "promille") return null;
+  const g = gapKroner(d, r.format);
+  if (Math.round(Math.abs(g.kr)) === 0) return null;
+  const per = r.format === "pct" ? `${kr(g.per)}, der beskattes` : `${kr(g.per)} i grundværdi`;
+  return (
+    <p className="text-sm" data-testid="gap-kr" data-gap={id}>
+      <span className="font-semibold">
+        {kr(Math.abs(g.kr))} {g.kr < 0 ? "billigere" : "dyrere"} om året
+      </span>{" "}
+      pr. {per}.
+    </p>
+  );
+}
 
 /** Position among the 98 on one shared scale: lowest on the left, highest on the right. */
 function RankStrip({ pos }: { pos: number }) {
@@ -115,6 +135,7 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
               <>
                 <RankStrip pos={rk.pos} />
                 <p className="mt-1 text-sm text-muted">{diffText(r, v - n)}</p>
+                <GapKroner r={r} d={v - n} id={`${r.table}:${k.code}:${r.series}`} />
               </>
             )}
           </div>
@@ -177,7 +198,14 @@ export default async function KommunePage({ params }: Props) {
           Skat {SOURCES.PSKAT.period}
         </h2>
         <FigureRows k={k} rows={TAX_ROWS} rank />
-        <p className="mt-3 text-sm text-muted">Hele landet er Danmarks Statistiks gennemsnit. Kirkeskat betales kun af medlemmer af folkekirken.</p>
+        <p className="mt-3 text-sm text-muted">
+          Hele landet er Danmarks Statistiks gennemsnit. Kirkeskat betales kun af medlemmer af folkekirken. Kronerne er forskellen i
+          satsen ganget ud: skat af {kr(PER_TAXED_KR)}, der beskattes, og grundskyld af {GRUNDSKYLD_BASE_ANDEL.value * 100} % af{" "}
+          {kr(PER_LAND_KR)} i grundværdi for en ny køber.{" "}
+          <Link href="/metode#skat" className="underline">
+            Sådan regner vi
+          </Link>
+        </p>
         <SourceLine source={SOURCES.PSKAT} />
       </section>
 

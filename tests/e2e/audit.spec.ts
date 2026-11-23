@@ -159,6 +159,21 @@ test("kommune pages: every figure equals data/statbank (kommune and Hele landet)
     await page.goto(`/kommune/${slug}`);
     const [c] = await auditFigures(page, [code, "000"], slug);
     checked += c;
+    // The rate gap in kroner, recomputed from the raw rates: procentpoint on 100.000 kr. taxed income, promillepoint
+    // on 80 % of 1.000.000 kr. grundværdi. A gap that rounds to 0 kr. gets no sentence.
+    for (const [s, per] of [["KOM", 1000], ["KIRKE", 1000], ["GRUND", 800]] as const) {
+      const v = RAW.PSKAT.data[code][s];
+      const n = RAW.PSKAT.data["000"][s];
+      const gap = page.locator(`[data-gap="PSKAT:${code}:${s}"]`);
+      const x = v === null || n === null ? 0 : (v - n) * per;
+      if (Math.round(Math.abs(x)) === 0) {
+        await expect(gap, `${slug} ${s}`).toHaveCount(0);
+        continue;
+      }
+      const t = (await gap.textContent())!.replace(/\u00a0/g, " ");
+      expect(t.startsWith(`${kr(Math.abs(x))} ${x < 0 ? "billigere" : "dyrere"} om året pr. `), `${slug} ${s}: ${t}`).toBe(true);
+      checked++;
+    }
   }
   expect(checked).toBeGreaterThan(60);
 });
