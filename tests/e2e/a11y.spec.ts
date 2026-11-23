@@ -94,6 +94,58 @@ for (const path of ["/kommune/koebenhavn", "/kommune/fanoe", "/metode"]) {
   });
 }
 
+/**
+ * WCAG 2.4.7 Focus Visible: every Tab stop shows a ring of at least 2 px. A visually hidden input (sr-only radio)
+ * cannot show its own, so its label must. Walks the page until focus comes back to an element already visited.
+ */
+for (const path of ["/", "/kommune/koebenhavn", "/metode"]) {
+  test(`every keyboard stop shows a focus ring: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator("body").click({ position: { x: 1, y: 1 } });
+    const stops: string[] = [];
+    const hidden: string[] = [];
+    for (let i = 0; i < 80; i++) {
+      await page.keyboard.press("Tab");
+      const s = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return null;
+        if (el.dataset.tabSeen) return { again: true } as const;
+        el.dataset.tabSeen = "1";
+        const ring = (e: Element) => {
+          const cs = getComputedStyle(e);
+          return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2;
+        };
+        const r = el.getBoundingClientRect();
+        const tiny = r.width <= 2 || r.height <= 2;
+        const label = el.closest("label");
+        const shown = tiny ? !!label && label.getBoundingClientRect().height > 2 && ring(label) : ring(el);
+        const name = `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || label?.textContent || el.textContent || el.id).trim().slice(0, 40)}"`;
+        return { again: false, name, shown } as const;
+      });
+      if (!s || s.again) break;
+      stops.push(s.name);
+      if (!s.shown) hidden.push(s.name);
+    }
+    expect(stops.length, "no Tab stops found").toBeGreaterThan(3);
+    expect(hidden, `focus not visible on:\n${hidden.join("\n")}`).toEqual([]);
+  });
+}
+
+test("the adults switch shows its focus ring on the label, and arrow keys move it", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const one = page.locator("label", { hasText: "1 voksen" });
+  const two = page.locator("label", { hasText: "2 voksne" });
+  await page.getByLabel(/Voksen 1:/).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("radio", { name: "1 voksen" })).toBeFocused();
+  await expect(one).toHaveCSS("outline-style", "solid");
+  await expect(one).toHaveCSS("outline-width", "3px");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "2 voksne" })).toBeChecked();
+  await expect(two).toHaveCSS("outline-width", "3px");
+  await expect(one).toHaveCSS("outline-style", "none");
+});
+
 // WCAG 1.4.10 Reflow: no horizontal scroll at 320 CSS px with a full result.
 test("reflow at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
