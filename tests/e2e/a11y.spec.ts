@@ -101,3 +101,32 @@ test("reflow at 320 px", async ({ page }) => {
   await fillHousehold(page, { children: ["boernehave"], land: "900000" });
   await noHorizontalScroll(page);
 });
+
+// The total changes on every keystroke ("1", "15", "150", ...). A live region around it made screen readers read a
+// wrong total for each digit. Now one status line speaks the answer once typing pauses, and nothing on page load.
+test("screen readers hear the total once, after typing pauses, not once per keystroke", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const status = page.getByTestId("total-announce");
+  await expect(status).toHaveAttribute("role", "status");
+  await page.waitForTimeout(1200);
+  await expect(status).toHaveText(""); // page load: nothing was asked, nothing is read
+  expect(await page.getByTestId("total").locator("[aria-live]").count()).toBe(0);
+  expect(await page.getByTestId("total").evaluate((el) => !!el.closest("[aria-live]"))).toBe(false);
+
+  await fillHousehold(page, { pay: ["480000"], church: [false] });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="total-announce"]')!;
+    const w = window as unknown as { __spoken: string[] };
+    w.__spoken = [];
+    new MutationObserver(() => w.__spoken.push(el.textContent ?? "")).observe(el, { subtree: true, childList: true, characterData: true });
+  });
+  // Seven digits, each one moving the grundskyld and the total.
+  await page.getByLabel(/Grundværdi/).pressSequentially("1500000", { delay: 120 });
+  await page.waitForTimeout(1200);
+
+  const cheaper = (await page.getByTestId("total").locator("p").first().locator("span").first().textContent())!;
+  const diff = (await page.getByTestId("total-diff").textContent())!;
+  const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+  expect(spoken).toEqual([`${cheaper} er ${diff} billigere om året.`]);
+});

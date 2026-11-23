@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
@@ -14,6 +14,8 @@ import { KrField } from "./KrField";
 
 const OPTIONS = KOMMUNER.map((k) => ({ code: k.code, name: k.name }));
 const MAX_CHILDREN = 4;
+/** Screen readers hear the answer once typing has paused this long, not once per keystroke. */
+const ANNOUNCE_AFTER_MS = 800;
 
 export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: string; initialB?: string }) {
   const [codeA, setCodeA] = useState<string>(initialA);
@@ -204,6 +206,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <SettledAnnouncement text={announcement(result, A, B, invalidFields.length > 0 || result.excluded.length > 0)} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
@@ -273,7 +276,8 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         Forskel om året
       </h2>
       <Legend A={A} B={B} />
-      <div aria-live="polite">
+      {/* Not a live region: it changes on every keystroke. SettledAnnouncement reads the answer once typing pauses. */}
+      <div>
         {!ans ? (
           <p className="mt-4 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
         ) : ans.amount === 0 ? (
@@ -335,6 +339,36 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         )}
       </div>
     </section>
+  );
+}
+
+/** The answer as one spoken sentence, the same words as the total panel and the phone bar. */
+function announcement(result: Comparison, A: Area, B: Area, incomplete: boolean) {
+  const ans = answer(result, A, B);
+  if (!ans) return "Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.";
+  const sentence = ans.amount === 0 ? "Samme beløb i begge kommuner." : `${ans.cheaper!.name} er ${kr(ans.amount)} billigere om året.`;
+  return incomplete ? `${sentence} Ikke alt er med i summen.` : sentence;
+}
+
+/**
+ * A polite live region that speaks `text` once it has stopped changing for ANNOUNCE_AFTER_MS. Typing "1500000" into
+ * a field changes the total seven times; only the last one is read. The text on first render is not read (the page
+ * has just loaded and nothing was asked).
+ */
+function SettledAnnouncement({ text }: { text: string }) {
+  const [spoken, setSpoken] = useState("");
+  const first = useRef(text);
+  const changed = useRef(false);
+  useEffect(() => {
+    if (!changed.current && text === first.current) return;
+    changed.current = true;
+    const t = setTimeout(() => setSpoken(text), ANNOUNCE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [text]);
+  return (
+    <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="total-announce">
+      {spoken}
+    </p>
   );
 }
 
