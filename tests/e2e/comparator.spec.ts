@@ -284,3 +284,37 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+// Funnel: the care block shows each care type's difference before any child is added. The reader can put the row
+// they just read into the sum from there, without scrolling back up to the form, and gets the same figure.
+test("a care row in the empty state can be put in the sum from the block, with the same difference", async ({ page }) => {
+  const a = findKommune((c) => c.F50 !== null, "101")!;
+  const b = findKommune((c) => c.F50 !== null && c.F50 !== CARE[a].F50, "147", [a])!;
+  await openPair(page, a, b);
+  const block = page.getByTestId("block-pasning");
+  const row = block.locator("div.border-t").filter({ has: page.getByRole("heading", { name: /^Børnehave/ }) });
+  const previewText = (await row.getByTestId("bar-text").textContent())!;
+  await expect(block.getByTestId("care-add")).toHaveCount(4);
+
+  await row.getByRole("button", { name: "Regn med i summen: børnehave" }).click();
+
+  // The form now holds the child, the block shows it as Barn 1, and focus sits on the block heading.
+  await expect(page.locator("#child-0")).toHaveValue("boernehave");
+  await expect(block.getByTestId("care-add")).toHaveCount(0);
+  const line = page.locator('[data-line="barn1-pasning"]');
+  await expect(line).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pasning om året" })).toBeFocused();
+  // Same sentence on the row, and the total is the amount the preview row showed.
+  await expect(line.getByTestId("bar-text")).toHaveText(previewText);
+  expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(num(previewText));
+});
+
+test("a child set to 'Ingen pasning' takes the care type picked in the block", async ({ page }) => {
+  await openPair(page, "101", "147");
+  await page.getByRole("button", { name: "Tilføj barn" }).click();
+  await page.locator("#child-0").selectOption("none");
+  await page.getByTestId("block-pasning").getByRole("button", { name: "Regn med i summen: vuggestue" }).click();
+  await expect(page.locator("#child-0")).toHaveValue("vuggestue");
+  await expect(page.locator("#child-1")).toHaveCount(0);
+  await expect(page.locator('[data-line="barn1-pasning"]')).toBeVisible();
+});
