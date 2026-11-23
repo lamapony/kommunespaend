@@ -284,3 +284,20 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("method page and back keep the compared pair (Aarhus vs Odense), not the default pair", async ({ page }) => {
+  await openPair(page, "751", "461");
+  await page.getByRole("link", { name: "Sådan regner vi" }).click();
+  await expect(page).toHaveURL(/\/metode\?a=751&b=461#skat$/);
+  await page.getByRole("link", { name: "Til sammenligningen" }).click();
+  await expect(page).toHaveURL(/\/\?a=751&b=461$/);
+  await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("Aarhus");
+  await expect(page.getByRole("combobox", { name: "Kommune B" })).toHaveValue("Odense");
+
+  await page.getByRole("link", { name: "Mere om grundskyld" }).click();
+  await expect(page).toHaveURL(/\/metode\?a=751&b=461#grundskyld$/);
+
+  // Reached without a pair (search, header link): the link goes to the plain home page.
+  await page.goto("/metode");
+  await expect(page.getByRole("link", { name: "Til sammenligningen" })).toHaveAttribute("href", "/");
+});

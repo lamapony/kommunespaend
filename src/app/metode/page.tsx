@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import manifest from "../../../data/manifest.json";
 import res88 from "../../../data/statbank/RES88.json";
 import boern8 from "../../../data/statbank/BOERN8.json";
 import { AM_BIDRAG, BESKAEFTIGELSESFRADRAG_MAX, BESKAEFTIGELSESFRADRAG_PCT, CONSTANTS, GRUNDSKYLD_CAP_SOURCE, JOBFRADRAG_BUND, JOBFRADRAG_MAX, JOBFRADRAG_PCT, PERSONFRADRAG, L35, MINISTRY_SAVINGS, type Constant } from "@/lib/constants";
+import { BackToComparison } from "@/components/BackToComparison";
 import { dateDa } from "@/lib/format";
 import { DISCLAIMER, openGraph } from "@/lib/site";
 
@@ -208,9 +208,7 @@ export default function Metode() {
           kommunekoder står i adressen, så du kan dele en sammenligning. Ingen cookies, ingen statistik-scripts.
         </p>
         <p>
-          <Link href="/" className="inline-flex min-h-11 items-center underline">
-            Til sammenligningen
-          </Link>
+          <BackToComparison className="inline-flex min-h-11 items-center underline">Til sammenligningen</BackToComparison>
         </p>
       </div>
     </main>
