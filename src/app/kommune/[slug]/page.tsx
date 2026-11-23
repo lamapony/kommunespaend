@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
-import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
+import { KOMMUNER, NATIONAL, SOURCES, byCode, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
 import { openGraph } from "@/lib/site";
@@ -147,6 +147,7 @@ export default async function KommunePage({ params }: Props) {
   const k = bySlug((await params).slug);
   if (!k) notFound();
   const other = k.code === "101" ? "147" : "101";
+  const otherName = byCode(other)!.name;
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <div className="max-w-3xl">
@@ -203,6 +204,26 @@ export default async function KommunePage({ params }: Props) {
         <SourceLine source={SOURCES.RES88} />
       </section>
       </div>
+
+      {/* End of the page: the reader who read every block gets the next step here, not only at the top. */}
+      <section aria-labelledby="h-videre" data-testid="block-videre" className="mt-8 max-w-3xl rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+        <h2 id="h-videre" className="text-lg font-semibold">
+          Hvad betyder det for jer i kroner?
+        </h2>
+        <p className="mt-2 text-base">
+          Siden her viser satser og takster. Sammenlign {k.name} med en anden kommune, og skriv jeres løn, børn i pasning og grundværdi.
+          Så ser du forskellen om året i kroner for jeres husstand.
+        </p>
+        <p className="mt-2 text-sm text-muted">Sammenligningen starter med {otherName}. Du kan skifte til en anden kommune.</p>
+        <p className="mt-4">
+          <Link
+            href={`/?a=${k.code}&b=${other}`}
+            className="inline-flex min-h-12 items-center rounded-[10px] bg-ka px-5 text-base font-semibold text-surface no-underline hover:opacity-90"
+          >
+            Regn forskellen ud i kroner
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

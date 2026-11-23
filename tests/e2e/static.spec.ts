@@ -72,6 +72,24 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page ends with the next step: a pre-filled comparison that names the partner kommune", async ({ page }) => {
+  for (const [slug, code, partner, partnerCode] of [
+    ["aarhus", "751", "København", "101"],
+    ["koebenhavn", "101", "Frederiksberg", "147"],
+  ] as const) {
+    await page.goto(`/kommune/${slug}`);
+    const end = page.getByTestId("block-videre");
+    await expect(end).toContainText(`Sammenligningen starter med ${partner}.`);
+    // It comes after every figure block in reading order, so the reader who scrolled to the end has a way on.
+    const order = await page.locator('[data-testid^="block-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+    expect(order.at(-1)).toBe("block-videre");
+    expect(order.slice(0, -1).sort()).toEqual(["block-normering", "block-pasning", "block-skat"]);
+    await end.getByRole("link", { name: "Regn forskellen ud i kroner" }).click();
+    await expect(page).toHaveURL(new RegExp(`/\\?a=${code}&b=${partnerCode}$`));
+    await expect(page.getByRole("combobox", { name: "Kommune B" })).toHaveValue(partner);
+  }
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
