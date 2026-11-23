@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
-import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
+import { KOMMUNER, NATIONAL, SOURCES, bySlug, officialName, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
 import { openGraph } from "@/lib/site";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const k = bySlug((await params).slug);
   if (!k) return {};
   const title = `Kommuneskat ${k.name} ${SOURCES.PSKAT.period} og daginstitution pris`;
-  const description = `${k.name} Kommune: kommuneskat, kirkeskat og grundskyldspromille ${SOURCES.PSKAT.period}, pris på dagpleje, vuggestue, børnehave og SFO ${SOURCES.RES88.period} og normering ${SOURCES.BOERN8.period}, sammenlignet med hele landet. Tal fra Danmarks Statistik.`;
+  const description = `${officialName(k)}: kommuneskat, kirkeskat og grundskyldspromille ${SOURCES.PSKAT.period}, pris på dagpleje, vuggestue, børnehave og SFO ${SOURCES.RES88.period} og normering ${SOURCES.BOERN8.period}, sammenlignet med hele landet. Tal fra Danmarks Statistik.`;
   return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: openGraph(title, description, `/kommune/${k.slug}`) };
 }
 
@@ -156,7 +156,7 @@ export default async function KommunePage({ params }: Props) {
         </Link>{" "}
         / {k.name}
       </nav>
-      <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{k.name} Kommune: skat, pasning og normering</h1>
+      <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{officialName(k)}: skat, pasning og normering</h1>
       <p className="mt-3 text-base text-muted">
         Satser og takster for {k.name} sammenlignet med hele landet, og kommunens plads blandt de 98 kommuner.
       </p>

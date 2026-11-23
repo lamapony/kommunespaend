@@ -53,3 +53,14 @@ export const SOURCES = DATA.sources;
 
 export const byCode = (code: string | null | undefined): Area | undefined => KOMMUNER.find((k) => k.code === code);
 export const bySlug = (slug: string): Area | undefined => KOMMUNER.find((k) => k.slug === slug);
+
+// The kommune's own name for itself, for page headings and descriptions. Danmarks Statistik's area name plus
+// " Kommune" is right for 96 kommuner ("Aarhus Kommune", "Nordfyns Kommune"), but not for these two. Checked on the
+// kommuners own sites on 2026-11-23: kk.dk ("Københavns Kommune"), brk.dk ("Bornholms Regionskommune").
+const OFFICIAL_NAMES: Record<string, string> = {
+  "101": "Københavns Kommune",
+  "400": "Bornholms Regionskommune",
+};
+
+/** "Aarhus Kommune", "Københavns Kommune", "Bornholms Regionskommune". DST's short name (`name`) stays everywhere else. */
+export const officialName = (k: Pick<Area, "code" | "name">): string => OFFICIAL_NAMES[k.code] ?? `${k.name} Kommune`;
