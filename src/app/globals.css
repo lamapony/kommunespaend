@@ -50,8 +50,12 @@ html {
   background: var(--paper);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
+  /* Height of the fixed answer bar while it is shown (set by the comparator), else 0: focus never lands under it. */
+  scroll-padding-bottom: var(--answer-bar-h, 0px);
 }
 body {
+  /* Room for the fixed answer bar under the footer, only while the bar is shown. */
+  padding-bottom: var(--answer-bar-h, 0px);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);

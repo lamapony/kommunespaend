@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
@@ -349,9 +349,32 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  if (!ans || panelVisible) return null;
+  // Once there is an answer, the bar's height is reserved under the page (body padding) and kept clear when focus
+  // scrolls a field into view (scroll padding), so the bar never sits over the footer or the field being typed in
+  // (globals.css). The bar stays mounted but invisible while the total panel is on screen, so the room is already
+  // there when it appears, even after a jump to the end of the page.
+  const barRef = useRef<HTMLDivElement>(null);
+  const hasAnswer = !!ans;
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!hasAnswer || !el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty("--answer-bar-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty("--answer-bar-h");
+    };
+  }, [hasAnswer]);
+  if (!ans) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
+    <div
+      ref={barRef}
+      data-testid="answer-bar"
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur ${panelVisible ? "invisible" : ""}`}
+    >
       <div className="mx-auto max-w-6xl">
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink no-underline">
         <span>
