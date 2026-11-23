@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- The tab title names the compared pair ("Odense eller Aarhus: forskel om året") once the URL carries one; the plain
+  home keeps its search title. Kommune names only, never anything typed.

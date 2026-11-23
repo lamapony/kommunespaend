@@ -6,6 +6,7 @@ import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data"
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
+import { pairTitle } from "@/lib/pair-title";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
@@ -43,6 +44,25 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
   const A = byCode(codeA) as Area;
   const B = byCode(codeB) as Area;
+
+  // Tab title names the pair once the URL carries one (a picked pair or an opened pair link), so tabs, bookmarks and
+  // history tell comparisons apart. The plain home page keeps its search title. Read from the URL, not the state, so
+  // a pair link never flashes the default pair in the tab. Next.js commits the page's metadata <title> again after
+  // hydration, so the pair title is put back whenever the head changes while this pair is shown.
+  useEffect(() => {
+    const p = readPair(window.location.search);
+    if (!p.a && !p.b) return;
+    const title = pairTitle(byCode(p.a ?? codeA) as Area, byCode(p.b ?? codeB) as Area);
+    const path = window.location.pathname;
+    // Leaving for another page: that page's title wins, even if this runs before the observer is disconnected.
+    const apply = () => {
+      if (window.location.pathname === path && document.title !== title) document.title = title;
+    };
+    apply();
+    const mo = new MutationObserver(apply);
+    mo.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => mo.disconnect();
+  }, [codeA, codeB]);
 
   const household: Household = useMemo(
     () => ({

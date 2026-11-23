@@ -15,6 +15,8 @@ export const INDEXABLE = (() => {
 })();
 
 export const SITE_NAME = "Kommunespænd";
+/** Home page heading for search results; also the tab title whenever no pair of two kommuner is named. */
+export const HOME_TITLE = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
 export const DISCLAIMER = "Uafhængigt værktøj, ikke en myndighed. Ikke rådgivning.";
 
 /** Full Open Graph block per page (Next.js replaces, not merges, a parent's openGraph). */
