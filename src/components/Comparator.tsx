@@ -538,7 +538,7 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
           ? "Forenklet: satsen ganges med skattepligtig indkomst minus personfradrag."
           : "Forenklet: løn minus am-bidrag, beskæftigelsesfradrag, jobfradrag og personfradrag. Satsen ganges med resten."}{" "}
         Pension, befordring, renter og skatteloftet er ikke med.{" "}
-        <Link href="/metode#skat" className="underline">
+        <Link href={`/metode${pairQuery(A.code, B.code)}#skat`} className="underline">
           Sådan regner vi
         </Link>
       </p>
@@ -743,7 +743,7 @@ function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
       <p className="mt-3 text-sm text-muted">
         {line ? "Promillen ganget med 80 % af grundværdien." : "Skriv en grundværdi for at se beløbet for en ny køber."} Stigningsbegrænsning og
         skatterabat for nuværende ejere er ikke med. Det rigtige beløb for en bestemt bolig står på forskudsopgørelsen.{" "}
-        <Link href="/metode#grundskyld" className="underline">
+        <Link href={`/metode${pairQuery(A.code, B.code)}#grundskyld`} className="underline">
           Mere om grundskyld
         </Link>
       </p>
