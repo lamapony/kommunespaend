@@ -85,4 +85,7 @@ test("unknown path shows the Danish 404", async ({ page }) => {
   const res = await page.goto("/findes-ikke");
   expect(res!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Siden findes ikke" })).toBeVisible();
+  // The tab and the screen reader's page announcement name the dead end, not the home page's search title.
+  await expect(page).toHaveTitle("Siden findes ikke | Kommunespænd");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Adressen findes ikke/);
 });

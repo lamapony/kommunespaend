@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+// Own title and description: without them the 404 inherits the home page's, so the tab, a screen reader's page
+// announcement and a shared dead link all claim to be the comparator (WCAG 2.4.2 Page Titled).
+// Next.js adds its own noindex robots tag to the 404, so none is set here.
+export const metadata: Metadata = {
+  title: "Siden findes ikke",
+  description: "Adressen findes ikke på Kommunespænd. Sammenlign to kommuner fra forsiden, eller find kommunens egen side.",
+};
 
 export default function NotFound() {
   return (
