@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
@@ -27,6 +27,28 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   // Per kroner field (income 1, income 2, land): has it been left or pasted into? Only then is bad input flagged.
   const [touched, setTouched] = useState([false, false, false]);
   const touch = (i: number) => (t: boolean) => setTouched((xs) => xs.map((x, j) => (j === i ? t : x)));
+
+  // Focus after adding or removing a child, so keyboard and screen reader users never land on <body> (the add button
+  // disappears at MAX_CHILDREN, a remove button disappears with its row). Add: the new child's care type, the next
+  // choice to make. Remove: the child now in that place, else the one above, else the add button.
+  const childSelects = useRef<(HTMLSelectElement | null)[]>([]);
+  const addChildButton = useRef<HTMLButtonElement>(null);
+  const focusAfterChildren = useRef<number | "add" | null>(null);
+  useEffect(() => {
+    const target = focusAfterChildren.current;
+    focusAfterChildren.current = null;
+    if (target === null) return;
+    (target === "add" ? addChildButton.current : childSelects.current[target])?.focus();
+  }, [children]);
+  function addChild() {
+    focusAfterChildren.current = children.length;
+    setChildren((xs) => [...xs, "vuggestue"]);
+  }
+  function removeChild(i: number) {
+    const left = children.length - 1;
+    focusAfterChildren.current = left === 0 ? "add" : Math.min(i, left - 1);
+    setChildren((xs) => xs.filter((_, j) => j !== i));
+  }
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
   useEffect(() => {
@@ -156,6 +178,9 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                     </label>
                     <select
                       id={`child-${i}`}
+                      ref={(el) => {
+                        childSelects.current[i] = el;
+                      }}
                       value={c}
                       onChange={(e) => setChildren((xs) => xs.map((x, j) => (j === i ? (e.target.value as CareType) : x)))}
                       className="block min-h-12 w-full rounded-[10px] border border-line bg-surface px-3 text-base"
@@ -170,7 +195,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                   </div>
                   <button
                     type="button"
-                    onClick={() => setChildren((xs) => xs.filter((_, j) => j !== i))}
+                    onClick={() => removeChild(i)}
                     className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-[10px] border border-line px-3 text-sm text-ink hover:bg-paper"
                     aria-label={`Fjern barn ${i + 1}`}
                   >
@@ -181,8 +206,9 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             </ul>
             {children.length < MAX_CHILDREN && (
               <button
+                ref={addChildButton}
                 type="button"
-                onClick={() => setChildren((xs) => [...xs, "vuggestue"])}
+                onClick={addChild}
                 className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
               >
                 Tilføj barn
