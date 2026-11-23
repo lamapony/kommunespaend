@@ -162,3 +162,10 @@ test("kommune pages: every figure equals data/statbank (kommune and Hele landet)
   }
   expect(checked).toBeGreaterThan(60);
 });
+
+test("all-kommuner page: every rate equals data/statbank (98 kommuner and Hele landet)", async ({ page }) => {
+  await page.goto("/kommuner");
+  const [checked, missing] = await auditFigures(page, [...KOMMUNER.map((k) => k.code), "000"], "/kommuner");
+  // Three rates per row: every kommune plus Hele landet, none dropped, a '..' cell shown as missing.
+  expect(checked + missing).toBe((KOMMUNER.length + 1) * 3);
+});

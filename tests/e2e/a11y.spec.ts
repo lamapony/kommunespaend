@@ -85,7 +85,7 @@ test("axe: open combobox list", async ({ page }) => {
   await axe(page);
 });
 
-for (const path of ["/kommune/koebenhavn", "/kommune/fanoe", "/metode"]) {
+for (const path of ["/kommune/koebenhavn", "/kommune/fanoe", "/kommuner", "/metode"]) {
   test(`axe + tap targets + no overflow: ${path}`, async ({ page }) => {
     await page.goto(path);
     await axe(page);

@@ -6,13 +6,13 @@ import { KOMMUNER, RAW, pct } from "./helpers";
 const out = path.resolve(__dirname, "../../out");
 
 test("out/ has the static pages and no server code", () => {
-  for (const f of ["index.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "favicon-32.png", "favicon-64.png", "apple-touch-icon.png", "favicon.ico", "_headers"]) expect(existsSync(path.join(out, f)), f).toBe(true);
+  for (const f of ["index.html", "kommuner.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "favicon-32.png", "favicon-64.png", "apple-touch-icon.png", "favicon.ico", "_headers"]) expect(existsSync(path.join(out, f)), f).toBe(true);
   const kommuner = readdirSync(path.join(out, "kommune")).filter((f) => f.endsWith(".html"));
   expect(kommuner).toHaveLength(98);
   expect(existsSync(path.join(out, "api"))).toBe(false);
   expect(existsSync(path.join(out, "_worker.js"))).toBe(false);
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
-  expect(sitemap.match(/<loc>/g)).toHaveLength(100);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(101);
   expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toContain("Disallow: /");
 });
 
@@ -46,7 +46,7 @@ test("icons: SVG favicon, 32/64 PNG, apple-touch-icon, all served", async ({ pag
 test("titles and descriptions are unique per page type", async ({ page }) => {
   const titles = new Set<string>();
   const descriptions = new Set<string>();
-  for (const p of ["/", "/metode", "/kommune/koebenhavn", "/kommune/aarhus"]) {
+  for (const p of ["/", "/kommuner", "/metode", "/kommune/koebenhavn", "/kommune/aarhus"]) {
     await page.goto(p);
     const t = await page.title();
     const d = (await page.locator('meta[name="description"]').getAttribute("content"))!;
