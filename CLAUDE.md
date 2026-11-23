@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- A link to another site opens in a new tab and says so: use `ExternalLink` (a small arrow, and "Åbner i et nyt
+  faneblad" as the accessible description), never a bare `target="_blank"`. The link's name stays its visible text.
