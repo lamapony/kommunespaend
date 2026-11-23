@@ -6,6 +6,7 @@ import boern8 from "../../../data/statbank/BOERN8.json";
 import { AM_BIDRAG, BESKAEFTIGELSESFRADRAG_MAX, BESKAEFTIGELSESFRADRAG_PCT, CONSTANTS, GRUNDSKYLD_CAP_SOURCE, JOBFRADRAG_BUND, JOBFRADRAG_MAX, JOBFRADRAG_PCT, PERSONFRADRAG, L35, MINISTRY_SAVINGS, type Constant } from "@/lib/constants";
 import { dateDa } from "@/lib/format";
 import { DISCLAIMER, openGraph } from "@/lib/site";
+import { ExternalLink } from "@/components/ExternalLink";
 
 export const metadata: Metadata = {
   title: "Metode og kilder: sådan regner vi kommuneskat, pasning og grundskyld",
@@ -76,16 +77,16 @@ export default function Metode() {
           Promillen er tabel PSKAT (grundskyldspromille). Den er kontrolleret mod tabel EJDSK2, som har den samme promille for alle kommuner.
           Hvis du skriver en grundværdi, regner vi grundskyld for en ny køber som promillen × 80 % af grundværdien. De 80 % er
           beskatningsgrundlaget efter ejendomsskattelovens § 17, stk. 2 (
-          <a href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url} className="underline" target="_blank" rel="noopener noreferrer">
+          <ExternalLink href={CONSTANTS.find((c) => c.id === "grundskyld-grundlag")!.source.url}>
             Den juridiske vejledning C.H.4.3.4.1
-          </a>
+          </ExternalLink>
           ).
         </p>
         <p>
           Det er vejledende. Stigningsbegrænsningen (
-          <a href={GRUNDSKYLD_CAP_SOURCE.url} className="underline" target="_blank" rel="noopener noreferrer">
+          <ExternalLink href={GRUNDSKYLD_CAP_SOURCE.url}>
             C.H.4.6.2
-          </a>
+          </ExternalLink>
           ) og skatterabatten for ejere fra før 2024 kræver oplysninger om den konkrete ejendom og er ikke med. Det rigtige beløb for en
           bestemt bolig står på forskudsopgørelsen.
         </p>
@@ -113,9 +114,9 @@ export default function Metode() {
         </ul>
         <p>
           Ministeriets skøn over den gennemsnitlige besparelse står i{" "}
-          <a href={MINISTRY_SAVINGS.url} className="underline" target="_blank" rel="noopener noreferrer">
+          <ExternalLink href={MINISTRY_SAVINGS.url}>
             nyheden fra {dateDa(MINISTRY_SAVINGS.published)}
-          </a>
+          </ExternalLink>
           . {MINISTRY_SAVINGS.basis}
         </p>
 
@@ -135,9 +136,9 @@ export default function Metode() {
                   <td className="py-2 pr-2">{c.label} ({c.year})</td>
                   <td className="num py-2 pr-2 text-right whitespace-nowrap">{valueText(c)}</td>
                   <td className="py-2">
-                    <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
+                    <ExternalLink href={c.source.url}>
                       {c.source.name}
-                    </a>
+                    </ExternalLink>
                     , {dateDa(c.verifiedOn)}
                   </td>
                 </tr>
@@ -149,13 +150,13 @@ export default function Metode() {
         <H2 id="kilder">Datakilder</H2>
         <p>
           Udgiver: {manifest.publisher}, Statistikbanken ({manifest.api}). Licens:{" "}
-          <a href={manifest.licence.url} className="underline" target="_blank" rel="noopener noreferrer">
+          <ExternalLink href={manifest.licence.url}>
             {manifest.licence.name}
-          </a>
+          </ExternalLink>
           , gengivet med kildeangivelse efter{" "}
-          <a href={manifest.licence.terms} className="underline" target="_blank" rel="noopener noreferrer">
+          <ExternalLink href={manifest.licence.terms}>
             Danmarks Statistiks vilkår
-          </a>
+          </ExternalLink>
           .
         </p>
         <div className="overflow-x-auto" data-testid="manifest">
@@ -173,9 +174,9 @@ export default function Metode() {
               {manifest.sources.map((s) => (
                 <tr key={s.table} className="border-t border-line align-top">
                   <td className="py-2 pr-2">
-                    <a href={s.url} className="underline" target="_blank" rel="noopener noreferrer">
+                    <ExternalLink href={s.url}>
                       {s.table}
-                    </a>
+                    </ExternalLink>
                     <span className="block text-muted">{s.title}</span>
                   </td>
                   <td className="py-2 pr-2">{s.period}</td>

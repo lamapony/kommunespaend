@@ -101,3 +101,23 @@ test("reflow at 320 px", async ({ page }) => {
   await fillHousehold(page, { children: ["boernehave"], land: "900000" });
   await noHorizontalScroll(page);
 });
+
+// A link that opens a new tab says so (WCAG G201): an arrow for the eye, the same sentence for screen readers. The
+// link's name stays its visible text. Checked on every page type that has such links.
+for (const path of ["/", "/kommune/aarhus", "/metode"]) {
+  test(`every new-tab link says it opens a new tab: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const links = page.locator('a[target="_blank"]');
+    const n = await links.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const link = links.nth(i);
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toHaveAccessibleDescription("Åbner i et nyt faneblad");
+      await expect(link.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+      const name = (await link.textContent())!.trim();
+      expect(name.length).toBeGreaterThan(0);
+      await expect(link).toHaveAccessibleName(name);
+    }
+  });
+}

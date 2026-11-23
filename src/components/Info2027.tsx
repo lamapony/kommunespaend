@@ -1,6 +1,7 @@
 import { L35, MINISTRY_SAVINGS } from "@/lib/constants";
 import { dateDa, kr } from "@/lib/format";
 import { SOURCES } from "@/lib/data";
+import { ExternalLink } from "./ExternalLink";
 
 /** 2027 information only. No 2027 price is computed anywhere on the site. */
 export function Info2027() {
@@ -10,9 +11,9 @@ export function Info2027() {
         Billigere pasning fra 2027?
       </h2>
       <p className="text-sm">
-        <a href={L35.caseUrl} className="underline" target="_blank" rel="noopener noreferrer">
+        <ExternalLink href={L35.caseUrl}>
           {L35.number} ({L35.session})
-        </a>{" "}
+        </ExternalLink>{" "}
         er et lovforslag, ikke en vedtaget lov. {L35.proposal}
       </p>
       <p className="mt-2 text-sm">
@@ -39,13 +40,13 @@ export function Info2027() {
       </p>
       <p className="mt-4 border-t border-line pt-3 text-xs text-muted" data-testid="source">
         Kilder:{" "}
-        <a href={L35.dataUrl} className="underline" target="_blank" rel="noopener noreferrer">
+        <ExternalLink href={L35.dataUrl}>
           Folketingets åbne data, {L35.number}
-        </a>
+        </ExternalLink>
         , hentet {dateDa(L35.checkedOn)}.{" "}
-        <a href={MINISTRY_SAVINGS.url} className="underline" target="_blank" rel="noopener noreferrer">
+        <ExternalLink href={MINISTRY_SAVINGS.url}>
           {MINISTRY_SAVINGS.publisher}
-        </a>
+        </ExternalLink>
         , {dateDa(MINISTRY_SAVINGS.published)}, hentet {dateDa(MINISTRY_SAVINGS.checkedOn)}.
       </p>
     </section>
