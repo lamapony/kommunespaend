@@ -79,6 +79,9 @@ test("method page prints the manifest, licence and constants", async ({ page }) 
   await expect(page.getByText("CC BY 4.0").first()).toBeVisible();
   await expect(page.getByText("54.100 kr.").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Kendte begrænsninger" })).toBeVisible();
+  // L 35: status dated to the check, plus the live status link (a static page is read after the readings).
+  await expect(page.getByTestId("l35-status")).toContainText(/Status \d{1,2}\.\s\w+ \d{4}: .*, altså endnu ikke vedtaget\./);
+  await expect(page.getByRole("link", { name: "se den aktuelle status hos Folketinget" })).toHaveAttribute("href", /ft\.dk\/samling\/.+\/L35\//);
 });
 
 test("unknown path shows the Danish 404", async ({ page }) => {

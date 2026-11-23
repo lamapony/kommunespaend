@@ -1,6 +1,7 @@
 import { L35, MINISTRY_SAVINGS } from "@/lib/constants";
 import { dateDa, kr } from "@/lib/format";
 import { SOURCES } from "@/lib/data";
+import { agendaSentence, statusSentence } from "@/lib/l35";
 
 /** 2027 information only. No 2027 price is computed anywhere on the site. */
 export function Info2027() {
@@ -10,14 +11,18 @@ export function Info2027() {
         Billigere pasning fra 2027?
       </h2>
       <p className="text-sm">
+        Lovforslaget{" "}
         <a href={L35.caseUrl} className="underline" target="_blank" rel="noopener noreferrer">
           {L35.number} ({L35.session})
-        </a>{" "}
-        er et lovforslag, ikke en vedtaget lov. {L35.proposal}
+        </a>
+        : {L35.proposal}
       </p>
-      <p className="mt-2 text-sm">
-        Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
-        {dateDa("2026-11-24")} og 3. behandling {dateDa("2026-12-03")}.
+      <p className="mt-2 text-sm" data-testid="l35-status">
+        {statusSentence()} {agendaSentence()} Vi har ikke tjekket siden:{" "}
+        <a href={L35.caseUrl} className="underline" target="_blank" rel="noopener noreferrer">
+          se den aktuelle status hos Folketinget
+        </a>
+        .
       </p>
       <table className="mt-3 w-full max-w-sm text-left text-sm">
         <caption className="mb-1 text-left text-sm font-semibold">Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</caption>

@@ -41,6 +41,12 @@ fremsat 2026-10-07; 1. behandling 2026-10-20 (henvist til udvalg); udvalgsbehand
 2026-11-17; betænkning afgivet 2026-11-18; 2. behandling på dagsordenen 2026-11-24; 3. behandling på dagsordenen
 2026-12-03. `lovnummer` is null: **it is a bill, not law**. Proposed entry into force 1 January 2027.
 
+Re-checked 2026-11-23 (`oda.ft.dk/api/Sag(106031)` and `Sagstrin?$filter=sagid eq 106031`, both 200): unchanged.
+Sag `statusid` 19 = "Betænkning afgivet", `opdateringsdato` still 2026-11-18T10:44; Sagstrin "2. behandling"
+2026-11-24 and "3. behandling" 2026-12-03 both `statusid` 13 = "På dagsorden". `L35.checkedOn` moved to 2026-11-23.
+Since then the box and `/metode` date every status sentence to that check ("2. behandling var da sat på
+dagsordenen …") and link the live case page, so they stay true after the readings (`src/lib/l35.ts`).
+
 ## Divergences from the prep notes (live data wins)
 1. **L 35 status moved on.** ks-model.md (indexed text) says "1. beh. / henvist til udvalg". Live ODA on the same
    date shows the committee report was delivered (Betænkning afgivet, 2026-11-18). Dates for 2nd and 3rd reading match.
