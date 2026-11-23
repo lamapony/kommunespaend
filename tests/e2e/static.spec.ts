@@ -72,6 +72,23 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page: what daycare costs comes right after tax, before normering, on phones; desktop keeps two columns", async ({ page }) => {
+  await page.goto("/kommune/aarhus");
+  // Reading order (screen readers, keyboard, phones) follows the title "Kommuneskat Aarhus 2026 og daginstitution pris".
+  await expect(page.locator("main h2")).toHaveText([/^Skat /, /^Pasning: /, /^Normering /]);
+  const box = async (id: string) => (await page.getByTestId(`block-${id}`).boundingBox())!;
+  let [skat, pasning, normering] = [await box("skat"), await box("pasning"), await box("normering")];
+  expect(pasning.y).toBeGreaterThan(skat.y + skat.height);
+  expect(normering.y).toBeGreaterThan(pasning.y + pasning.height);
+  // Desktop: Skat with Normering right under it on the left, the price block on the right from the top.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  [skat, pasning, normering] = [await box("skat"), await box("pasning"), await box("normering")];
+  expect(pasning.x).toBeGreaterThan(skat.x + skat.width);
+  expect(Math.round(pasning.y)).toBe(Math.round(skat.y));
+  expect(Math.round(normering.x)).toBe(Math.round(skat.x));
+  expect(normering.y - (skat.y + skat.height)).toBeLessThanOrEqual(32);
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
