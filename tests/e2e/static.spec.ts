@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { KOMMUNER, RAW, pct } from "./helpers";
+import { KOMMUNER, RAW, kr, pct } from "./helpers";
 
 const out = path.resolve(__dirname, "../../out");
 
@@ -66,6 +66,11 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   const rank = KOMMUNER.filter((k) => RAW.PSKAT.data[k.code].KOM! < kom).length + 1;
   await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(kom));
   await expect(page.locator(`[data-rank="${rank}/98"]`).first()).toBeVisible();
+  // The kommuneskat gap also in kroner: procentpoint × 1.000 kr. per 100.000 kr. taxed, named cheaper or dearer.
+  const gapKr = (kom - RAW.PSKAT.data["000"].KOM!) * 1000;
+  await expect(page.locator('[data-gap="PSKAT:101:KOM"]')).toContainText(
+    `${kr(Math.abs(gapKr))} ${gapKr < 0 ? "billigere" : "dyrere"} om året pr. 100.000 kr., der beskattes.`,
+  );
   for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
   await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);

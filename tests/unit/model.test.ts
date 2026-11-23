@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, gapKroner, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -220,5 +220,28 @@ describe("real data: København vs Frederiksberg", () => {
     expect(c.lines[0].a.input).toBe(PSKAT.data["101"].KOM);
     expect(c.lines[0].b.input).toBe(PSKAT.data["147"].KOM);
     expect(c.lines[0].diff).toBeCloseTo((339_500 * (PSKAT.data["101"].KOM! - PSKAT.data["147"].KOM!)) / 100, 6);
+  });
+});
+
+describe("gapKroner: a rate gap in kroner for the kommune page", () => {
+  it("skat: procentpoint on 100.000 kr. taxed income", () => {
+    // 23,39 % against 25,05 %: 1,66 procentpoint × 100.000 kr. / 100 = 1.660 kr. cheaper.
+    const g = gapKroner(23.39 - 25.05, "pct");
+    expect(g.per).toBe(100_000);
+    expect(Math.round(g.kr)).toBe(-1660);
+  });
+  it("grundskyld: promillepoint on 80 % of 1.000.000 kr. grundværdi (new buyer)", () => {
+    // 5,10 ‰ against 7,58 ‰: 2,48 ‰ × 800.000 kr. / 1.000 = 1.984 kr. cheaper.
+    const g = gapKroner(5.1 - 7.58, "promille");
+    expect(g.per).toBe(1_000_000);
+    expect(Math.round(g.kr)).toBe(-1984);
+    expect(Math.round(gapKroner(0.5, "promille").kr)).toBe(400);
+  });
+  it("matches the comparator's grundskyld line for the same grundværdi", () => {
+    const a = area("A", [25, 0.7, 5.1]);
+    const b = area("B", [25, 0.7, 7.58]);
+    const r = compare(a, b, { incomeKind: "gross", adults: [{ income: 0, church: false }], children: [], landValue: 1_000_000 });
+    const line = r.lines.find((l) => l.id === "grundskyld")!;
+    expect(Math.round(line.diff!)).toBe(Math.round(gapKroner(5.1 - 7.58, "promille").kr));
   });
 });

@@ -14,6 +14,8 @@ import {
   JOBFRADRAG_BUND,
   JOBFRADRAG_MAX,
   JOBFRADRAG_PCT,
+  PER_LAND_KR,
+  PER_TAXED_KR,
   PERSONFRADRAG,
 } from "./constants";
 
@@ -245,4 +247,16 @@ export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; ti
   const rank = nums.filter((v) => v < value).length + 1;
   const tied = nums.filter((v) => v === value).length > 1;
   return { rank, of: nums.length, tied };
+}
+
+/**
+ * A rate gap in kroner a year, for the kommune page where nothing is typed. Skat: procentpoint on PER_TAXED_KR of
+ * taxed income (the base kommuneskat and kirkeskat are charged on). Grundskyld: promillepoint on the 80 % taxable
+ * share of PER_LAND_KR grundværdi, as for a new buyer (no stigningsbegrænsning, no skatterabat), the same rule as
+ * the comparator's grundskyld line. Signed like the gap: negative means cheaper.
+ */
+export function gapKroner(gap: number, unit: "pct" | "promille"): { kr: number; per: number } {
+  return unit === "pct"
+    ? { kr: (gap / 100) * PER_TAXED_KR, per: PER_TAXED_KR }
+    : { kr: (gap / 1000) * PER_LAND_KR * GRUNDSKYLD_BASE_ANDEL.value, per: PER_LAND_KR };
 }
