@@ -62,6 +62,18 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
 
+  // From the care block's empty state: the reader read a care row and wants it in the sum without scrolling back to
+  // the form. A child set to "Ingen pasning" takes the care type (same "Barn n"); otherwise a child is added. Focus
+  // moves to the block's heading, which brings the new row into view now that the four preview rows are gone.
+  function addChildFromPreview(care: CareType) {
+    setChildren((xs) => {
+      const none = xs.indexOf("none");
+      if (none >= 0) return xs.map((x, j) => (j === none ? care : x));
+      return xs.length < MAX_CHILDREN ? [...xs, care] : xs;
+    });
+    requestAnimationFrame(() => document.getElementById("h-pasning")?.focus());
+  }
+
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   return (
@@ -205,7 +217,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       <div className="space-y-6 lg:col-span-7">
         <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
-        <CareBlock result={result} A={A} B={B} />
+        <CareBlock result={result} A={A} B={B} onAddChild={addChildFromPreview} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
@@ -375,7 +387,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
 function Block({ id, title, children, testid, A, B }: { id: string; title: string; children: React.ReactNode; testid: string; A: Area; B: Area }) {
   return (
     <section aria-labelledby={id} data-testid={testid} className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-      <h2 id={id} className="mb-3 text-lg font-semibold">
+      <h2 id={id} tabIndex={-1} className="mb-3 scroll-mt-4 text-lg font-semibold">
         {title}
       </h2>
       <div className="mb-3" aria-hidden="true">
@@ -602,6 +614,7 @@ function ChildRow({
   detail = care.detail,
   preview = false,
   sameReasonAbove = false,
+  onAdd,
 }: {
   care: Line;
   lunch?: Line;
@@ -614,6 +627,8 @@ function ChildRow({
   preview?: boolean;
   /** The row above was left out for the same reason: refer to it instead of repeating the sentence. */
   sameReasonAbove?: boolean;
+  /** Empty-state row: add a child in this care type to the household, so the row counts in the total. */
+  onAdd?: () => void;
 }) {
   const ca = careCells(care, lunch, "a", A);
   const cb = careCells(care, lunch, "b", B);
@@ -642,6 +657,17 @@ function ChildRow({
             </Excluded>
           )}
         </>
+      )}
+      {onAdd && (
+        <button
+          type="button"
+          onClick={onAdd}
+          data-testid="care-add"
+          aria-label={`Regn med i summen: ${label === "SFO" ? label : label.toLowerCase()}`}
+          className="mt-2 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+        >
+          Regn med i summen
+        </button>
       )}
     </PairRow>
   );
@@ -673,7 +699,7 @@ const sameAsAbove = (rows: { care: Line; lunch?: Line }[], A: Area, B: Area) =>
 /** The care and lunch lines for one child. */
 const childLines = (c: Comparison, care: Line) => ({ care, lunch: lunchFor(c, care) });
 
-function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
+function CareBlock({ result, A, B, onAddChild }: { result: Comparison; A: Area; B: Area; onAddChild: (care: CareType) => void }) {
   const cares = result.lines.filter((l) => l.kind === "pasning");
   // Empty state: each care type is run through the same model as a one-child household, so the preview row, its
   // bar and the total a person gets after adding that child always agree.
@@ -698,7 +724,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
       <p className="mb-3 text-sm text-muted">Fuld takst pr. barn før søskendetilskud og fripladstilskud, pr. 1. januar.</p>
       {cares.length === 0 ? (
         <>
-          <p className="mb-3 text-sm">Tilføj et barn i formularen for at regne pasning med i summen.</p>
+          <p className="mb-3 text-sm">Vælg &quot;Regn med i summen&quot; ved en pasningstype, eller tilføj et barn i formularen.</p>
           {preview.map(({ r, care, lunch }, i) => (
             <ChildRow
               key={r.type}
@@ -711,6 +737,7 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
               detail={r.detail}
               preview
               sameReasonAbove={same[i]}
+              onAdd={() => onAddChild(r.type)}
             />
           ))}
         </>
