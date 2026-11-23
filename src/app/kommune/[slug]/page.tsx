@@ -170,9 +170,10 @@ export default async function KommunePage({ params }: Props) {
       </p>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
-      <div className="space-y-6">
-      <section aria-labelledby="h-skat" data-testid="block-skat" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      {/* Reading order (and the phone order) follows the page title: tax, then what daycare costs, then normering.
+          From lg the price block takes the right column; row 2 is 1fr so Normering sits right under Skat. */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
+      <section aria-labelledby="h-skat" data-testid="block-skat" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:col-start-1 lg:row-start-1">
         <h2 id="h-skat" className="mb-2 text-lg font-semibold">
           Skat {SOURCES.PSKAT.period}
         </h2>
@@ -181,17 +182,7 @@ export default async function KommunePage({ params }: Props) {
         <SourceLine source={SOURCES.PSKAT} />
       </section>
 
-      <section aria-labelledby="h-normering" data-testid="block-normering" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
-        <h2 id="h-normering" className="mb-2 text-lg font-semibold">
-          Normering {SOURCES.BOERN8.period}: børn pr. voksen
-        </h2>
-        <FigureRows k={k} rows={RATIO_ROWS} rank={false} />
-        <p className="mt-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
-        <SourceLine source={SOURCES.BOERN8} />
-      </section>
-      </div>
-
-      <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 id="h-pasning" className="mb-2 text-lg font-semibold">
           Pasning: forældrebetaling om året, {SOURCES.RES88.period}
         </h2>
@@ -201,6 +192,15 @@ export default async function KommunePage({ params }: Props) {
           der har pasningstypen.
         </p>
         <SourceLine source={SOURCES.RES88} />
+      </section>
+
+      <section aria-labelledby="h-normering" data-testid="block-normering" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6 lg:col-start-1 lg:row-start-2">
+        <h2 id="h-normering" className="mb-2 text-lg font-semibold">
+          Normering {SOURCES.BOERN8.period}: børn pr. voksen
+        </h2>
+        <FigureRows k={k} rows={RATIO_ROWS} rank={false} />
+        <p className="mt-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
+        <SourceLine source={SOURCES.BOERN8} />
       </section>
       </div>
     </main>
