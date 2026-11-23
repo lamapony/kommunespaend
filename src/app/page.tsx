@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparator } from "@/components/Comparator";
 import { KOMMUNER, SOURCES } from "@/lib/data";
-import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { HOME_TITLE, SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 
-const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
+const title = HOME_TITLE;
 const description =
   "Hvad koster det at bo i den ene kommune frem for den anden? Se forskellen om året i kommuneskat 2026, kirkeskat, vuggestue, børnehave, SFO og grundskyld. Tal fra Danmarks Statistik.";
 
