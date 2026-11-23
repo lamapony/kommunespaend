@@ -60,7 +60,7 @@ test("titles and descriptions are unique per page type", async ({ page }) => {
 
 test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", async ({ page }) => {
   await page.goto("/kommune/koebenhavn");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("København Kommune: skat, pasning og normering");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Københavns Kommune: skat, pasning og normering");
   // Expectations come from the extract, so a refreshed or corrected rate does not need a test edit.
   const kom = RAW.PSKAT.data["101"].KOM!;
   const rank = KOMMUNER.filter((k) => RAW.PSKAT.data[k.code].KOM! < kom).length + 1;
@@ -70,6 +70,18 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
+});
+
+test("kommune page heading and description use the kommune's own name", async ({ page }) => {
+  for (const [slug, name] of [
+    ["koebenhavn", "Københavns Kommune"],
+    ["bornholm", "Bornholms Regionskommune"],
+    ["aarhus", "Aarhus Kommune"],
+  ]) {
+    await page.goto(`/kommune/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${name}: skat, pasning og normering`);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", new RegExp(`^${name}: `));
+  }
 });
 
 test("method page prints the manifest, licence and constants", async ({ page }) => {
