@@ -105,6 +105,19 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
+  // Enter in a kroner field means "done": on to the second adult's pay while it is still empty, else to the answer.
+  // On a phone the total sits under the whole form; this closes the keyboard and brings it into view, and keyboard
+  // and screen reader users land on the total panel. Wide screens already show the total, so "nearest" does not move the page there.
+  const secondPayNext = (i: number) => i === 0 && adults === 2 && !incomes[1].trim();
+  function enterFrom(i: number) {
+    return () => {
+      if (secondPayNext(i)) return document.getElementById("income-1")?.focus();
+      const total = document.getElementById("total");
+      total?.scrollIntoView({ block: "nearest" });
+      total?.focus({ preventScroll: true });
+    };
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
       <form
@@ -167,6 +180,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                   onChange={(v) => setIncomes((xs) => xs.map((x, j) => (j === i ? v : x)))}
                   touched={touched[i]}
                   setTouched={touch(i)}
+                  onEnter={enterFrom(i)}
+                  enterKeyHint={secondPayNext(i) ? "next" : "done"}
                 />
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input
@@ -250,7 +265,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
               </a>{" "}
               og skift kortet til grundværdi. Bruges kun til grundskyld.
             </p>
-            <KrField id="land" describedBy="land-hint" placeholder="fx 1.500.000" value={land} onChange={setLand} touched={touched[2]} setTouched={touch(2)} />
+            <KrField id="land" describedBy="land-hint" placeholder="fx 1.500.000" value={land} onChange={setLand} touched={touched[2]} setTouched={touch(2)} onEnter={enterFrom(2)} />
           </div>
         </section>
       </form>
@@ -328,6 +343,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   return (
     <section
       id="total"
+      tabIndex={-1}
       aria-labelledby="h-total"
       data-testid="total"
       className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6"

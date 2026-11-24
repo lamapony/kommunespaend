@@ -36,3 +36,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
 - Sharing copies a link with the two kommune codes only, and the note under the button says so in words (no pay,
   children or land value). Labels and notes swap in place, so a tap never moves the panel.
+- Enter in a kroner field means "done", never a silent no-op: on to the second pay while it is empty, else focus and
+  show the total (on a phone it sits under the form). Unreadable text keeps focus and shows the amber message; an empty field keeps focus.
