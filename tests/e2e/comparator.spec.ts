@@ -284,3 +284,24 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+// Normering in words: each row names the kommune with fewer children per adult, from the published BOERN8 cells. A
+// 0,0 cell where the care type does not exist (Fanø's dagpleje) gets no sentence: it is never compared as a number.
+test("normering rows name the kommune with fewer children per adult", async ({ page }) => {
+  const R = RAW.BOERN8.data;
+  const one = (n: number) => new Intl.NumberFormat("da-DK", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+  const expected = (a: string, b: string, s: string) => {
+    const [x, y] = [R[a][s], R[b][s]];
+    if (x === null || y === null || x <= 0 || y <= 0) return null;
+    const t = Math.round(x * 10) - Math.round(y * 10);
+    return t === 0 ? "Samme normering i begge kommuner" : `${nameOf(t < 0 ? a : b)} har ${one(Math.abs(t) / 10)} færre børn pr. voksen`;
+  };
+  const block = page.getByTestId("block-normering");
+  for (const [a, b] of [["101", "147"], ["147", "101"], ["101", "563"]]) {
+    await openPair(page, a, b);
+    const want = ["1", "2", "3"].map((s) => expected(a, b, s)).filter((x): x is string => x !== null);
+    await expect(block.getByTestId("ratio-gap")).toHaveText(want);
+  }
+  // The pair with a 0,0 cell really leaves a row without a sentence.
+  expect(expected("101", "563", "1")).toBeNull();
+});

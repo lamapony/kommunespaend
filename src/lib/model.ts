@@ -246,3 +246,14 @@ export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; ti
   const tied = nums.filter((v) => v === value).length > 1;
   return { rank, of: nums.length, tied };
 }
+
+/**
+ * Normering gap between two kommuner (children per adult, BOERN8 publishes one decimal). Compared on the published
+ * one-decimal values, so float noise never shows. Null when either side is not published or is a 0,0 cell (DST's
+ * figure where the care type does not exist): a missing cell is never compared as a number.
+ */
+export function ratioGap(a: Cell, b: Cell): { fewer: "a" | "b" | null; gap: number } | null {
+  if (a === null || b === null || a <= 0 || b <= 0) return null;
+  const tenths = Math.round(a * 10) - Math.round(b * 10);
+  return { fewer: tenths === 0 ? null : tenths < 0 ? "a" : "b", gap: Math.abs(tenths) / 10 };
+}
