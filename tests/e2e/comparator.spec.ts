@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct, sourceText } from "./helpers";
+import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openComparator, openPair, pct, sourceText } from "./helpers";
 
 // Live-data expectations are derived from data/statbank (the refreshed extract), never typed in, so the weekly
 // data refresh can update a rate without editing tests. Fixed arithmetic lives in tests/unit/model.test.ts.
@@ -10,7 +10,7 @@ const BASE_500K = 339_500;
 const BASE_450K = 299_425;
 
 test("happy path at 375 px: pick København and Frederiksberg by typing, see per-line and total difference", async ({ page }) => {
-  await page.goto("/");
+  await openComparator(page);
   const a = page.getByRole("combobox", { name: "Kommune A" });
   await a.click();
   await a.fill("køb");

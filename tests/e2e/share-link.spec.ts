@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillHousehold, nameOf, openPair } from "./helpers";
+import { fillHousehold, nameOf, openComparator, openPair } from "./helpers";
 
 const PAY = "512345";
 const LAND = "1987654";
@@ -32,7 +32,7 @@ test("copy link: the link holds only the pair, opens that pair and nothing typed
   await expect(button).toBeVisible();
 
   const other = await context.newPage();
-  await other.goto(copied);
+  await openComparator(other, copied);
   await expect(other.getByRole("combobox", { name: "Kommune A" })).toHaveValue(nameOf("751"));
   await expect(other.getByRole("combobox", { name: "Kommune B" })).toHaveValue(nameOf("461"));
   await expect(other.getByLabel("Voksen 1: løn før skat om året")).toHaveValue("");
@@ -41,7 +41,7 @@ test("copy link: the link holds only the pair, opens that pair and nothing typed
 
 test("copy link on the default pair links that pair explicitly", async ({ page, context, baseURL }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await openComparator(page);
   await page.getByRole("button", { name: "Kopiér link til sammenligningen" }).click();
   await expect(page.getByRole("button", { name: "Linket er kopieret" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/?a=101&b=147`);
@@ -52,7 +52,7 @@ test("when copying is blocked, the reader is pointed to the address bar, which h
     Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) } });
     document.execCommand = () => false;
   });
-  await page.goto("/");
+  await openComparator(page);
   const total = page.getByTestId("total");
   const size = async () => {
     const b = (await total.boundingBox())!;
@@ -68,7 +68,7 @@ test("when copying is blocked, the reader is pointed to the address bar, which h
 });
 
 test("no copy link when the same kommune is on both sides", async ({ page }) => {
-  await page.goto("/?a=101&b=101");
+  await openComparator(page, "/?a=101&b=101");
   await expect(page.getByRole("combobox", { name: "Kommune B" })).toHaveValue(nameOf("101"));
   await expect(page.getByTestId("share")).toHaveCount(0);
 });
