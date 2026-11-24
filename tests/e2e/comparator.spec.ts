@@ -284,3 +284,30 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("at 4 children the add button gives way to a note in the same slot, and comes back when a child is removed", async ({ page }) => {
+  await page.goto("/");
+  const add = page.getByRole("button", { name: "Tilføj barn" });
+  const note = page.getByTestId("children-max");
+  const land = page.locator('label[for="land"]');
+  const children = page.locator("fieldset", { hasText: "Børn i pasning" }).locator("li");
+  /** Gap from the last child row to the Grundværdi label: the add slot plus the spacing around it. */
+  const gapBelowChildren = async () => (await land.boundingBox())!.y - ((await children.last().boundingBox())!.y + (await children.last().boundingBox())!.height);
+
+  for (let i = 0; i < 3; i++) await add.click();
+  await expect(note).toHaveText("");
+  const before = await gapBelowChildren();
+
+  await add.click();
+  await expect(children).toHaveCount(4);
+  await expect(add).toHaveCount(0);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveText("Højst 4 børn. Flere børn kommer ikke med i summen.");
+  await expect(note).toHaveAttribute("aria-live", "polite");
+  // Same slot height as the button it replaces: the form below does not move.
+  expect(Math.abs((await gapBelowChildren()) - before)).toBeLessThanOrEqual(1);
+
+  await page.getByRole("button", { name: "Fjern barn 4" }).click();
+  await expect(add).toBeVisible();
+  await expect(note).toHaveText("");
+});
