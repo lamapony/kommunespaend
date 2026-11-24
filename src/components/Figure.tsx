@@ -1,7 +1,7 @@
 import type { Cell, TableId } from "@/lib/data";
-import { kr, LUNCH_INCLUDED, MISSING_CARE, pct, promille, ratio } from "@/lib/format";
+import { kr, LUNCH_INCLUDED, LUNCH_INCLUDED_SHORT, MISSING_CARE, pct, promille, ratio } from "@/lib/format";
 
-export type FigFormat = "pct" | "promille" | "kr" | "ratio" | "lunch";
+export type FigFormat = "pct" | "promille" | "kr" | "ratio" | "lunch" | "lunchShort";
 
 const fmt: Record<FigFormat, (n: number) => string> = {
   pct,
@@ -9,6 +9,7 @@ const fmt: Record<FigFormat, (n: number) => string> = {
   kr,
   ratio,
   lunch: (n) => (n === 0 ? LUNCH_INCLUDED : kr(n)),
+  lunchShort: (n) => (n === 0 ? LUNCH_INCLUDED_SHORT : kr(n)),
 };
 
 /**
@@ -39,7 +40,7 @@ export function Fig({
       </span>
     );
   }
-  const quiet = format === "lunch" && value === 0 ? "font-normal" : "";
+  const quiet = (format === "lunch" || format === "lunchShort") && value === 0 ? "font-normal" : "";
   return (
     <span data-figure={`${table}:${area}:${series}`} className={`num whitespace-nowrap ${quiet} ${className}`}>
       {fmt[format](value)}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { KOMMUNER, RAW, pct } from "./helpers";
+import { KOMMUNER, RAW, kr, pct, slugOf } from "./helpers";
 
 const out = path.resolve(__dirname, "../../out");
 
@@ -70,6 +70,32 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
+});
+
+test("kommune page: vuggestue and børnehave headline takst + frokost and rank on that figure; lunch missing ranks on takst", async ({ page }) => {
+  // Pairs (takst, lunch) from the extract, so a refresh does not need a test edit.
+  for (const [takstCode, lunchCode] of [["F03", "F58"], ["F50", "F59"]] as const) {
+    const pays = (c: string) => {
+      const t = RAW.RES88.data[c][takstCode];
+      const l = RAW.RES88.data[c][lunchCode];
+      return t === null || l === null ? null : t + l;
+    };
+    const withLunch = KOMMUNER.find((k) => (RAW.RES88.data[k.code][lunchCode] ?? 0) > 0)!;
+    const sum = pays(withLunch.code)!;
+    const all = KOMMUNER.map((k) => pays(k.code)).filter((v): v is number => v !== null);
+    const rank = all.filter((v) => v < sum).length + 1;
+    await page.goto(`/kommune/${slugOf(withLunch.code)}`);
+    await expect(page.locator(`[data-computed="${takstCode}+${lunchCode}"]`)).toHaveText(kr(sum));
+    await expect(page.locator(`[data-rank="${rank}/${all.length}"]`)).toHaveCount(1);
+
+    const noLunch = KOMMUNER.find((k) => RAW.RES88.data[k.code][lunchCode] === null && RAW.RES88.data[k.code][takstCode] !== null);
+    if (noLunch) {
+      await page.goto(`/kommune/${slugOf(noLunch.code)}`);
+      const row = page.locator(`[data-figure="RES88:${noLunch.code}:${lunchCode}"]`);
+      await expect(row).toHaveAttribute("data-missing", "");
+      await expect(page.getByText("efter takst alene").first()).toBeVisible();
+    }
+  }
 });
 
 test("method page prints the manifest, licence and constants", async ({ page }) => {

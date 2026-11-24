@@ -62,6 +62,8 @@ export function parseKr(input: string): number | null {
 export const MISSING_CARE = "Findes ikke i kommunen";
 export const NOT_PUBLISHED = "Ikke offentliggjort";
 export const LUNCH_INCLUDED = "Indgår i taksten";
+/** The same published 0 in a narrow comparison column (two kommuner side by side on a phone). */
+export const LUNCH_INCLUDED_SHORT = "inkl. frokost";
 
 const upToTwo = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 2 });
 

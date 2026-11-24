@@ -9,9 +9,17 @@ updates the figures in view. Chosen over a wizard (too slow for a 10-second answ
 (cards chopped into equal boxes hide which line drives the total). Left aligned throughout; numbers right aligned
 in tabular figures so kroner line up.
 
-The memorable element is the **signed difference bar** on each line: a centre axis, teal to the left when
-kommune A is cheaper, plum to the right when kommune B is cheaper, scaled to the largest line. Everything else is
-quiet.
+The memorable element is the **signed difference bar** on each line: a 12 px track with a 2 px ink centre axis
+that overhangs it, teal to the left when kommune A is cheaper, plum to the right when kommune B is cheaper, scaled
+to the largest line; the sentence under it is ink with the amount in 600. Everything else is quiet.
+
+The two kommune names appear **once**, in a sticky header above the result column (colour square, name, 4 px rule
+in the kommune colour), lined up with the two columns of every row. No per-card legends. On wide screens the form
+column is sticky too; when it is taller than the window it scrolls until its bottom is in view, then sticks.
+
+Kommune page: one card per topic in the order Skat, Pasning, Normering (Pasning spans two rows on wide screens).
+Each ranked row has a lavest-højest strip (dot = the kommune, inset by its radius; 2 px ink tick = hele landet when
+it is on the same basis), and one key per card instead of "lavest/højest" under every strip.
 
 ## Colour (light only in v1)
 | Token | Hex | Use | Contrast |
@@ -41,11 +49,11 @@ under 3:1 on a dark tab), `favicon-32.png`, `favicon-64.png`, `favicon.ico` (the
 Six sizes, ratio about 1.25:
 | Token | px / line height | Use |
 |---|---|---|
-| `xs` | 13 / 18 | source lines, footnotes |
-| `sm` | 15 / 22 | labels, secondary text |
-| `base` | 17 / 26 | body, inputs |
-| `lg` | 20 / 28 | block headings |
-| `xl` | 28 / 34 | page H1 on phones, total figure |
+| `xs` | 13 / 18 | source lines, footnotes, strip keys |
+| `sm` | 15 / 22 | labels, secondary text, comparator row labels (600) |
+| `base` | 17 / 26 | body, inputs, phone total bar |
+| `lg` | 20 / 28 | block headings on phones, row figures (600) |
+| `xl` | 28 / 34 | page H1 on phones, total figure, comparator block headings from `sm` up |
 | `2xl` | 40 / 46 | page H1 and total figure on desktop |
 
 Weights: 400 body, 600 headings and figures. Sentence case everywhere, no all-caps labels.

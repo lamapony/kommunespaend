@@ -22,6 +22,18 @@ const valueText = (c: Constant) =>
       ? `${c.value.toLocaleString("da-DK")} kr.`
       : `${(c.value * 100).toLocaleString("da-DK")} %`;
 
+const TOC: [string, string][] = [
+  ["skat", "Kommuneskat og kirkeskat"],
+  ["pasning", "Pasning"],
+  ["grundskyld", "Grundskyld"],
+  ["normering", "Normering"],
+  ["2027", "2027"],
+  ["satser", "Faste satser, vi bruger"],
+  ["kilder", "Datakilder"],
+  ["begraensninger", "Kendte begrænsninger"],
+  ["privatliv", "Privatliv"],
+];
+
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-10 mb-3 scroll-mt-4 text-lg font-semibold">
     {children}
@@ -30,12 +42,28 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 export default function Metode() {
   return (
-    <main id="main" className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-10">
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <div className="max-w-3xl">
       <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Metode og kilder</h1>
       <p className="mt-3 max-w-[60ch] text-base text-muted">
         Kommunespænd sammenligner de udgifter, der afhænger af, hvilken kommune man bor i. Alle tal kommer fra Danmarks Statistik, og de
         få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
       </p>
+
+      <nav aria-labelledby="h-toc" className="mt-6 max-w-[60ch] rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+        <h2 id="h-toc" className="text-sm font-semibold text-muted">
+          På denne side
+        </h2>
+        <ul className="mt-1 grid grid-cols-2 gap-x-4">
+          {TOC.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="space-y-3 text-base leading-relaxed [&_blockquote]:max-w-[60ch] [&_li]:max-w-[60ch] [&_p]:max-w-[60ch]">
         <H2 id="skat">Kommuneskat og kirkeskat</H2>
@@ -120,25 +148,28 @@ export default function Metode() {
         </p>
 
         <H2 id="satser">Faste satser, vi bruger</H2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div>
+          <table className="stack-sm w-full text-left text-sm">
             <thead>
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Sats</th>
                 <th scope="col" className="py-2 pr-2 text-right font-normal">Værdi</th>
-                <th scope="col" className="py-2 font-normal">Kilde, kontrolleret</th>
+                <th scope="col" className="py-2 pr-2 font-normal">Kilde</th>
+                <th scope="col" className="py-2 font-normal">Kontrolleret</th>
               </tr>
             </thead>
             <tbody>
               {CONSTANTS.map((c) => (
                 <tr key={c.id} className="border-t border-line align-top">
-                  <td className="py-2 pr-2">{c.label} ({c.year})</td>
-                  <td className="num py-2 pr-2 text-right whitespace-nowrap">{valueText(c)}</td>
-                  <td className="py-2">
+                  <td className="py-2 pr-2 font-semibold sm:font-normal">{c.label} ({c.year})</td>
+                  <td data-label="Værdi" className="num py-2 pr-2 whitespace-nowrap sm:text-right">{valueText(c)}</td>
+                  <td data-label="Kilde" className="py-2 pr-2">
                     <a href={c.source.url} className="underline" target="_blank" rel="noopener noreferrer">
                       {c.source.name}
                     </a>
-                    , {dateDa(c.verifiedOn)}
+                  </td>
+                  <td data-label="Kontrolleret" className="py-2 whitespace-nowrap">
+                    {dateDa(c.verifiedOn)}
                   </td>
                 </tr>
               ))}
@@ -158,15 +189,15 @@ export default function Metode() {
           </a>
           .
         </p>
-        <div className="overflow-x-auto" data-testid="manifest">
-          <table className="w-full text-left text-sm">
+        <div data-testid="manifest">
+          <table className="stack-sm w-full text-left text-sm">
             <thead>
               <tr className="text-muted">
                 <th scope="col" className="py-2 pr-2 font-normal">Tabel</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Periode</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Opdateret af DST</th>
                 <th scope="col" className="py-2 pr-2 font-normal">Hentet</th>
-                <th scope="col" className="py-2 text-right font-normal">Celler (heraf ..)</th>
+                <th scope="col" className="py-2 text-right font-normal whitespace-nowrap">Celler (heraf ..)</th>
               </tr>
             </thead>
             <tbody>
@@ -178,10 +209,10 @@ export default function Metode() {
                     </a>
                     <span className="block text-muted">{s.title}</span>
                   </td>
-                  <td className="py-2 pr-2">{s.period}</td>
-                  <td className="py-2 pr-2">{dateDa(s.updated)}</td>
-                  <td className="py-2 pr-2">{dateDa(s.fetchedAt)}</td>
-                  <td className="num py-2 text-right">
+                  <td data-label="Periode" className="py-2 pr-2">{s.period}</td>
+                  <td data-label="Opdateret af DST" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.updated)}</td>
+                  <td data-label="Hentet" className="py-2 pr-2 whitespace-nowrap">{dateDa(s.fetchedAt)}</td>
+                  <td data-label="Celler (heraf ..)" className="num py-2 whitespace-nowrap sm:text-right">
                     {s.cells} ({s.missing})
                   </td>
                 </tr>
@@ -212,6 +243,7 @@ export default function Metode() {
             Til sammenligningen
           </Link>
         </p>
+      </div>
       </div>
     </main>
   );

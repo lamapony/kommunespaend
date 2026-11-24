@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct } from "./helpers";
+import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct, sourceText } from "./helpers";
 
 // Live-data expectations are derived from data/statbank (the refreshed extract), never typed in, so the weekly
 // data refresh can update a rate without editing tests. Fixed arithmetic lives in tests/unit/model.test.ts.
@@ -72,7 +72,7 @@ test("lunch 0 is shown as included, not as a price or as missing", async ({ page
   test.skip(!b, "no kommune publishes vuggestue lunch as included (0) in this extract");
   await openPair(page, "101", b!);
   await fillHousehold(page, { pay: [], children: ["vuggestue"] });
-  await expect(page.locator(`[data-line="barn1-pasning"] [data-figure="RES88:${b}:F58"]`)).toHaveText("Indgår i taksten");
+  await expect(page.locator(`[data-line="barn1-pasning"] [data-figure="RES88:${b}:F58"]`)).toHaveText("inkl. frokost");
 });
 
 test("combobox works with the keyboard and swap keeps the URL in sync", async ({ page }) => {
@@ -95,7 +95,7 @@ test("combobox works with the keyboard and swap keeps the URL in sync", async ({
 test("rates are shown before any input, each with its source", async ({ page }) => {
   await openPair(page, "101", "147");
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(TAX["101"].KOM!));
-  await expect(page.getByTestId("block-skat").getByTestId("source")).toHaveText(`Kilde: Danmarks Statistik, PSKAT, ${RAW.PSKAT.period}.`);
+  await expect(page.getByTestId("block-skat").getByTestId("source")).toHaveText(sourceText("PSKAT"));
   await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
 });
 
@@ -170,7 +170,7 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await fillHousehold(page, { pay: ["500000"], church: [false], children: ["vuggestue"] });
     const line = page.locator('[data-line="barn1-pasning"]');
     await expect(line.locator("[data-computed]")).toHaveText([kr(CARE[a].F03!), kr(CARE[b].F03!)]);
-    await expect(line.locator(`[data-figure="RES88:${incl}:F58"]`)).toHaveText("Indgår i taksten");
+    await expect(line.locator(`[data-figure="RES88:${incl}:F58"]`)).toHaveText("inkl. frokost");
     await expect(line.locator(`[data-figure="RES88:${unpub}:F58"]`)).toHaveText("Ikke offentliggjort");
     await expect(line.getByTestId("bar-text")).toHaveCount(0);
     await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`);

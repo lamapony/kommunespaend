@@ -141,7 +141,8 @@ export const L35 = {
   caseUrl: "https://www.ft.dk/samling/20261/lovforslag/L35/index.htm",
   dataUrl: "https://oda.ft.dk/api/Sag(106031)",
   status: "Betænkning afgivet",
-  checkedOn: "2026-11-18",
+  // Re-read on 2026-11-20 (Sag statusid 19, Sagstrin unchanged since 2026-11-18).
+  checkedOn: "2026-11-20",
   steps: [
     { date: "2026-10-07", label: "Fremsat" },
     { date: "2026-10-20", label: "1. behandling, henvist til udvalg" },

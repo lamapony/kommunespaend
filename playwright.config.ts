@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Own port, never reuse: another local project may already serve something else on a common port.
-const PORT = 3417;
+// E2E_PORT overrides it when several checkouts run their suites at the same time.
+const PORT = Number(process.env.E2E_PORT) || 3417;
 
 export default defineConfig({
   testDir: "tests/e2e",

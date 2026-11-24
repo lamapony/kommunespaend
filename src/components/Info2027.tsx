@@ -2,6 +2,9 @@ import { L35, MINISTRY_SAVINGS } from "@/lib/constants";
 import { dateDa, kr } from "@/lib/format";
 import { SOURCES } from "@/lib/data";
 
+/** Date of a reading from the verified L 35 steps in constants.ts ("2." → 2. behandling). */
+const reading = (n: string) => L35.steps.find((s) => s.label.startsWith(`${n} behandling`))!.date;
+
 /** 2027 information only. No 2027 price is computed anywhere on the site. */
 export function Info2027() {
   return (
@@ -17,9 +20,9 @@ export function Info2027() {
       </p>
       <p className="mt-2 text-sm">
         Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
-        {dateDa("2026-11-24")} og 3. behandling {dateDa("2026-12-03")}.
+        {dateDa(reading("2."))} og 3. behandling {dateDa(reading("3."))}.
       </p>
-      <table className="mt-3 w-full max-w-sm text-left text-sm">
+      <table className="mt-3 w-full text-left text-sm">
         <caption className="mb-1 text-left text-sm font-semibold">Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</caption>
         <tbody>
           {MINISTRY_SAVINGS.rows.map((r) => (

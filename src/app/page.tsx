@@ -31,7 +31,7 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10 lg:pb-0">
+    <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mb-6 max-w-2xl sm:mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">
@@ -42,8 +42,14 @@ export default function Home() {
           Danmarks Statistik.
         </p>
       </div>
+      <noscript>
+        <p className="mb-6 max-w-2xl border-l-4 border-warn pl-3 text-sm text-warn">
+          Din browser kører ikke JavaScript. Du ser satser og takster for København og Frederiksberg, men kan ikke vælge andre kommuner
+          eller regne med jeres husstand. Se tallene for hver kommune på listen nederst.
+        </p>
+      </noscript>
       <Comparator />
-      <details className="group mt-12 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+      <details id="alle-kommuner" className="group mt-12 scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
           <span>Alle 98 kommuner: satser, takster og normering</span>
           <span className="shrink-0 text-sm font-normal underline">

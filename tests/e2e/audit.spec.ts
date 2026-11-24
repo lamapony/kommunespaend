@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { KOMMUNER, RAW, fillHousehold, nameOf, num, openPair } from "./helpers";
+import { KOMMUNER, RAW, fillHousehold, nameOf, num, openPair, sourceText } from "./helpers";
 
 const SLUGS: { code: string; slug: string }[] = JSON.parse(readFileSync(path.resolve(__dirname, "../../public/data/kommuner.json"), "utf8")).kommuner;
 
@@ -51,17 +51,17 @@ async function auditFigures(page: Page, allowedAreas: string[], label: string) {
     expect(BLOCK_TABLE[f.block!] ?? table, `${where}: block/table`).toBe(table);
     expect(f.source, `${where}: source line`).toBe(
       f.block === "block-grundskyld"
-        ? `Kilde: Danmarks Statistik, ${table}, ${RAW[table].period}. Samme promille som EJDSK2.`
+        ? sourceText(table, "Samme promille som EJDSK2.")
         : f.block === "block-normering" && f.source?.includes("Opgjort")
-          ? `Kilde: Danmarks Statistik, ${table}, ${RAW[table].period}. Opgjort i den kommune, hvor institutionen ligger.`
-          : `Kilde: Danmarks Statistik, ${table}, ${RAW[table].period}.`,
+          ? sourceText(table, "Opgjort i den kommune, hvor institutionen ligger.")
+          : sourceText(table),
     );
     if (raw === null) {
       expect(f.missing, `${where}: marked missing`).toBe(true);
       expect(MISSING_TEXTS, `${where}: missing text`).toContain(f.text);
       missing++;
     } else if (raw === 0 && (series === "F58" || series === "F59")) {
-      expect(f.text, where).toBe("Indgår i taksten");
+      expect(["Indgår i taksten", "inkl. frokost"], where).toContain(f.text);
       checked++;
     } else {
       expect(f.missing, where).toBe(false);
