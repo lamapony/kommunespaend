@@ -53,3 +53,16 @@ export const SOURCES = DATA.sources;
 
 export const byCode = (code: string | null | undefined): Area | undefined => KOMMUNER.find((k) => k.code === code);
 export const bySlug = (slug: string): Area | undefined => KOMMUNER.find((k) => k.slug === slug);
+
+/**
+ * The newest date Danmarks Statistik updated any of the tables (YYYY-MM-DD). Every page shows figures from these
+ * tables, so this is the date the page content last changed: the sitemap's lastmod. A table without a readable date
+ * is skipped; with none at all there is no date (never a made-up one).
+ */
+export function latestUpdate(sources: Record<string, Pick<Source, "updated">>): string | undefined {
+  const dates = Object.values(sources)
+    .map((s) => /^(\d{4}-\d{2}-\d{2})/.exec(s.updated ?? "")?.[1])
+    .filter((d): d is string => !!d)
+    .sort();
+  return dates.at(-1);
+}

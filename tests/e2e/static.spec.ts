@@ -13,6 +13,10 @@ test("out/ has the static pages and no server code", () => {
   expect(existsSync(path.join(out, "_worker.js"))).toBe(false);
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
   expect(sitemap.match(/<loc>/g)).toHaveLength(100);
+  // lastmod on every URL is the newest DST table update in the manifest, so a data refresh is seen by crawlers.
+  const manifest = JSON.parse(readFileSync(path.resolve(__dirname, "../../data/manifest.json"), "utf8"));
+  const newest = (manifest.sources as { updated: string }[]).map((s) => s.updated.slice(0, 10)).sort().at(-1);
+  expect(sitemap.match(new RegExp(`<lastmod>${newest}</lastmod>`, "g"))).toHaveLength(100);
   expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toContain("Disallow: /");
 });
 
