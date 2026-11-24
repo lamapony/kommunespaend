@@ -249,6 +249,14 @@ test("a pasted amount is read as a Danish amount or refused, never re-read as an
   await expect(k.first()).toHaveText(kr((BASE_500K * TAX["101"].KOM!) / 100));
   await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
 
+  // The Danish whole-kroner mark and the currency in front, as on a payslip: the same 500.000 kr., no message.
+  await pay.fill("kr. 500.000,-");
+  await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
+  await expect(k.first()).toHaveText(kr((BASE_500K * TAX["101"].KOM!) / 100));
+  await pay.blur();
+  await expect(pay).toHaveValue("500.000");
+  await expect(pay).not.toHaveAttribute("aria-invalid", "true");
+
   // Negative salary: flagged, left out, kept as typed.
   await pay.fill("-50.000");
   await pay.blur();

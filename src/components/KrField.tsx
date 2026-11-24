@@ -4,7 +4,8 @@ import { groupKr, krInvalidShown } from "@/lib/format";
 
 /** Shown under a kroner field whose text is not a Danish amount. The amount is then left out, never re-read. */
 export function krInvalidText(value: string, example: string) {
-  const negative = /[-−]/.test(value);
+  // A minus in front (after an optional "kr."/"DKK") is a negative amount; a dash elsewhere is just unreadable.
+  const negative = /^\s*(kr\.?|dkk)?\s*[-−]/i.test(value);
   return `${negative ? "Beløbet kan ikke være negativt." : "Det kan ikke læses som et beløb."} Skriv fx\u00a0${example}. Det er ikke regnet med.`;
 }
 
