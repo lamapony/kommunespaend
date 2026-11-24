@@ -115,3 +115,22 @@ test("unknown path shows the Danish 404", async ({ page }) => {
   await expect(page).toHaveTitle("Siden findes ikke | Kommunespænd");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Adressen findes ikke/);
 });
+
+test("the 404 link to the list of 98 lands on the open list, and so does a direct /#alle-kommuner", async ({ page }) => {
+  await page.goto("/findes-ikke");
+  await page.getByRole("link", { name: "Find en kommune på listen over alle 98" }).click();
+  await expect(page).toHaveURL(/\/#alle-kommuner$/);
+  const list = page.locator("details#alle-kommuner");
+  await expect(list).toHaveAttribute("open", "");
+  // The first kommune is on screen without another tap on "Vis".
+  await expect(list.getByRole("link").first()).toBeInViewport();
+
+  await page.goto("/");
+  await expect(list).not.toHaveAttribute("open", "");
+  await page.goto("/#alle-kommuner");
+  await expect(list).toHaveAttribute("open", "");
+  await expect(list.getByRole("link").first()).toBeInViewport();
+  // Still a normal disclosure: the summary closes it again.
+  await list.locator("summary").click();
+  await expect(list).not.toHaveAttribute("open", "");
+});
