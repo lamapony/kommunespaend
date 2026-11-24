@@ -72,6 +72,30 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("every kommune page has a JSON-LD breadcrumb that matches the visible one and the canonical URL", async ({ page }) => {
+  // Static HTML of all 98 pages: the breadcrumb must be in the served file, not added by client script.
+  const names = new Set<string>();
+  for (const f of readdirSync(path.join(out, "kommune")).filter((x) => x.endsWith(".html"))) {
+    const html = readFileSync(path.join(out, "kommune", f), "utf8");
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)![1];
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const crumbs = blocks.filter((b) => b["@type"] === "BreadcrumbList");
+    expect(crumbs, f).toHaveLength(1);
+    const items = crumbs[0].itemListElement;
+    expect(items.map((i: { position: number }) => i.position), f).toEqual([1, 2]);
+    expect(items[0].item, f).toBe("https://kommunespaend.pages.dev/");
+    expect(items[1].item, f).toBe(canonical);
+    expect(KOMMUNER.some((k) => k.name === items[1].name), f).toBe(true);
+    expect(html, f).toContain(`aria-label="Brødkrumme"`);
+    names.add(items[1].name);
+  }
+  expect(names.size).toBe(98);
+  await page.goto("/kommune/koebenhavn");
+  const nav = page.getByRole("navigation", { name: "Brødkrumme" });
+  await expect(nav.getByRole("link", { name: "Sammenlign kommuner" })).toHaveAttribute("href", "/");
+  await expect(nav).toContainText("København");
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");

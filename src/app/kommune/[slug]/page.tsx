@@ -6,7 +6,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
-import { openGraph } from "@/lib/site";
+import { SITE_URL, openGraph } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -143,12 +143,25 @@ const RATIO_ROWS: Row[] = [
   { label: "Daginstitution 3-5 år", table: "BOERN8", series: "3", get: (a) => a.ratio["3"], format: "ratio", missing: NOT_PUBLISHED, care: "F50" },
 ];
 
+/** Same trail as the visible breadcrumb, so search results can show it instead of the bare URL. */
+function breadcrumbLd(k: Area) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Sammenlign kommuner", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: k.name, item: `${SITE_URL}/kommune/${k.slug}` },
+    ],
+  };
+}
+
 export default async function KommunePage({ params }: Props) {
   const k = bySlug((await params).slug);
   if (!k) notFound();
   const other = k.code === "101" ? "147" : "101";
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(k)).replace(/</g, "\\u003c") }} />
       <div className="max-w-3xl">
       <nav aria-label="Brødkrumme" className="mb-3 text-sm text-muted">
         <Link href="/" className="inline-flex min-h-11 items-center underline">
