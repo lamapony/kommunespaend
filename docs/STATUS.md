@@ -34,6 +34,7 @@ _Last updated: 2026-11-20 (redesign round 1, track ks-redesign-r1, PR #5; earlie
 | Personfradrag 2026 | `https://svmn.dk/tal-og-metode/satser/regulering-af-beloebsgraenser/beloebsgraenser-i-skattelovgivningen-der-reguleres-efter-personskattelovens-20-2025-2026` | 200 | PSL § 10: 39.350 / 51.600 / 54.100 kr. |
 | Grundskyld base 80 % | `https://info.skat.dk/data.aspx?oid=2395756` (C.H.4.3.4.1) | 200 | ESL § 17, stk. 2: 80 pct. of the previous year's grundværdi |
 | Grundskyld cap | `https://info.skat.dk/data.aspx?oid=2395822` (C.H.4.6.2) | 200 | lowest of full grundskyld and last year + 4,75 % (not modelled) |
+| Grundværdi lookup (2026-11-23) | `https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/` | 403 to curl, 200 in a browser | public map, no login: "Søg på adresse, eller zoom ind og klik på en ejendom." and "Skift i menuen for at se grundværdier i stedet." Linked from the grundværdi hint and /metode, no figure taken |
 
 ### L 35 (2026-27), verified status on 2026-11-18
 Folketingets open data (Sag 106031, `opdateringsdato` 2026-11-18T10:44): **status "Betænkning afgivet"**. Steps:

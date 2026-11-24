@@ -6,6 +6,7 @@ import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data"
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
+import { GRUNDVAERDI_LOOKUP } from "@/lib/constants";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
 import { SourceLine } from "./SourceLine";
@@ -240,8 +241,14 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             <label htmlFor="land" className="block text-sm font-semibold">
               Grundværdi <span className="font-normal text-muted">(valgfri)</span>
             </label>
+            {/* The sum is for a new buyer, who has no ejendomsvurdering of their own yet: say where any address's
+                grundværdi is public. New tab, so the household typed here stays. */}
             <p id="land-hint" className="text-sm text-muted">
-              Står på din ejendomsvurdering. Bruges kun til grundskyld.
+              Står på ejendomsvurderingen. Skal I købe, så søg adressen på{" "}
+              <a href={GRUNDVAERDI_LOOKUP.url} className="underline" target="_blank" rel="noopener noreferrer" data-testid="land-lookup">
+                Vurderingsportalen
+              </a>{" "}
+              og skift kortet til grundværdi. Bruges kun til grundskyld.
             </p>
             <KrField id="land" describedBy="land-hint" placeholder="fx 1.500.000" value={land} onChange={setLand} touched={touched[2]} setTouched={touch(2)} />
           </div>

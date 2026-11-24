@@ -130,6 +130,18 @@ export const GRUNDSKYLD_CAP_SOURCE = {
 };
 
 /**
+ * Where a buyer finds the grundværdi of a home they do not own yet (no number, only a pointer). Read on 2026-11-23 in
+ * a browser (the site answers HTTP 403 to plain fetches): "Søg på adresse, eller zoom ind og klik på en ejendom." and
+ * "Værdien, der vises på en ejendom, er ejendomsværdien fra den nyeste vurdering. Skift i menuen for at se grundværdier
+ * i stedet." No login needed for the map.
+ */
+export const GRUNDVAERDI_LOOKUP = {
+  name: "Vurderingsstyrelsen: Se din offentlige ejendomsvurdering (Vurderingsportalen)",
+  url: "https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/",
+  verifiedOn: "2026-11-23",
+};
+
+/**
  * 2027 information only. Nothing here is used in a calculation. Status read from Folketingets open data API
  * (oda.ft.dk, Sag 106031 and its Sagstrin) because ft.dk itself answered HTTP 403 to automated requests.
  */
