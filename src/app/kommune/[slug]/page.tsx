@@ -42,9 +42,10 @@ function rankText(value: Cell, all: Cell[]) {
 
 const diffText = (r: Row, d: number) => {
   const n = (x: number, f: number) => Math.abs(x).toLocaleString("da-DK", { minimumFractionDigits: f, maximumFractionDigits: f });
-  const amount =
-    r.format === "pct" ? `${n(d, 2)} procentpoint` : r.format === "promille" ? `${n(d, 2)} promillepoint` : r.format === "ratio" ? `${n(d, 1)}` : kr(Math.abs(d));
   if (Math.abs(d) < 1e-9) return "som hele landet";
+  // Normering: "over" alone does not say whether more is better, so name the unit and the direction.
+  if (r.format === "ratio") return `${n(d, 1)} ${d < 0 ? "færre" : "flere"} børn pr. voksen end hele landet`;
+  const amount = r.format === "pct" ? `${n(d, 2)} procentpoint` : r.format === "promille" ? `${n(d, 2)} promillepoint` : kr(Math.abs(d));
   return `${amount} ${d < 0 ? "under" : "over"} hele landet`;
 };
 

@@ -72,6 +72,36 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page: each normering row says in words whether there are more or fewer children per adult than the country", async ({ page }) => {
+  const one = (n: number) => new Intl.NumberFormat("da-DK", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(n));
+  // Kommuner with both directions and an equal row, picked from the extract so a refresh does not need a test edit.
+  const nat = RAW.BOERN8.data["000"];
+  const series = ["1", "2", "3"] as const;
+  // The page shows "Findes ikke i kommunen" instead of a comparison for a published 0,0 where RES88 has no such care.
+  const careOf = { "1": "F47", "2": "F03", "3": "F50" } as const;
+  const hasCare = (code: string, s: (typeof series)[number]) => !(RAW.BOERN8.data[code][s] === 0 && RAW.RES88.data[code][careOf[s]] === null);
+  const picks = new Set<string>();
+  for (const want of [(d: number) => d < 0, (d: number) => d > 0, (d: number) => d === 0]) {
+    const k = KOMMUNER.find((a) => series.some((s) => RAW.BOERN8.data[a.code][s] !== null && nat[s] !== null && hasCare(a.code, s) && want(Math.round((RAW.BOERN8.data[a.code][s]! - nat[s]!) * 10))));
+    if (k) picks.add(k.code);
+  }
+  expect(picks.size).toBeGreaterThan(0);
+  const client = JSON.parse(readFileSync(path.resolve(__dirname, "../../public/data/kommuner.json"), "utf8")) as { kommuner: { code: string; slug: string }[] };
+  for (const code of picks) {
+    await page.goto(`/kommune/${client.kommuner.find((a) => a.code === code)!.slug}`);
+    const block = page.getByTestId("block-normering");
+    await expect(block).not.toContainText("over hele landet");
+    await expect(block).not.toContainText("under hele landet");
+    for (const s of series) {
+      const v = RAW.BOERN8.data[code][s];
+      const n = nat[s];
+      if (v === null || n === null || !hasCare(code, s)) continue;
+      const d = Math.round((v - n) * 10) / 10;
+      await expect(block).toContainText(d === 0 ? "som hele landet" : `${one(d)} ${d < 0 ? "færre" : "flere"} børn pr. voksen end hele landet`);
+    }
+  }
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
