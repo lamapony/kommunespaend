@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- A switch that changes what a field means ("Avanceret": løn før skat vs skattepligtig indkomst) never re-reads what
+  was typed as the other quantity: each meaning keeps its own value, and a short line says the other one is kept.

@@ -284,3 +284,36 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("ticking Avanceret never re-reads a typed pay as taxable income, and unticking brings the pay back", async ({ page }) => {
+  // docs/MODEL.md, case 3: 400.000 kr. taxable minus personfradrag 54.100 kr. = 345.900 kr.
+  const BASE_400K_TAXABLE = 345_900;
+  const gap = (base: number) => Math.round(Math.abs((base * (TAX["101"].KOM! - TAX["147"].KOM!)) / 100));
+  await openPair(page, "101", "147");
+  await fillHousehold(page, { pay: ["500000"], church: [false] });
+  const diff = page.getByTestId("total-diff");
+  await expect(diff).toHaveText(kr(gap(BASE_500K)));
+  const advanced = page.getByLabel(/Avanceret/);
+  const kept = page.getByTestId("income-kept");
+  await expect(kept).toHaveCount(0);
+
+  // The pay is not carried over as taxable income: the field is empty and no total is computed from it.
+  await advanced.check();
+  const taxable = page.getByLabel("Voksen 1: skattepligtig indkomst om året");
+  await expect(taxable).toHaveValue("");
+  await expect(diff).toHaveCount(0);
+  await expect(kept).toHaveText(/Lønnen, du skrev, er gemt/);
+  await expect(advanced).toHaveAttribute("aria-describedby", "income-kept");
+
+  await taxable.fill("400000");
+  await expect(diff).toHaveText(kr(gap(BASE_400K_TAXABLE)));
+
+  // Unticking brings the typed pay back unchanged, and ticking again the typed taxable income.
+  await advanced.uncheck();
+  await expect(page.getByLabel("Voksen 1: løn før skat om året")).toHaveValue("500.000");
+  await expect(diff).toHaveText(kr(gap(BASE_500K)));
+  await expect(kept).toHaveText(/Den skattepligtige indkomst, du skrev, er gemt/);
+  await advanced.check();
+  await expect(taxable).toHaveValue("400.000");
+  await expect(diff).toHaveText(kr(gap(BASE_400K_TAXABLE)));
+});

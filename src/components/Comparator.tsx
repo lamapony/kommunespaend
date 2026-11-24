@@ -12,6 +12,8 @@ import { SourceLine } from "./SourceLine";
 import { Info2027 } from "./Info2027";
 import { KrField } from "./KrField";
 
+type IncomeKind = Household["incomeKind"];
+
 const OPTIONS = KOMMUNER.map((k) => ({ code: k.code, name: k.name }));
 const MAX_CHILDREN = 4;
 
@@ -19,14 +21,20 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   const [codeA, setCodeA] = useState<string>(initialA);
   const [codeB, setCodeB] = useState<string>(initialB);
   const [adults, setAdults] = useState<1 | 2>(1);
-  const [incomes, setIncomes] = useState(["", ""]);
   const [church, setChurch] = useState([false, false]);
   const [advanced, setAdvanced] = useState(false);
+  // One set of income fields per kind. Ticking "Avanceret" never re-reads a typed pay as taxable income (or back):
+  // each kind keeps what was typed in it, and the other set comes back when the box is unticked again.
+  const kind: IncomeKind = advanced ? "taxable" : "gross";
+  const [incomeByKind, setIncomeByKind] = useState<Record<IncomeKind, string[]>>({ gross: ["", ""], taxable: ["", ""] });
+  const incomes = incomeByKind[kind];
+  const setIncome = (i: number, v: string) => setIncomeByKind((s) => ({ ...s, [kind]: s[kind].map((x, j) => (j === i ? v : x)) }));
+  const otherKindTyped = incomeByKind[advanced ? "gross" : "taxable"].slice(0, adults).some((v) => v.trim() !== "");
   const [children, setChildren] = useState<CareType[]>([]);
   const [land, setLand] = useState("");
-  // Per kroner field (income 1, income 2, land): has it been left or pasted into? Only then is bad input flagged.
-  const [touched, setTouched] = useState([false, false, false]);
-  const touch = (i: number) => (t: boolean) => setTouched((xs) => xs.map((x, j) => (j === i ? t : x)));
+  // Per kroner field ("gross-0", "taxable-1", "land"): has it been left or pasted into? Only then is bad input flagged.
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const touch = (key: string) => (t: boolean) => setTouched((s) => ({ ...s, [key]: t }));
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
   useEffect(() => {
@@ -56,8 +64,8 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   const result = useMemo(() => compare(A, B, household), [A, B, household]);
   // Kroner fields whose text is not an amount: left out of the sum and named in the total panel.
   const invalidFields = [
-    ...incomes.slice(0, adults).map((v, i) => ({ v, t: touched[i], name: `Voksen ${i + 1}: ${advanced ? "indkomsten" : "lønnen"}` })),
-    { v: land, t: touched[2], name: "Grundværdien" },
+    ...incomes.slice(0, adults).map((v, i) => ({ v, t: !!touched[`${kind}-${i}`], name: `Voksen ${i + 1}: ${advanced ? "indkomsten" : "lønnen"}` })),
+    { v: land, t: !!touched.land, name: "Grundværdien" },
   ]
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
@@ -121,9 +129,9 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                   id={`income-${i}`}
                   placeholder={advanced ? "fx 380.000" : "fx 480.000"}
                   value={incomes[i]}
-                  onChange={(v) => setIncomes((xs) => xs.map((x, j) => (j === i ? v : x)))}
-                  touched={touched[i]}
-                  setTouched={touch(i)}
+                  onChange={(v) => setIncome(i, v)}
+                  touched={!!touched[`${kind}-${i}`]}
+                  setTouched={touch(`${kind}-${i}`)}
                 />
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input
@@ -136,12 +144,27 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 </label>
               </div>
             ))}
-            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-muted">
-              <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--ka)]" />
-              <span>
-                <span className="font-semibold text-ink">Avanceret:</span> skriv skattepligtig indkomst (fx fra årsopgørelsen) i stedet for løn
-              </span>
-            </label>
+            <div>
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={advanced}
+                  onChange={(e) => setAdvanced(e.target.checked)}
+                  aria-describedby={otherKindTyped ? "income-kept" : undefined}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--ka)]"
+                />
+                <span>
+                  <span className="font-semibold text-ink">Avanceret:</span> skriv skattepligtig indkomst (fx fra årsopgørelsen) i stedet for løn
+                </span>
+              </label>
+              {otherKindTyped && (
+                <p id="income-kept" data-testid="income-kept" className="mt-1 pl-8 text-sm text-muted">
+                  {advanced
+                    ? "Lønnen, du skrev, er gemt. Den bruges igen, når du fjerner fluebenet."
+                    : "Den skattepligtige indkomst, du skrev, er gemt. Den bruges igen, når du sætter fluebenet."}
+                </p>
+              )}
+            </div>
           </div>
 
           <fieldset className="mt-6">
@@ -197,7 +220,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             <p id="land-hint" className="text-sm text-muted">
               Står på din ejendomsvurdering. Bruges kun til grundskyld.
             </p>
-            <KrField id="land" describedBy="land-hint" placeholder="fx 1.500.000" value={land} onChange={setLand} touched={touched[2]} setTouched={touch(2)} />
+            <KrField id="land" describedBy="land-hint" placeholder="fx 1.500.000" value={land} onChange={setLand} touched={!!touched.land} setTouched={touch("land")} />
           </div>
         </section>
       </form>
