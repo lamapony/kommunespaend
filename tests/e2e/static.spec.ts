@@ -81,6 +81,28 @@ test("method page prints the manifest, licence and constants", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Kendte begrænsninger" })).toBeVisible();
 });
 
+test("method page: the jump list sits in the first screen and reaches every section in one tap", async ({ page }) => {
+  await page.goto("/metode");
+  const toc = page.getByRole("navigation", { name: "På denne side" });
+  const links = toc.getByRole("link");
+  // One link per section heading, same order, same words.
+  const headings = await page.locator("main h2[id]:not(#toc-heading)").evaluateAll((hs) => hs.map((h) => ({ id: h.id, text: h.textContent })));
+  expect(headings.length).toBeGreaterThan(5);
+  expect(await links.evaluateAll((as) => as.map((a) => ({ id: a.getAttribute("href")!.slice(1), text: a.textContent })))).toEqual(headings);
+  // Whole list visible without scrolling at 375 x 800, every link a full tap target.
+  const vh = page.viewportSize()!.height;
+  for (const l of await links.all()) {
+    const box = (await l.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(vh);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+  }
+  // The last section is one tap away.
+  await toc.getByRole("link", { name: "Privatliv" }).click();
+  await expect(page).toHaveURL(/\/metode#privatliv$/);
+  await expect(page.getByRole("heading", { name: "Privatliv" })).toBeInViewport();
+});
+
 test("unknown path shows the Danish 404", async ({ page }) => {
   const res = await page.goto("/findes-ikke");
   expect(res!.status()).toBe(404);
