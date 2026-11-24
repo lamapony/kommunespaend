@@ -1,6 +1,6 @@
 "use client";
 
-import { groupKr, krInvalidShown } from "@/lib/format";
+import { groupKr, krInvalidShown, parseKrInput } from "@/lib/format";
 
 /** Shown under a kroner field whose text is not a Danish amount. The amount is then left out, never re-read. */
 export function krInvalidText(value: string, example: string) {
@@ -12,6 +12,9 @@ export function krInvalidText(value: string, example: string) {
 /**
  * A kroner input. `touched` turns on after blur or paste; see krInvalidShown for when the message shows. Valid amounts are regrouped on blur ("520000" → "520.000"); invalid text stays as typed and gets
  * an amber message, with aria-invalid and aria-describedby, until it is fixed.
+ * Enter is the reader saying "done": the text is regrouped and checked at once. An amount hands over to `onEnter`
+ * (the next field or the answer). Unreadable text shows its message and keeps focus, so it can be fixed; an empty
+ * field keeps focus too, since there is nothing to show yet.
  */
 export function KrField({
   id,
@@ -21,6 +24,8 @@ export function KrField({
   describedBy,
   touched,
   setTouched,
+  onEnter,
+  enterKeyHint = "done",
 }: {
   id: string;
   value: string;
@@ -29,6 +34,8 @@ export function KrField({
   describedBy?: string;
   touched: boolean;
   setTouched: (t: boolean) => void;
+  onEnter?: () => void;
+  enterKeyHint?: "done" | "next";
 }) {
   const invalid = krInvalidShown(value, touched);
   const errId = `${id}-error`;
@@ -44,7 +51,15 @@ export function KrField({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          enterKeyHint={enterKeyHint}
           onPaste={() => setTouched(true)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !onEnter) return;
+            e.preventDefault();
+            setTouched(true);
+            onChange(groupKr(e.currentTarget.value));
+            if (parseKrInput(e.currentTarget.value).kind === "ok") onEnter();
+          }}
           onBlur={(e) => {
             setTouched(true);
             onChange(groupKr(e.target.value));
