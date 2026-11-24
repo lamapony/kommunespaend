@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
-import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
+import { barScale, CARE_TYPES, compare, lunchFor, ratioGap, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED, ratio } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -775,6 +775,17 @@ export function RatioCell({ area, code, care }: { area: Area; code: "1" | "2" | 
   return <Fig table="BOERN8" area={area.code} series={code} value={v} format="ratio" missing={NOT_PUBLISHED} />;
 }
 
+/** The normering verdict in words: which kommune has fewer children per adult, and by how many. */
+function RatioGapText({ a, b, code }: { a: Area; b: Area; code: "1" | "2" | "3" }) {
+  const g = ratioGap(a.ratio[code], b.ratio[code]);
+  if (!g) return null;
+  return (
+    <p className="mt-1 text-sm text-muted" data-testid="ratio-gap">
+      {g.fewer === null ? "Samme normering i begge kommuner" : `${(g.fewer === "a" ? a : b).name} har ${ratio(g.gap)} færre børn pr. voksen`}
+    </p>
+  );
+}
+
 function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const zeros = RATIO_ROWS.flatMap((r) => [A, B].filter((x) => x.ratio[r.code] === 0).map((x) => x.care[r.care]));
   const anyZero = zeros.length > 0;
@@ -783,7 +794,9 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
     <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
       <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
       {RATIO_ROWS.map((r) => (
-        <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />} />
+        <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />}>
+          <RatioGapText a={A} b={B} code={r.code} />
+        </PairRow>
       ))}
       {anyZero && (
         <p className="mt-3 text-sm text-muted">

@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, rankOf, ratioGap, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -209,6 +209,24 @@ describe("rankOf", () => {
     const lowest = Math.min(...kom.filter((v): v is number => v !== null));
     const first = KOMMUNER.filter((k) => k.tax.KOM === lowest);
     for (const k of first) expect(rankOf(k.tax.KOM, kom)).toEqual({ rank: 1, of: 98, tied: first.length > 1 });
+  });
+});
+
+describe("ratioGap (normering, children per adult)", () => {
+  it("names the side with fewer children per adult, on the published one decimal", () => {
+    expect(ratioGap(2.0, 2.4)).toEqual({ fewer: "a", gap: 0.4 });
+    expect(ratioGap(3.0, 2.9)).toEqual({ fewer: "b", gap: 0.1 });
+    // Float noise from the source never shows: 2.9 - 2.8 is 0.10000000000000009 in floats.
+    expect(ratioGap(2.8, 2.9)!.gap).toBe(0.1);
+  });
+  it("equal published values are the same normering", () => {
+    expect(ratioGap(5.9, 5.9)).toEqual({ fewer: null, gap: 0 });
+  });
+  it("never compares a missing or 0,0 cell", () => {
+    expect(ratioGap(null, 2.9)).toBeNull();
+    expect(ratioGap(2.9, null)).toBeNull();
+    expect(ratioGap(0, 2.9)).toBeNull();
+    expect(ratioGap(2.9, 0)).toBeNull();
   });
 });
 
