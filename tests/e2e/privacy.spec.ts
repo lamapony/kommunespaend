@@ -51,3 +51,11 @@ test("CSP is 'self' only and no request goes to a third-party origin on any page
   await page.goto("/findes-ikke");
   expect(foreign).toEqual([]);
 });
+
+test("every page type tells the browser to stay on https for a year, this host only", async ({ page }) => {
+  for (const path of ["/", "/kommune/koebenhavn", "/metode", "/findes-ikke"]) {
+    const res = await page.goto(path);
+    const hsts = res!.headers()["strict-transport-security"];
+    expect(hsts, path).toBe("max-age=31536000");
+  }
+});
