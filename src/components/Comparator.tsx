@@ -864,7 +864,12 @@ function CareBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
           {anyMissing && <>&quot;{MISSING_CARE}&quot; er Danmarks Statistiks angivelse af, at pasningstypen ikke findes. </>}
         </p>
       )}
-      <p className="mt-2 text-sm text-muted">Kommunale og selvejende tilbud. Private institutioner er ikke med.</p>
+      <p className="mt-2 text-sm text-muted">
+        Kommunale og selvejende tilbud. Private institutioner er ikke med.{" "}
+        <Link href="/metode#pasning" className="underline">
+          Mere om pasning
+        </Link>
+      </p>
       <SourceLine source={SOURCES.RES88} />
     </Block>
   );
@@ -916,7 +921,12 @@ function RatioBlock({ A, B }: { A: Area; B: Area }) {
   const allNoCare = zeros.every((c) => c === null);
   return (
     <Block id="h-normering" title="Normering: børn pr. voksen" testid="block-normering" A={A} B={B}>
-      <p className="mb-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.</p>
+      <p className="mb-3 text-sm text-muted">
+        Et lavere tal betyder flere voksne pr. barn. Indgår ikke i summen.{" "}
+        <Link href="/metode#normering" className="underline">
+          Mere om normering
+        </Link>
+      </p>
       {RATIO_ROWS.map((r) => (
         <PairRow key={r.code} label={r.label} A={A} B={B} a={<RatioCell area={A} code={r.code} care={r.care} />} b={<RatioCell area={B} code={r.code} care={r.care} />} />
       ))}

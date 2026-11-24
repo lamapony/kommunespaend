@@ -284,3 +284,23 @@ test("neither kommune publishes the lunch rate: takst only, plural wording", asy
   await expect(line.getByTestId("line-excluded")).toHaveText(`Kun taksten sammenlignes, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
   await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: kun taksten er med, fordi frokosttaksterne for ${nameOf(a!)} og ${nameOf(b!)} ikke er offentliggjort.`);
 });
+
+test("every comparator block with figures links to its own section of the method page", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const blocks: [string, string][] = [
+    ["block-skat", "skat"],
+    ["block-pasning", "pasning"],
+    ["block-grundskyld", "grundskyld"],
+    ["block-normering", "normering"],
+  ];
+  for (const [testid, section] of blocks) {
+    const links = page.getByTestId(testid).locator('a[href^="/metode#"]');
+    await expect(links, testid).toHaveCount(1);
+    await expect(links).toHaveAttribute("href", `/metode#${section}`);
+  }
+  // The anchors exist, and following the care link lands on the section that explains lunch and missing care types.
+  await page.getByTestId("block-pasning").getByRole("link", { name: "Mere om pasning" }).click();
+  await expect(page).toHaveURL(/\/metode#pasning$/);
+  for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Pasning", exact: true })).toBeInViewport();
+});
