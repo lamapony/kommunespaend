@@ -67,6 +67,10 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(kom));
   await expect(page.locator(`[data-rank="${rank}/98"]`).first()).toBeVisible();
   for (const t of ["PSKAT", "RES88", "BOERN8"]) await expect(page.getByTestId("source").filter({ hasText: t })).toHaveCount(1);
+  // The 2026 takster sit next to the 2027 bill note, which says it is a bill and carries its own source line.
+  const info = page.getByTestId("block-2027");
+  await expect(info).toContainText("er et lovforslag, ikke en vedtaget lov");
+  await expect(info.getByTestId("source")).toContainText("Folketingets åbne data");
   await page.getByRole("link", { name: "Sammenlign København", exact: true }).click();
   await expect(page).toHaveURL(/\/\?a=101&b=147$/);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
