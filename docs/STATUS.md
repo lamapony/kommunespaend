@@ -112,3 +112,10 @@ Design loop (changed elements only, strict-designer critic): round 1 7/10, round
 scale, so a lone small difference fills half the track (the amount is always written next to it).
 Tests: lint 0, typecheck 0, data:check ok, unit 79 passed, build 105 pages, e2e 33 passed (audit: 30 pairs incl.
 563/510, 693 figures, 25 missing cells, 0 mismatches; every bar width matches its stated amount).
+
+## HSTS before launch (2026-11-24)
+`public/_headers` sends `Strict-Transport-Security: max-age=31536000` on every path. Cloudflare Pages adds no HSTS by
+itself (it is a zone setting, off by default), so a custom domain would have served the first visit over http
+unprotected. No `includeSubDomains` and no `preload` until the real domain and its subdomains are decided: both are
+hard to undo. If HSTS is later switched on in the Cloudflare zone, keep one source (this file or the zone).
+e2e checks the header on `/`, a kommune page, `/metode` and the 404.
