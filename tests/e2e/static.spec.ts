@@ -72,6 +72,18 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page snippet: the kommuneskat and rank the page shows, also in the share preview", async ({ page }) => {
+  await page.goto("/kommune/aarhus");
+  const fig = (await page.locator('[data-figure="PSKAT:751:KOM"]').textContent())!.replace(/\s/g, " ");
+  expect(fig).toBe(pct(RAW.PSKAT.data["751"].KOM!));
+  const rank = (await page.getByTestId("block-skat").locator("[data-rank]").first().textContent())!;
+  for (const sel of ['meta[name="description"]', 'meta[property="og:description"]']) {
+    const d = (await page.locator(sel).getAttribute("content"))!.replace(/\s/g, " ");
+    expect(d).toContain(`kommuneskat ${RAW.PSKAT.period} er ${fig}`);
+    expect(d).toContain(rank);
+  }
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
