@@ -101,3 +101,38 @@ test("reflow at 320 px", async ({ page }) => {
   await fillHousehold(page, { children: ["boernehave"], land: "900000" });
   await noHorizontalScroll(page);
 });
+
+test("adding and removing children keeps keyboard focus on the form, never on the page body", async ({ page }) => {
+  await page.goto("/");
+  const focused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent?.trim() || document.activeElement?.tagName);
+  const add = page.getByRole("button", { name: "Tilføj barn" });
+
+  // Each new child: focus moves to its care type, the next choice to make.
+  for (let n = 1; n <= 4; n++) {
+    await add.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel(`Barn ${n}`, { exact: true })).toBeFocused();
+  }
+  // The add button is gone at four children, and focus did not fall back to <body>.
+  await expect(add).toHaveCount(0);
+  expect(await focused()).toBe("child-3");
+
+  // Remove a middle child: the child now in that place gets focus (not a remove button that a second Enter would use).
+  await page.getByLabel("Barn 2", { exact: true }).selectOption("sfo");
+  await page.getByLabel("Barn 3", { exact: true }).selectOption("boernehave");
+  await page.getByRole("button", { name: "Fjern barn 2" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Barn 2", { exact: true })).toBeFocused();
+  await expect(page.getByLabel("Barn 2", { exact: true })).toHaveValue("boernehave");
+
+  // Remove the last child: the one above gets focus.
+  await page.getByRole("button", { name: "Fjern barn 3" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Barn 2", { exact: true })).toBeFocused();
+
+  // Remove every child: focus goes to the add button.
+  await page.getByRole("button", { name: "Fjern barn 2" }).click();
+  await page.getByRole("button", { name: "Fjern barn 1" }).click();
+  await expect(page.getByRole("button", { name: "Tilføj barn" })).toBeFocused();
+  await expect(page.getByText("Ingen børn tilføjet.")).toBeVisible();
+});
