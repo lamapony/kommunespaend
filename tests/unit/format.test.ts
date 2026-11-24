@@ -1,7 +1,7 @@
 // The kroner parser must read the whole input as a Danish amount, or refuse it. It must never calculate from a
 // different number than the one typed (review of #1: "500.000,00 kr." became 50.000.000, "-50.000" became positive).
 import { describe, expect, it } from "vitest";
-import { groupKr, krInvalidShown, parseKr, parseKrInput } from "@/lib/format";
+import { groupKr, krInvalidShown, monthlyText, parseKr, parseKrInput } from "@/lib/format";
 
 describe("parseKr", () => {
   it.each([
@@ -57,5 +57,20 @@ describe("krInvalidShown", () => {
   });
   it("never flags a valid or empty field", () => {
     for (const t of ["", "500.000", "500.000,00 kr."]) expect(krInvalidShown(t, true), t).toBe(false);
+  });
+});
+
+describe("monthlyText", () => {
+  it("divides the shown yearly kroner by 12 and rounds to whole kroner", () => {
+    expect(monthlyText(3488)).toBe("Det er i snit 291 kr. om måneden.");
+    expect(monthlyText(-3488)).toBe("Det er i snit 291 kr. om måneden.");
+    expect(monthlyText(12_000)).toBe("Det er i snit 1.000 kr. om måneden.");
+    // From the whole kroner on screen: 17,5 is shown as 18 kr., and 18 / 12 = 1,5 rounds to 2.
+    expect(monthlyText(17.5)).toBe("Det er i snit 2 kr. om måneden.");
+  });
+
+  it("never says 0 kr. a month for a small yearly difference", () => {
+    expect(monthlyText(5)).toBe("Det er under 1 kr. om måneden.");
+    expect(monthlyText(6)).toBe("Det er i snit 1 kr. om måneden.");
   });
 });
