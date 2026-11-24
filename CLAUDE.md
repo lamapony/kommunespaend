@@ -34,3 +34,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
 - Round reference: ONS Design System rules (docs/redesign/REFERENCE.md); rules only, never its look.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- Sharing copies a link with the two kommune codes only, and the note under the button says so in words (no pay,
+  children or land value). Labels and notes swap in place, so a tap never moves the panel.
