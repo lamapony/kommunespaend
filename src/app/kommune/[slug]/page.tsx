@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
-import { rankOf } from "@/lib/model";
+import { kommuneDescription, rankText } from "@/lib/snippet";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
 import { openGraph } from "@/lib/site";
 
@@ -20,25 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const k = bySlug((await params).slug);
   if (!k) return {};
   const title = `Kommuneskat ${k.name} ${SOURCES.PSKAT.period} og daginstitution pris`;
-  const description = `${k.name} Kommune: kommuneskat, kirkeskat og grundskyldspromille ${SOURCES.PSKAT.period}, pris på dagpleje, vuggestue, børnehave og SFO ${SOURCES.RES88.period} og normering ${SOURCES.BOERN8.period}, sammenlignet med hele landet. Tal fra Danmarks Statistik.`;
+  const description = kommuneDescription(k, KOMMUNER, NATIONAL, { tax: SOURCES.PSKAT.period, care: SOURCES.RES88.period, ratio: SOURCES.BOERN8.period });
   return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: openGraph(title, description, `/kommune/${k.slug}`) };
 }
 
 type Row = { label: string; detail?: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; missing?: string; care?: CareCode; lunch?: CareCode };
-
-/** "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. Ties say so. */
-function rankText(value: Cell, all: Cell[]) {
-  const r = rankOf(value, all);
-  if (r === null || value === null) return null;
-  const nums = all.filter((v): v is number => v !== null);
-  const fromTop = nums.filter((v) => v > value).length + 1;
-  const low = r.rank <= Math.ceil(r.of / 2);
-  return {
-    text: `${low ? r.rank : fromTop}. ${low ? "laveste" : "højeste"} af ${r.of}${r.tied ? " (delt plads)" : ""}`,
-    rank: `${r.rank}/${r.of}`,
-    pos: r.of > 1 ? (r.rank - 1) / (r.of - 1) : 0,
-  };
-}
 
 const diffText = (r: Row, d: number) => {
   const n = (x: number, f: number) => Math.abs(x).toLocaleString("da-DK", { minimumFractionDigits: f, maximumFractionDigits: f });
