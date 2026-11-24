@@ -91,6 +91,12 @@ modelled. The forskudsopgørelse is the real figure for a named home.
 
 BOERN8 children per adult (2025), shown for both kommuner, never converted to kroner and not in the total.
 
+## 4a. The yearly difference per month
+
+Under the yearly answer the total panel says "Det er i snit X kr. om måneden": the whole kroner shown for the year,
+divided by 12 and rounded (`monthlyText`). It is an average, not a bill: RES88 takster are yearly rates, and how a
+kommune splits them into monthly payments is not in the table. Below 1 kr. a month it says so instead of "0 kr.".
+
 ## 5. 2027
 
 No 2027 price is computed. The 2027 box quotes L 35's status from Folketingets open data and the Ministry's

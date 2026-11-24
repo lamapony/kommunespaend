@@ -49,6 +49,8 @@ test("happy path at 375 px: pick København and Frederiksberg by typing, see per
     (1_600_000 * (TAX["101"].GRUND! - TAX["147"].GRUND!)) / 1000;
   const shown = num((await page.getByTestId("total-diff").textContent())!);
   expect(shown).toBe(Math.round(Math.abs(expected)));
+  // The same answer per month: the shown yearly kroner / 12, said as an average.
+  await expect(page.getByTestId("total-month")).toHaveText(`Det er i snit ${kr(Math.round(shown / 12))} om måneden.`);
 });
 
 test("a care type that does not exist ('..') says so and leaves the total", async ({ page }) => {

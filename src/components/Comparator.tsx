@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
-import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
+import { kr, krInvalidShown, MISSING_CARE, monthlyText, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -286,6 +286,9 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
                 {kr(ans.amount)}
               </span>{" "}
               billigere om året
+            </p>
+            <p className="mt-1 text-base text-muted" data-testid="total-month">
+              {monthlyText(ans.amount)}
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <p>

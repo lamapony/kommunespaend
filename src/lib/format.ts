@@ -9,6 +9,16 @@ export const promille = (n: number) => `${two.format(n)} ‰`;
 export const ratio = (n: number) => one.format(n);
 export const year = (iso: string) => iso.slice(0, 4);
 
+/**
+ * A yearly kroner amount as a monthly average, from the whole kroner shown on screen (so 12 × the month never
+ * drifts from the yearly figure by more than rounding). RES88 takster are yearly and the table does not say how a
+ * kommune splits them into payments, so the copy says "i snit": the year divided by 12, not a bill.
+ */
+export function monthlyText(yearly: number) {
+  const month = Math.round(Math.round(Math.abs(yearly)) / 12);
+  return month >= 1 ? `Det er i snit ${kr(month)} om måneden.` : "Det er under 1 kr. om måneden.";
+}
+
 /** "2025-12-02T08:00:00" → "2. december 2025" */
 export function dateDa(iso: string) {
   return new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" }).format(
