@@ -275,7 +275,23 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <Legend A={A} B={B} />
       <div aria-live="polite">
         {!ans ? (
-          <p className="mt-4 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+          <>
+            <p className="mt-4 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+            {/* On phones this panel sits under the whole form: one tap back to the pay field, focused and ready to type. */}
+            <button
+              type="button"
+              data-testid="go-to-pay"
+              onClick={() => {
+                const field = document.getElementById("income-0");
+                if (!field) return;
+                field.scrollIntoView({ block: "center" });
+                field.focus({ preventScroll: true });
+              }}
+              className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+            >
+              Skriv jeres løn
+            </button>
+          </>
         ) : ans.amount === 0 ? (
           <p className="mt-4 text-xl font-semibold">Samme beløb i begge kommuner</p>
         ) : (

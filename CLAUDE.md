@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- An empty state that asks the reader to type something carries the way there: on phones the total sits under the
+  whole form, so "Skriv jeres løn" is also a button that moves focus to the pay field.
