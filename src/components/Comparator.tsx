@@ -188,6 +188,15 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 Tilføj barn
               </button>
             )}
+            {/* At the limit the add button goes; say why and what it means for the sum, in the same 44 px slot so
+                the form below does not move. Always mounted, so screen readers hear it when it fills in. */}
+            <p
+              aria-live="polite"
+              data-testid="children-max"
+              className={children.length >= MAX_CHILDREN ? "mt-3 flex min-h-11 items-center text-sm text-muted" : "sr-only"}
+            >
+              {children.length >= MAX_CHILDREN ? `Højst ${MAX_CHILDREN} børn. Flere børn kommer ikke med i summen.` : null}
+            </p>
           </fieldset>
 
           <div className="mt-6 space-y-1">
