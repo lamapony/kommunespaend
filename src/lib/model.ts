@@ -246,3 +246,16 @@ export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; ti
   const tied = nums.filter((v) => v === value).length > 1;
   return { rank, of: nums.length, tied };
 }
+
+/**
+ * What a household pays a year for one care type in one kommune: takst + the kommune's own lunch rate. A lunch rate
+ * of 0 means lunch is inside the takst. Unknown when the care type does not exist or the lunch rate is not published,
+ * so a kommune is never ranked on a price that leaves out part of what others are ranked on.
+ */
+export function householdCare(area: Area, care: CareCode, lunch?: CareCode): Cell {
+  const takst = area.care[care];
+  if (takst === null) return null;
+  if (!lunch) return takst;
+  const l = area.care[lunch];
+  return l === null ? null : takst + l;
+}

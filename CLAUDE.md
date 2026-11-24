@@ -27,3 +27,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   compared across rows.
 - Bad input is amber like missing data, names the field in the total, and is never re-read as another number. The
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
+- Kommune page: vuggestue and børnehave are placed among the kommuner on takst + frokost (what parents pay), so lunch
+  inside a takst never looks dearer. No published lunch rate means no place, said in amber, never a takst-only place.

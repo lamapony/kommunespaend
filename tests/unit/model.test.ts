@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, householdCare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -195,6 +195,19 @@ describe("barScale", () => {
   });
   it("is at least 1 when nothing is compared", () => {
     expect(barScale([compare(A, B, hh())])).toBe(1);
+  });
+});
+
+describe("householdCare", () => {
+  const area = (care: Partial<Area["care"]>) => ({ ...KOMMUNER[0], care: { ...KOMMUNER[0].care, ...care } }) as Area;
+  it("adds the kommune's own lunch rate to the takst; lunch 0 means lunch is in the takst", () => {
+    expect(householdCare(area({ F03: 47000, F58: 8000 }), "F03", "F58")).toBe(55000);
+    expect(householdCare(area({ F03: 52000, F58: 0 }), "F03", "F58")).toBe(52000);
+    expect(householdCare(area({ F47: 40000 }), "F47")).toBe(40000);
+  });
+  it("is unknown when the care type is missing or the lunch rate is not published, never the takst alone", () => {
+    expect(householdCare(area({ F03: 47000, F58: null }), "F03", "F58")).toBeNull();
+    expect(householdCare(area({ F03: null, F58: 8000 }), "F03", "F58")).toBeNull();
   });
 });
 
