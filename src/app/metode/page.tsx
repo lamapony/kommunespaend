@@ -22,9 +22,24 @@ const valueText = (c: Constant) =>
       ? `${c.value.toLocaleString("da-DK")} kr.`
       : `${(c.value * 100).toLocaleString("da-DK")} %`;
 
-const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
+// The page's sections, in order. The jump list and the headings both read this list, so they cannot drift apart.
+const SECTIONS = [
+  { id: "skat", title: "Kommuneskat og kirkeskat" },
+  { id: "pasning", title: "Pasning" },
+  { id: "grundskyld", title: "Grundskyld" },
+  { id: "normering", title: "Normering" },
+  { id: "2027", title: "2027" },
+  { id: "satser", title: "Faste satser, vi bruger" },
+  { id: "kilder", title: "Datakilder" },
+  { id: "begraensninger", title: "Kendte begrænsninger" },
+  { id: "privatliv", title: "Privatliv" },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const H2 = ({ id }: { id: SectionId }) => (
   <h2 id={id} className="mt-10 mb-3 scroll-mt-4 text-lg font-semibold">
-    {children}
+    {SECTIONS.find((s) => s.id === id)!.title}
   </h2>
 );
 
@@ -37,8 +52,23 @@ export default function Metode() {
         få faste satser, vi selv bruger, står nedenfor med kilde. {DISCLAIMER}
       </p>
 
+      <nav aria-labelledby="toc-heading" className="mt-6 border-y border-line py-3">
+        <h2 id="toc-heading" className="text-sm font-semibold">
+          På denne side
+        </h2>
+        <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+          {SECTIONS.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-ink underline">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <div className="space-y-3 text-base leading-relaxed [&_blockquote]:max-w-[60ch] [&_li]:max-w-[60ch] [&_p]:max-w-[60ch]">
-        <H2 id="skat">Kommuneskat og kirkeskat</H2>
+        <H2 id="skat" />
         <p>
           Satserne er Danmarks Statistiks tabel PSKAT (kommunal udskrivningsprocent og kirkeskatteprocent). For hver voksen regner vi et
           kommunalt skattegrundlag ud fra løn før skat, med reglerne for 2026:
@@ -56,7 +86,7 @@ export default function Metode() {
           Skatteloftet, som kan sænke mellemskatten i kommuner med høj skat, er ikke med.
         </p>
 
-        <H2 id="pasning">Pasning</H2>
+        <H2 id="pasning" />
         <p>
           Taksterne er tabel RES88: årstakster pr. 1. januar for kommunale og selvejende tilbud. Dagpleje er inklusive frokost. For vuggestue
           og børnehave lægger vi kommunens særskilte frokosttakst til, når den findes. Er frokosttaksten 0, er frokosten med i den almindelige
@@ -71,7 +101,7 @@ export default function Metode() {
           Fodnote fra Danmarks Statistik ({res88.table}): {res88.footnote?.text}
         </blockquote>
 
-        <H2 id="grundskyld">Grundskyld</H2>
+        <H2 id="grundskyld" />
         <p>
           Promillen er tabel PSKAT (grundskyldspromille). Den er kontrolleret mod tabel EJDSK2, som har den samme promille for alle kommuner.
           Hvis du skriver en grundværdi, regner vi grundskyld for en ny køber som promillen × 80 % af grundværdien. De 80 % er
@@ -90,7 +120,7 @@ export default function Metode() {
           bestemt bolig står på forskudsopgørelsen.
         </p>
 
-        <H2 id="normering">Normering</H2>
+        <H2 id="normering" />
         <p>
           Tabel BOERN8: gennemsnitligt antal børn pr. voksen med pædagogiske opgaver i kommunale og selvejende daginstitutioner og dagpleje.
           Tallet vises ved siden af beløbene og regnes ikke om til kroner.
@@ -99,7 +129,7 @@ export default function Metode() {
           Fodnote fra Danmarks Statistik ({boern8.table}): {boern8.footnote?.text}
         </blockquote>
 
-        <H2 id="2027">2027</H2>
+        <H2 id="2027" />
         <p>
           Vi regner ikke 2027-priser ud. {L35.number} er et lovforslag. Status i Folketingets åbne data {dateDa(L35.checkedOn)}:{" "}
           {L35.status.toLowerCase()}.
@@ -119,7 +149,7 @@ export default function Metode() {
           . {MINISTRY_SAVINGS.basis}
         </p>
 
-        <H2 id="satser">Faste satser, vi bruger</H2>
+        <H2 id="satser" />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -146,7 +176,7 @@ export default function Metode() {
           </table>
         </div>
 
-        <H2 id="kilder">Datakilder</H2>
+        <H2 id="kilder" />
         <p>
           Udgiver: {manifest.publisher}, Statistikbanken ({manifest.api}). Licens:{" "}
           <a href={manifest.licence.url} className="underline" target="_blank" rel="noopener noreferrer">
@@ -190,7 +220,7 @@ export default function Metode() {
           </table>
         </div>
 
-        <H2 id="begraensninger">Kendte begrænsninger</H2>
+        <H2 id="begraensninger" />
         <ul className="ml-5 list-disc space-y-1">
           <li>Private institutioner og privat pasning er ikke med; de fastsætter selv deres priser.</li>
           <li>Økonomisk fripladstilskud og søskendetilskud er ikke med. Mange familier betaler mindre end den fulde takst.</li>
@@ -202,7 +232,7 @@ export default function Metode() {
           <li>Ingen 2027-priser: tabellerne går til 2026 (normering til 2025).</li>
         </ul>
 
-        <H2 id="privatliv">Privatliv</H2>
+        <H2 id="privatliv" />
         <p>
           Siden er statisk. Det, du skriver (løn, børn, grundværdi), bliver i din browser og sendes ikke nogen steder hen. Kun de to
           kommunekoder står i adressen, så du kan dele en sammenligning. Ingen cookies, ingen statistik-scripts.
