@@ -1,8 +1,9 @@
 "use client";
 
 // ARIA 1.2 combobox with a listbox popup: type-ahead filter, arrow keys, Enter to pick, Escape to close.
-// The input always shows the chosen kommune when not editing.
-import { useId, useMemo, useRef, useState } from "react";
+// The input always shows the chosen kommune when not editing. The list opens on the chosen kommune, so Enter right
+// after a tap or ArrowDown keeps it instead of picking the first name in the list.
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 type Option = { code: string; name: string };
 
@@ -23,6 +24,11 @@ export function filterOptions(options: Option[], query: string): Option[] {
   const starts = options.filter((o) => fold(o.name).startsWith(q));
   const contains = options.filter((o) => !fold(o.name).startsWith(q) && fold(o.name).includes(q));
   return [...starts, ...contains];
+}
+
+/** The option to highlight when the list opens: the chosen kommune if it is in the list, else the first. */
+export function openIndex(results: Option[], value: string | null): number {
+  return Math.max(0, results.findIndex((o) => o.code === value));
 }
 
 export function KommuneCombobox({
@@ -56,8 +62,25 @@ export function KommuneCombobox({
     setOpen(false);
   }
 
+  function openList() {
+    if (open) return;
+    setActive(openIndex(results, value));
+    setOpen(true);
+  }
+
+  // When the list opens, centre the highlighted (chosen) kommune in the list. Only the list scrolls,
+  // never the page, so opening it does not move the layout.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    if (!open || !list || !el) return;
+    list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2; // centred, with its neighbours around it
+    // Only on open: arrow keys scroll in move().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   function move(delta: number) {
-    if (!open) setOpen(true);
+    if (!open) return openList();
     const next = Math.max(0, Math.min(results.length - 1, active + delta));
     setActive(next);
     listRef.current?.querySelector(`[data-index="${next}"]`)?.scrollIntoView({ block: "nearest" });
@@ -66,7 +89,7 @@ export function KommuneCombobox({
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      move(open ? 1 : 0);
+      move(1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       move(-1);
@@ -112,7 +135,7 @@ export function KommuneCombobox({
           setOpen(true);
         }}
         onFocus={(e) => e.currentTarget.select()}
-        onClick={() => setOpen(true)}
+        onClick={openList}
         onBlur={() => {
           setOpen(false);
           setQuery(null);
