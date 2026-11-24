@@ -94,7 +94,8 @@ BOERN8 children per adult (2025), shown for both kommuner, never converted to kr
 ## 5. 2027
 
 No 2027 price is computed. The 2027 box quotes L 35's status from Folketingets open data and the Ministry's
-published average savings (uvm.dk, 21 January 2026), each with link and date.
+published average savings (uvm.dk, 21 January 2026), each with link and date. The same box sits on the comparator
+and under the care block of every kommune page, so 2026 takster are never shown without it.
 
 ## Regneeksempler (hand-computed; each is a unit test)
 

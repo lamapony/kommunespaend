@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
+import { Info2027 } from "@/components/Info2027";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
 import { rankOf } from "@/lib/model";
@@ -191,6 +192,7 @@ export default async function KommunePage({ params }: Props) {
       </section>
       </div>
 
+      <div className="space-y-6">
       <section aria-labelledby="h-pasning" data-testid="block-pasning" className="rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
         <h2 id="h-pasning" className="mb-2 text-lg font-semibold">
           Pasning: forældrebetaling om året, {SOURCES.RES88.period}
@@ -202,6 +204,10 @@ export default async function KommunePage({ params }: Props) {
         </p>
         <SourceLine source={SOURCES.RES88} />
       </section>
+      {/* The takster above are this year's. A reader who lands here from search must see, next to them, that a bill
+          would lower parents' share from 2027 (information only, no 2027 price is computed). */}
+      <Info2027 />
+      </div>
       </div>
     </main>
   );
