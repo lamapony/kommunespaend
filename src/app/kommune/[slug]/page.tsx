@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
-import { rankOf } from "@/lib/model";
+import { householdCare, rankOf } from "@/lib/model";
 import { kr, NOT_PUBLISHED } from "@/lib/format";
 import { openGraph } from "@/lib/site";
 
@@ -24,7 +24,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, alternates: { canonical: `/kommune/${k.slug}` }, openGraph: openGraph(title, description, `/kommune/${k.slug}`) };
 }
 
-type Row = { label: string; detail?: string; table: TableId; series: string; get: (a: Area) => Cell; format: FigFormat; missing?: string; care?: CareCode; lunch?: CareCode };
+type Row = {
+  label: string;
+  detail?: string;
+  table: TableId;
+  series: string;
+  get: (a: Area) => Cell;
+  format: FigFormat;
+  missing?: string;
+  care?: CareCode;
+  lunch?: CareCode;
+  /** What the place among the kommuner is counted on, when it is not the shown cell (care: takst + frokost). */
+  rankBy?: (a: Area) => Cell;
+};
 
 /** "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. Ties say so. */
 function rankText(value: Cell, all: Cell[]) {
@@ -41,6 +53,12 @@ function rankText(value: Cell, all: Cell[]) {
 }
 
 const diffText = (r: Row, d: number) => {
+  // A lunch row is ranked on takst + frokost, but hele landet only has a takst: say which figure this line compares.
+  if (r.lunch) return `Taksten er ${diffAmount(r, d)}`;
+  return diffAmount(r, d);
+};
+
+const diffAmount = (r: Row, d: number) => {
   const n = (x: number, f: number) => Math.abs(x).toLocaleString("da-DK", { minimumFractionDigits: f, maximumFractionDigits: f });
   const amount =
     r.format === "pct" ? `${n(d, 2)} procentpoint` : r.format === "promille" ? `${n(d, 2)} promillepoint` : r.format === "ratio" ? `${n(d, 1)}` : kr(Math.abs(d));
@@ -69,7 +87,11 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
       {rows.map((r) => {
         const v = r.get(k);
         const n = r.get(NATIONAL);
-        const rk = rank ? rankText(v, KOMMUNER.map(r.get)) : null;
+        const rv = r.rankBy ? r.rankBy(k) : v;
+        const rk = rank ? rankText(rv, KOMMUNER.map(r.rankBy ?? r.get)) : null;
+        const rkText = rk ? `${rk.text}${r.rankBy ? ", med frokost" : ""}` : null;
+        // Takst published, lunch rate not: there is no price to place this kommune on, so no place is shown.
+        const noRank = rank && !!r.rankBy && v !== null && rv === null;
         const zeroNoCare = r.table === "BOERN8" && v === 0 && r.care && k.care[r.care] === null;
         const lunch = r.lunch ? k.care[r.lunch] : undefined;
         return (
@@ -88,8 +110,8 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
                   <span className="text-warn">
                     Findes ikke i kommunen. DST: <Fig table={r.table} area={k.code} series={r.series} value={v} format={r.format} />
                   </span>
-                ) : rk ? (
-                  rk.text
+                ) : rkText ? (
+                  rkText
                 ) : v !== null && n !== null ? (
                   diffText(r, v - n)
                 ) : null}
@@ -109,6 +131,11 @@ function FigureRows({ k, rows, rank }: { k: Area; rows: Row[]; rank: boolean }) 
                     + frokost <Fig table="RES88" area={k.code} series={r.lunch} value={lunch ?? null} format="kr" missing={NOT_PUBLISHED} />
                   </>
                 )}
+              </p>
+            )}
+            {noRank && (
+              <p className="mt-1 text-sm text-warn" data-testid="no-rank">
+                Ingen placering, fordi frokosttaksten ikke er offentliggjort.
               </p>
             )}
             {rk && v !== null && n !== null && (
@@ -132,8 +159,8 @@ const TAX_ROWS: Row[] = [
 
 const CARE_ROWS: Row[] = [
   { label: "Dagpleje", detail: "0-2 år, inkl. frokost", table: "RES88", series: "F47", get: (a) => a.care.F47, format: "kr" },
-  { label: "Vuggestue", detail: "0-2 år", table: "RES88", series: "F03", get: (a) => a.care.F03, format: "kr", lunch: "F58" },
-  { label: "Børnehave", detail: "3-5 år", table: "RES88", series: "F50", get: (a) => a.care.F50, format: "kr", lunch: "F59" },
+  { label: "Vuggestue", detail: "0-2 år", table: "RES88", series: "F03", get: (a) => a.care.F03, format: "kr", lunch: "F58", rankBy: (a) => householdCare(a, "F03", "F58") },
+  { label: "Børnehave", detail: "3-5 år", table: "RES88", series: "F50", get: (a) => a.care.F50, format: "kr", lunch: "F59", rankBy: (a) => householdCare(a, "F50", "F59") },
   { label: "SFO", detail: "6-9 år", table: "RES88", series: "F55", get: (a) => a.care.F55, format: "kr" },
 ];
 
@@ -198,7 +225,8 @@ export default async function KommunePage({ params }: Props) {
         <FigureRows k={k} rows={CARE_ROWS} rank />
         <p className="mt-3 text-sm text-muted">
           Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Placeringen tæller kun kommuner,
-          der har pasningstypen.
+          der har pasningstypen. Vuggestue og børnehave placeres efter takst + frokost, det forældrene betaler, så en kommune med frokost i
+          taksten ikke ser dyrere ud. Kommuner uden offentliggjort frokosttakst er ikke med i den placering.
         </p>
         <SourceLine source={SOURCES.RES88} />
       </section>

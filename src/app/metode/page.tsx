@@ -64,6 +64,10 @@ export default function Metode() {
           kommunen&quot; og tager linjen ud af summen.
         </p>
         <p>
+          På kommunesiderne placeres vuggestue og børnehave efter takst + frokost blandt de kommuner, der har offentliggjort frokosttaksten.
+          Ellers ville en kommune med frokost i taksten se dyrere ud end en, der opkræver frokosten for sig.
+        </p>
+        <p>
           Beløbet er den fulde takst før søskendetilskud og økonomisk fripladstilskud. Søskendetilskud er ikke med i denne version, fordi det
           beregnes efter fripladstilskud og ud fra kommunens tilskud, som tabellen ikke viser.
         </p>

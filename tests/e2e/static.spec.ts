@@ -72,6 +72,27 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page: vuggestue is placed on takst + frokost, so lunch inside the takst does not look dearer", async ({ page }) => {
+  // From the extract: a kommune whose lunch is inside the vuggestue takst (F58 = 0), and one that does not publish F58.
+  const care = (c: string) => RAW.RES88.data[c];
+  const paid = (c: string) => (care(c).F03 == null || care(c).F58 == null ? null : care(c).F03! + care(c).F58!);
+  const included = KOMMUNER.map((k) => k.code).find((c) => care(c).F03 != null && care(c).F58 === 0)!;
+  const unpublished = KOMMUNER.map((k) => k.code).find((c) => care(c).F03 != null && care(c).F58 == null)!;
+  const all = KOMMUNER.map((k) => paid(k.code)).filter((v): v is number => v !== null);
+  const rank = all.filter((v) => v < paid(included)!).length + 1;
+  const slugOf = (code: string) =>
+    (JSON.parse(readFileSync(path.resolve(__dirname, "../../public/data/kommuner.json"), "utf8")).kommuner as { code: string; slug: string }[]).find((k) => k.code === code)!.slug;
+  const row = (code: string) => page.locator("div", { has: page.locator(`[data-figure="RES88:${code}:F03"]`) }).last();
+
+  await page.goto(`/kommune/${slugOf(included)}`);
+  await expect(row(included).locator("[data-rank]")).toHaveAttribute("data-rank", `${rank}/${all.length}`);
+  await expect(row(included)).toContainText("med frokost");
+
+  await page.goto(`/kommune/${slugOf(unpublished)}`);
+  await expect(row(unpublished).locator("[data-rank]")).toHaveCount(0);
+  await expect(page.getByTestId("no-rank").first()).toHaveText("Ingen placering, fordi frokosttaksten ikke er offentliggjort.");
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
