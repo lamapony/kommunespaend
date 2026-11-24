@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, rankOf, rateGap, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -220,5 +220,20 @@ describe("real data: København vs Frederiksberg", () => {
     expect(c.lines[0].a.input).toBe(PSKAT.data["101"].KOM);
     expect(c.lines[0].b.input).toBe(PSKAT.data["147"].KOM);
     expect(c.lines[0].diff).toBeCloseTo((339_500 * (PSKAT.data["101"].KOM! - PSKAT.data["147"].KOM!)) / 100, 6);
+  });
+});
+
+describe("rateGap (empty-state rate rows)", () => {
+  it("names the lower side and rounds to the published 2 decimals", () => {
+    expect(rateGap(KBH.tax.KOM, FRB.tax.KOM)).toEqual({ lower: "a", points: 1.11 });
+    expect(rateGap(KBH.tax.KIRKE, FRB.tax.KIRKE)).toEqual({ lower: "b", points: 0.3 });
+    expect(rateGap(FANOE.tax.GRUND, KBH.tax.GRUND)).toEqual({ lower: "b", points: 1.9 });
+  });
+  it("equal rates have no lower side", () => {
+    expect(rateGap(24.5, 24.5)).toEqual({ lower: null, points: 0 });
+  });
+  it("a rate that is not published gives no gap, never a gap against 0", () => {
+    expect(rateGap(null, 24.5)).toBeNull();
+    expect(rateGap(24.5, null)).toBeNull();
   });
 });

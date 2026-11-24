@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, CARE_TYPES, compare, lunchFor, rateGap, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { KommuneCombobox } from "./KommuneCombobox";
@@ -506,11 +506,37 @@ function TaxRow({ line, A, B, scale }: { line: Line; A: Area; B: Area; scale: nu
   );
 }
 
+/** What the rate is called in running text: "lavere kommuneskat", "Samme grundskyldspromille". */
+const RATE_NOUN = { KOM: "kommuneskat", KIRKE: "kirkeskat", GRUND: "grundskyldspromille" } as const;
+const points = new Intl.NumberFormat("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Before anything is typed, a rate row still says in words which kommune has the lower rate, like the care preview
+ * rows do in kroner. Points, not kroner: no amount is invented. Nothing is said when a rate is not published.
+ */
+function rateGapText(series: "KOM" | "KIRKE" | "GRUND", A: Area, B: Area) {
+  const gap = rateGap(A.tax[series], B.tax[series]);
+  if (!gap) return null;
+  const noun = RATE_NOUN[series];
+  if (!gap.lower) return `Samme ${noun} i begge kommuner`;
+  const unit = series === "GRUND" ? "promillepoint" : "procentpoint";
+  return `${(gap.lower === "a" ? A : B).name} har ${points.format(gap.points)} ${unit} lavere ${noun}`;
+}
+
 function RateRow({ label, series, A, B }: { label: string; series: "KOM" | "KIRKE" | "GRUND"; A: Area; B: Area }) {
   const fig = (area: Area) => (
     <Fig table="PSKAT" area={area.code} series={series} value={area.tax[series]} format={fmtFor(series)} missing={NOT_PUBLISHED} />
   );
-  return <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)} />;
+  const gap = rateGapText(series, A, B);
+  return (
+    <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)}>
+      {gap && (
+        <p className="mt-1 text-sm text-muted" data-testid="rate-gap" data-series={series}>
+          {gap}
+        </p>
+      )}
+    </PairRow>
+  );
 }
 
 function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Comparison; A: Area; B: Area; advanced: boolean; churchMembers: number[] }) {

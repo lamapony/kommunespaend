@@ -99,6 +99,29 @@ test("rates are shown before any input, each with its source", async ({ page }) 
   await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
 });
 
+/** The empty-state gap sentence, derived from the extract: "København har 1,11 procentpoint lavere kommuneskat". */
+function gapText(a: string, b: string, series: "KOM" | "KIRKE" | "GRUND") {
+  const [x, y] = [TAX[a][series]!, TAX[b][series]!];
+  const noun = { KOM: "kommuneskat", KIRKE: "kirkeskat", GRUND: "grundskyldspromille" }[series];
+  const points = Math.round(Math.abs(x - y) * 100) / 100;
+  if (points === 0) return `Samme ${noun} i begge kommuner`;
+  const f = new Intl.NumberFormat("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(points);
+  return `${nameOf(x < y ? a : b)} har ${f} ${series === "GRUND" ? "promillepoint" : "procentpoint"} lavere ${noun}`;
+}
+
+test("before any input, each rate row names the kommune with the lower rate, and swap keeps it right", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const gap = (series: string) => page.locator(`[data-testid="rate-gap"][data-series="${series}"]`);
+  for (const s of ["KOM", "KIRKE", "GRUND"] as const) await expect(gap(s)).toHaveText(gapText("101", "147", s));
+  await page.getByRole("button", { name: "Byt om" }).click();
+  await expect(page).toHaveURL(/\?a=147&b=101$/);
+  for (const s of ["KOM", "KIRKE", "GRUND"] as const) await expect(gap(s)).toHaveText(gapText("147", "101", s));
+  // Once a pay and a grundværdi are typed, the rows show kroner and the bar instead.
+  await fillHousehold(page, { pay: ["500000"], church: [true], land: "1500000" });
+  await expect(page.getByTestId("rate-gap")).toHaveCount(0);
+  await expect(page.locator('[data-line="kommuneskat"] [data-testid="bar-text"]')).toBeVisible();
+});
+
 test("the same kommune on both sides keeps two columns per row after an update", async ({ page }) => {
   await openPair(page, "101", "147");
   const b = page.getByRole("combobox", { name: "Kommune B" });
