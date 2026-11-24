@@ -134,7 +134,7 @@ other year are refused: `npm run data:check` stops with an explicit message, a u
 
 ## Amounts typed by the user
 `parseKr` reads the whole field as a Danish amount: digits, optional thousand groups with `.` or a space, optional
-`,dd` øre, optional `kr.`/`DKK`. Anything else (a minus sign, `500,000.00`, letters) is invalid: the field shows an
+`,dd` øre or the whole-kroner mark `,-`, optional `kr.`/`DKK` before or after (`kr. 480.000,-`). Anything else (a minus sign, `500,000.00`, letters) is invalid: the field shows an
 amber message, the total panel names the field, and the amount is left out. It is never re-read as another number.
 
 ## Kendte begrænsninger

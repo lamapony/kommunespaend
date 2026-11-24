@@ -19,28 +19,34 @@ export function dateDa(iso: string) {
 export type ParsedKr = { kind: "empty" } | { kind: "ok"; value: number } | { kind: "invalid" };
 
 const KR_SUFFIX = /\s*(kr\.?|dkk)\s*$/i;
-// Whole kroner: plain digits, or groups of three split by "." or by a (narrow) space. Optional ",d" or ",dd" øre.
-const KR_AMOUNT = /^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}([ \u00a0\u202f]\d{3})+)(,\d{1,2})?$/;
+// "kr. 480.000" and "DKK 480.000": the currency in front, as on payslips, contracts and job ads.
+const KR_PREFIX = /^\s*(kr\.?|dkk)\s*/i;
+// Whole kroner: plain digits, or groups of three split by "." or by a (narrow) space. Then optional øre: ",d", ",dd",
+// or the Danish whole-kroner mark ",-" (also ",--", and the dash a phone's smart punctuation makes of "--").
+const KR_AMOUNT = /^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}([ \u00a0\u202f]\d{3})+)(,\d{1,2}|,-{1,2}|,[\u2013\u2014])?$/;
+const WHOLE_KR_MARK = /,(-{1,2}|[\u2013\u2014])$/;
 /** Above this a typed amount is almost surely a slip (and float precision starts to matter). */
 const KR_MAX = 1_000_000_000;
 
 /**
  * Parse what a person types or pastes into a kroner field, as a Danish amount: "500000", "500.000", "500 000",
- * "500.000,00 kr." → 500000. The whole input must be an amount; anything else is invalid, never re-read as a
- * different number ("-50.000", "500,000.00", "5OO.000", "1.5"). Empty or blank → empty.
+ * "500.000,00 kr.", "500.000,-", "kr. 500.000,-" → 500000. The whole input must be an amount; anything else is
+ * invalid, never re-read as a different number ("-50.000", "500,000.00", "5OO.000", "1.5"). Empty or blank → empty.
  */
 export function parseKrInput(input: string): ParsedKr {
-  const t = input.trim().replace(KR_SUFFIX, "").trim();
+  const t = input.trim().replace(KR_SUFFIX, "").replace(KR_PREFIX, "").trim();
   if (!t) return input.trim() ? { kind: "invalid" } : { kind: "empty" };
   if (!KR_AMOUNT.test(t)) return { kind: "invalid" };
-  const value = Number(t.replace(/[.\s\u00a0\u202f]/g, "").replace(",", "."));
+  const value = Number(t.replace(WHOLE_KR_MARK, "").replace(/[.\s\u00a0\u202f]/g, "").replace(",", "."));
   return Number.isFinite(value) && value <= KR_MAX ? { kind: "ok", value } : { kind: "invalid" };
 }
 
 /** True when typing more characters could still turn the text into a valid amount ("500.0" → "500.000"). */
 function canComplete(input: string): boolean {
-  // Endings that finish a valid amount or suffix: "500.0"+"00", "500 k"+"r.", "500 D"+"KK", "500 DK"+"K".
-  return ["0", "00", "000", "r", "r.", "k", "kk"].some((more) => parseKrInput(input + more).kind === "ok");
+  // Endings that finish a valid amount or suffix: "500.0"+"00", "500 k"+"r.", "500 D"+"KK", "500 DK"+"K". With a
+  // digit after them they also finish a currency typed in front: "k"+"r"+"4", "DK"+"K"+"4", "kr. "+"4".
+  const endings = ["0", "00", "000", "r", "r.", "k", "kk"];
+  return endings.some((more) => parseKrInput(input + more).kind === "ok" || parseKrInput(`${input}${more} 0`).kind === "ok");
 }
 
 /**
