@@ -246,3 +246,14 @@ export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; ti
   const tied = nums.filter((v) => v === value).length > 1;
   return { rank, of: nums.length, tied };
 }
+
+/**
+ * Gap between two published rates (PSKAT: 2 decimals), in the rate's own points, rounded to the published precision
+ * so float noise never shows (24,50 − 23,39 = 1,11, not 1,1099…). `lower` names the side with the lower rate; null
+ * when the rates are equal. Null when either rate is not published.
+ */
+export function rateGap(a: Cell, b: Cell): { lower: "a" | "b" | null; points: number } | null {
+  if (a === null || b === null) return null;
+  const points = Math.round(Math.abs(a - b) * 100) / 100;
+  return { lower: points === 0 ? null : a < b ? "a" : "b", points };
+}
