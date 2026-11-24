@@ -92,6 +92,39 @@ test("combobox works with the keyboard and swap keeps the URL in sync", async ({
   await expect(page).toHaveURL(/\?a=147&b=\d{3}$/);
 });
 
+test("combobox opens on the chosen kommune: Enter after a tap or ArrowDown keeps it", async ({ page }) => {
+  await openPair(page, "101", "147");
+  const a = page.getByRole("combobox", { name: "Kommune A" });
+  const listA = page.getByRole("listbox", { name: "Kommune A" });
+  await a.click();
+  await expect(a).toHaveAttribute("aria-expanded", "true");
+  const activeA = page.locator(`[id="${await a.getAttribute("aria-activedescendant")}"]`);
+  await expect(activeA).toHaveText(nameOf("101"));
+  // The chosen kommune is scrolled into the list's own view.
+  const [item, list] = [await activeA.boundingBox(), await listA.boundingBox()];
+  expect(item!.y).toBeGreaterThanOrEqual(list!.y);
+  expect(item!.y + item!.height).toBeLessThanOrEqual(list!.y + list!.height + 1);
+  await page.keyboard.press("Enter");
+  await expect(a).toHaveValue(nameOf("101"));
+  await expect(page).toHaveURL(/\?a=101&b=147$/);
+
+  const b = page.getByRole("combobox", { name: "Kommune B" });
+  await b.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(b).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Enter");
+  await expect(b).toHaveValue(nameOf("147"));
+  await expect(page).toHaveURL(/\?a=101&b=147$/);
+
+  // One more ArrowDown moves from the chosen kommune to the next name in the list.
+  const options = await page.locator('[role="listbox"][aria-label="Kommune B"] [role="option"]').allTextContents();
+  const next = options[options.indexOf(nameOf("147")) + 1];
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(b).toHaveValue(next);
+});
+
 test("rates are shown before any input, each with its source", async ({ page }) => {
   await openPair(page, "101", "147");
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(TAX["101"].KOM!));
