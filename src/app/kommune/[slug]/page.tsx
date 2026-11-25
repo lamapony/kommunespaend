@@ -257,7 +257,12 @@ export default async function KommunePage({ params }: Props) {
           </h2>
           <StripKey name={k.name} national />
           <FigureRows k={k} rows={TAX_ROWS} rank />
-          <p className="mt-3 text-sm text-muted">Hele landet er Danmarks Statistiks gennemsnit.</p>
+          <p className="mt-3 text-sm text-muted">
+            Hele landet er Danmarks Statistiks gennemsnit.{" "}
+            <Link href="/metode#placering" className="underline">
+              Sådan finder vi placeringen
+            </Link>
+          </p>
           <SourceLine source={SOURCES.PSKAT} />
         </section>
 
@@ -271,7 +276,10 @@ export default async function KommunePage({ params }: Props) {
             Fuld takst pr. 1. januar før søskendetilskud og fripladstilskud, kommunale og selvejende tilbud. Placeringen tæller kun kommuner,
             der har pasningstypen. Vuggestue og børnehave placeres efter takst + frokost blandt kommuner, der har offentliggjort begge.
             Danmarks Statistik offentliggør ingen frokosttakst for hele landet, så der er intet landstal for prisen med frokost:
-            sammenligningen med hele landet gælder taksten alene, og strimlen har ingen streg for hele landet.
+            sammenligningen med hele landet gælder taksten alene, og strimlen har ingen streg for hele landet.{" "}
+            <Link href="/metode#pasning" className="underline">
+              Mere om pasning
+            </Link>
           </p>
           <SourceLine source={SOURCES.RES88} />
         </section>
@@ -281,7 +289,12 @@ export default async function KommunePage({ params }: Props) {
             Normering {SOURCES.BOERN8.period}: børn pr. voksen
           </h2>
           <FigureRows k={k} rows={RATIO_ROWS} rank={false} />
-          <p className="mt-3 text-sm text-muted">Et lavere tal betyder flere voksne pr. barn.</p>
+          <p className="mt-3 text-sm text-muted">
+            Et lavere tal betyder flere voksne pr. barn.{" "}
+            <Link href="/metode#normering" className="underline">
+              Mere om normering
+            </Link>
+          </p>
           <SourceLine source={SOURCES.BOERN8} />
         </section>
       </div>

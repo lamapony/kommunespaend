@@ -27,6 +27,7 @@ const TOC: [string, string][] = [
   ["pasning", "Pasning"],
   ["grundskyld", "Grundskyld"],
   ["normering", "Normering"],
+  ["placering", "Placering blandt de 98"],
   ["2027", "2027"],
   ["satser", "Faste satser, vi bruger"],
   ["kilder", "Datakilder"],
@@ -133,6 +134,37 @@ export default function Metode() {
         <blockquote className="border-l-4 border-line pl-4 text-sm text-muted">
           Fodnote fra Danmarks Statistik ({boern8.table}): {boern8.footnote?.text}
         </blockquote>
+
+        <H2 id="placering">Placering blandt de 98</H2>
+        <p>
+          Hver kommuneside viser kommunens plads blandt kommunerne for skat og pasning, fx &quot;3. laveste af 98&quot;. Sådan finder vi den:
+        </p>
+        <ul className="ml-5 list-disc space-y-1">
+          <li>
+            Vi tæller kun kommuner med et offentliggjort tal. For pasning tæller kun kommuner, der har pasningstypen, så der kan stå færre end
+            98.
+          </li>
+          <li>
+            Pladsen er 1 plus antallet af kommuner med et lavere tal. Har flere kommuner præcis det samme tal, deler de pladsen, og der står
+            &quot;(delt plads)&quot;.
+          </li>
+          <li>
+            Ligger kommunen i den laveste halvdel, tæller vi fra den laveste (&quot;3. laveste&quot;). Ellers tæller vi fra den højeste
+            (&quot;12. højeste&quot;).
+          </li>
+          <li>
+            Vuggestue og børnehave placeres efter det, husstanden betaler: takst + frokost, blandt kommuner, der har offentliggjort begge. Er
+            frokosten med i taksten, tæller taksten. Mangler kommunens frokosttakst, placeres den efter taksten alene blandt alle kommuner med
+            en takst, og der står &quot;efter takst alene&quot;.
+          </li>
+          <li>
+            Strimlen under tallet har samme skala for alle kommuner: laveste til venstre, højeste til højre. Stregen er hele landet. Danmarks
+            Statistik har intet landstal for takst + frokost, så der er ingen streg, når vuggestue og børnehave placeres efter takst +
+            frokost.
+          </li>
+          <li>Hele landet er Danmarks Statistiks eget tal for hele landet i samme tabel. Vi regner det ikke selv ud.</li>
+          <li>Normering får ingen placering. Tallet står kun ved siden af tallet for hele landet.</li>
+        </ul>
 
         <H2 id="2027">2027</H2>
         <p>
