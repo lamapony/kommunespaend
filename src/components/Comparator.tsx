@@ -312,6 +312,7 @@ function Names({ A, B }: { A: Area; B: Area }) {
 
 function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
   const ans = answer(result, A, B);
+  const incomplete = invalidFields.length > 0 || result.excluded.length > 0;
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
   const lunchOnly = result.excluded.filter((l) => l.kind === "frokost" && result.lines.find((x) => x.id === l.id.replace("-frokost", "-pasning"))?.inTotal);
@@ -337,7 +338,11 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       </h2>
       <div aria-live="polite">
         {!ans ? (
-          <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+          incomplete ? (
+            <p className="mt-2 text-xl font-semibold">Ingen forskel kan regnes ud</p>
+          ) : (
+            <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
+          )
         ) : ans.amount === 0 ? (
           <p className="mt-2 text-xl font-semibold">Samme beløb i begge kommuner</p>
         ) : (
@@ -479,13 +484,15 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  if (!ans || panelVisible) return null;
+  if ((!ans && !incomplete) || panelVisible) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline">
         <span>
-          {ans.amount === 0 ? (
+          {!ans ? (
+            "Ingen forskel kan regnes ud"
+          ) : ans.amount === 0 ? (
             "Samme beløb i begge kommuner"
           ) : (
             <>
@@ -493,7 +500,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
               <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
             </>
           )}
-          {incomplete && <span className="block text-sm text-warn">Ikke alt er med i summen</span>}
+          {incomplete && <span className="block text-sm text-warn">{ans ? "Ikke alt er med i summen" : "Intet er med i summen"}</span>}
         </span>
         <span className="shrink-0 self-end text-sm text-muted underline">Se summen</span>
       </a>
