@@ -86,6 +86,15 @@ export function kommunalBase(h: Household, adult: Adult): number {
   return h.incomeKind === "taxable" ? taxBaseFromTaxable(adult.income).kommunalBase : taxBaseFromGross(adult.income).kommunalBase;
 }
 
+/**
+ * A typed amount above 0 that still leaves no kommunal base: after the fradrag it is under the personfradrag, so there
+ * is no kommune- or kirkeskat and the two kommuner look the same. Often a monthly pay typed into the yearly field.
+ */
+export function belowPersonfradrag(kind: Household["incomeKind"], income: number | null): boolean {
+  if (income === null || !Number.isFinite(income) || income <= 0) return false;
+  return kommunalBase({ incomeKind: kind, adults: [], children: [], landValue: null }, { income, church: false }) === 0;
+}
+
 /** Status of one kommune's side of a line. */
 export type SideStatus = "ok" | "included" | "missing";
 

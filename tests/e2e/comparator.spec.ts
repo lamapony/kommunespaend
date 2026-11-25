@@ -282,6 +282,31 @@ test("a pasted amount is read as a Danish amount or refused, never re-read as an
   await expect(page.getByTestId("invalid-note")).toHaveCount(0);
 });
 
+test("a monthly pay in the yearly field: the total says why there is no kommuneskat, one tap back to the field", async ({ page }) => {
+  await page.goto("/?a=101&b=147");
+  const pay = page.getByLabel("Voksen 1: løn før skat om året");
+  // Never while typing: 480.000 passes through 48.000 on the way.
+  await pay.fill("40000");
+  await expect(page.getByTestId("low-pay-note")).toHaveCount(0);
+  await pay.blur();
+  const note = page.getByTestId("low-pay-note");
+  await expect(note).toHaveText(
+    "Voksen 1: lønnen er efter fradrag under personfradraget, så der er ingen kommuneskat. Er det månedslønnen? Skriv lønnen for hele året.",
+  );
+  // The amount is still counted as typed: 0 kr. kommuneskat on both sides.
+  await expect(page.locator('[data-line="kommuneskat"] [data-computed]').first()).toHaveText(kr(0));
+
+  await page.getByLabel("Voksen 1 er medlem af folkekirken").check();
+  await expect(note).toContainText("ingen kommune- og kirkeskat.");
+
+  await note.getByRole("link", { name: "Skriv lønnen for hele året" }).click();
+  await expect(pay).toBeFocused();
+  await page.keyboard.type("480000");
+  await expect(pay).toHaveValue("480000");
+  await expect(page.getByTestId("low-pay-note")).toHaveCount(0);
+  await expect(page.locator('[data-line="kommuneskat"] [data-computed]').first()).not.toHaveText(kr(0));
+});
+
 test("neither kommune publishes the lunch rate: takst only, plural wording", async ({ page }) => {
   const a = findKommune((c) => c.F03 !== null && c.F58 === null, "510");
   const b = a && findKommune((c) => c.F03 !== null && c.F58 === null, "390", [a]);

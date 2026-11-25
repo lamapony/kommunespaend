@@ -26,6 +26,9 @@ Both beskæftigelses- and jobfradrag are calculated on the AM base (the wage inc
 - Kommuneskat in a kommune = Σ(adults' grundlag) × `KOM` / 100.
 - Kirkeskat = Σ(grundlag of adults marked as folkekirken members) × `KIRKE` / 100.
 - Advanced mode: the user enters skattepligtig indkomst; only the personfradrag step applies.
+- A typed amount above 0 whose grundlag is 0 (gross pay under about 68.265 kr., i.e. 0,7925 × pay ≤ 54.100) gives
+  0 kr. in both kommuner. It is still counted as typed; after the field is left, the total says so and asks whether
+  it is a monthly pay, with a link back to the field (`belowPersonfradrag`).
 
 Simplifications (shown on screen): all income is wage income, no own pension contribution, no ATP, no other
 ligningsmæssige fradrag (transport, union, interest). Unused personfradrag is not transferred between spouses.

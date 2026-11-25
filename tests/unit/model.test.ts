@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, belowPersonfradrag, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -50,6 +50,26 @@ describe("taxBaseFromGross (2026 rules)", () => {
   });
   it("advanced mode subtracts only personfradrag", () => {
     expect(taxBaseFromTaxable(400_000).kommunalBase).toBe(345_900);
+  });
+});
+
+describe("belowPersonfradrag", () => {
+  // Gross pay under the jobfradrag threshold: skattepligtig = 0,92 g − 0,1275 g = 0,7925 g, which passes the
+  // personfradrag 54.100 kr. at g ≈ 68.265 kr.
+  it("flags a gross pay that leaves no kommunal base, such as a monthly pay", () => {
+    expect(belowPersonfradrag("gross", 40_000)).toBe(true);
+    expect(belowPersonfradrag("gross", 68_000)).toBe(true);
+    expect(belowPersonfradrag("gross", 70_000)).toBe(false);
+    expect(belowPersonfradrag("gross", 480_000)).toBe(false);
+  });
+  it("advanced mode: only the personfradrag step", () => {
+    expect(belowPersonfradrag("taxable", 54_100)).toBe(true);
+    expect(belowPersonfradrag("taxable", 54_101)).toBe(false);
+  });
+  it("says nothing for an empty, zero or negative amount", () => {
+    expect(belowPersonfradrag("gross", null)).toBe(false);
+    expect(belowPersonfradrag("gross", 0)).toBe(false);
+    expect(belowPersonfradrag("gross", -5)).toBe(false);
   });
 });
 
