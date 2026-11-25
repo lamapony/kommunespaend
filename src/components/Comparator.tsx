@@ -58,10 +58,20 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     if (p.b) setCodeB(p.b);
   }, []);
 
+  const [swapNote, setSwapNote] = useState("");
   function setPair(a: string, b: string) {
     setCodeA(a);
     setCodeB(b);
+    setSwapNote("");
     window.history.replaceState(null, "", `${window.location.pathname}${pairQuery(a, b)}`);
+  }
+
+  // "Byt om" keeps focus on the button and both fields change without a word, and the total often reads the same
+  // after a swap (the cheaper kommune stays the cheaper one). Say the new order once, in a polite status, only after
+  // a tap (empty on load, so nothing is announced then). Picking a kommune clears it, so it never goes stale.
+  function swap() {
+    setPair(codeB, codeA);
+    setSwapNote(`Byttet om. Kommune A er nu ${byCode(codeB)?.name}, kommune B er nu ${byCode(codeA)?.name}.`);
   }
 
   const A = byCode(codeA) as Area;
@@ -123,11 +133,14 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
             <div className="flex justify-center">
               <button
                 type="button"
-                onClick={() => setPair(codeB, codeA)}
+                onClick={swap}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-paper"
               >
                 <span aria-hidden="true">⇅</span> Byt om
               </button>
+              <p role="status" className="sr-only" data-testid="swap-status">
+                {swapNote}
+              </p>
             </div>
             <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
           </div>
