@@ -312,3 +312,27 @@ test("every comparator block with figures links to its own section of the method
   for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pasning", exact: true })).toBeInViewport();
 });
+
+test("the total names the cheaper kommune per part, and the parts add up to it", async ({ page }) => {
+  // København vs Frederiksberg (or, after a refresh, any pair where both publish vuggestue and its lunch rate).
+  const a = findKommune((c, t) => c.F03 !== null && c.F58 !== null && t.KOM !== null, "101")!;
+  const b = findKommune((c, t) => c.F03 !== null && c.F58 !== null && t.KOM !== null, "147", [a])!;
+  await openPair(page, a, b);
+
+  // One part only: no split, the sentence already says it.
+  await fillHousehold(page, { pay: ["500000"], church: [false] });
+  await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
+  await expect(page.getByTestId("total-split")).toHaveCount(0);
+
+  // Skat and pasning: one line each, signed a − b like the total.
+  await fillHousehold(page, { pay: [], children: ["vuggestue"] });
+  const skat = (BASE_500K * (TAX[a].KOM! - TAX[b].KOM!)) / 100;
+  const pasning = CARE[a].F03! - CARE[b].F03! + (CARE[a].F58! - CARE[b].F58!);
+  const say = (label: string, d: number) =>
+    Math.round(d) === 0 ? `${label}: samme beløb` : `${label}: ${d < 0 ? nameOf(a) : nameOf(b)} er ${kr(Math.abs(d))} billigere`;
+  const split = page.getByTestId("total-split");
+  await expect(split.getByRole("listitem")).toHaveText([say("Skat", skat), say("Pasning", pasning)]);
+  if (Math.round(skat + pasning) !== 0) {
+    expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(Math.round(Math.abs(skat + pasning)));
+  }
+});

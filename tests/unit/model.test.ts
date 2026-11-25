@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, totalParts, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -171,6 +171,30 @@ describe("compare", () => {
     const c = compare(KBH, FRB, hh({ children: ["none"] }));
     expect(c.lines).toEqual([]);
     expect(c.total).toBe(0);
+  });
+});
+
+// The total split by part: skat (kommune- and kirkeskat), pasning (takst and frokost per child), grundskyld. Parts can
+// point in opposite directions; they always add up to the total.
+describe("totalParts", () => {
+  it("splits skat, pasning and grundskyld, signed like the total, and adds up to it", () => {
+    const c = compare(KBH, FRB, hh({ adults: [{ income: 500_000, church: true }], landValue: 2_000_000 }));
+    const parts = totalParts(c);
+    expect(parts.map((p) => p.kind)).toEqual(["skat", "grundskyld"]);
+    // Kommuneskat −3.768,45 (case 1) plus kirkeskat 339.500 × (0,8 − 0,5) % = +1.018,50.
+    expect(parts[0].diff).toBeCloseTo(-3_768.45 + 1_018.5, 2);
+    expect(parts[1].diff).toBeCloseTo(3_200, 6); // case 7
+    expect(parts.reduce((s, p) => s + p.diff, 0)).toBeCloseTo(c.total, 6);
+  });
+  it("adds takst and frokost of every child into one pasning part", () => {
+    const c = compare(KBH, FANOE, hh({ adults: [{ income: 500_000, church: false }], children: ["vuggestue", "boernehave"] }));
+    const pasning = totalParts(c).find((p) => p.kind === "pasning")!;
+    expect(pasning.diff).toBe(50_064 - 37_103 + 8_808 + (27_996 - 25_971) + 9_936);
+    expect(totalParts(c).reduce((s, p) => s + p.diff, 0)).toBeCloseTo(c.total, 6);
+  });
+  it("leaves out a part with no line in the total", () => {
+    const c = compare(KBH, FANOE, hh({ children: ["dagpleje"] }));
+    expect(totalParts(c)).toEqual([]);
   });
 });
 
