@@ -170,6 +170,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 />
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input
+                    id={`church-${i}`}
                     type="checkbox"
                     checked={church[i]}
                     onChange={(e) => setChurch((xs) => xs.map((x, j) => (j === i ? e.target.checked : x)))}
@@ -257,7 +258,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <Names A={A} B={B} />
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} churchTicked={church.slice(0, adults).some(Boolean)} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
@@ -310,7 +311,19 @@ function Names({ A, B }: { A: Area; B: Area }) {
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  churchTicked,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  churchTicked: boolean;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -325,6 +338,8 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       .map((l) => l.id.replace(/-frokost$/, "-pasning"))
       .filter((id) => !unlikeIds.has(id)),
   ).size;
+  // Tax is in the sum and no adult's church box is ticked, so kirkeskat is not in it.
+  const noChurch = !churchTicked && result.lines.some((l) => l.kind === "kommuneskat" && l.inTotal);
   return (
     <section
       id="total"
@@ -364,6 +379,26 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
             {inSum(result)} i alt for jeres husstand. Vejledende.
+          </p>
+        )}
+        {noChurch && (
+          // The church box starts unticked, so a sum with tax and no kirkeskat line is often a box left as it was,
+          // not a choice. Say so where the answer is read, with one tap back to the box.
+          <p className="mt-2 text-sm text-muted" data-testid="church-note">
+            Kirkeskat er ikke med, fordi ingen voksne er sat som medlem af folkekirken.{" "}
+            <button
+              type="button"
+              data-testid="go-to-church"
+              onClick={() => {
+                const box = document.getElementById("church-0");
+                if (!box) return;
+                box.scrollIntoView({ block: "center" });
+                box.focus({ preventScroll: true });
+              }}
+              className="inline-flex min-h-11 items-center font-semibold text-ink underline"
+            >
+              Sæt kryds for folkekirken
+            </button>
           </p>
         )}
         {invalidFields.length > 0 && (

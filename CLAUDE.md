@@ -36,3 +36,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
 - Sharing copies a link with the two kommune codes only, and the note under the button says so in words (no pay,
   children or land value). Labels and notes swap in place, so a tap never moves the panel.
+- A default the reader may not have looked at is named where the answer is read: the church box starts unticked, so a
+  total with tax says "Kirkeskat er ikke med" and has one tap back to the box. Never tick it for the reader.
