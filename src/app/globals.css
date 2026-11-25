@@ -82,6 +82,10 @@ a {
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* Programmatically focused total panel keeps its 16 px corners instead of the 6 px default above. */
+#total:focus-visible {
+  border-radius: 1rem;
+}
 /* A visually hidden radio or checkbox (sr-only, 1 px, clipped) cannot show its own ring, so its label shows the same
    ring instead. Raised so the next segment's fill does not paint over the ring. */
 label:has(> input.sr-only:focus-visible) {

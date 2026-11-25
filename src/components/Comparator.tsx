@@ -328,9 +328,10 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   return (
     <section
       id="total"
+      tabIndex={-1}
       aria-labelledby="h-total"
       data-testid="total"
-      className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6"
+      className="scroll-mt-[4.5rem] rounded-2xl bg-surface p-4 shadow-panel sm:p-6"
     >
       <h2 id="h-total" className="mb-1 text-sm font-semibold text-muted">
         Forskel om året
@@ -483,7 +484,18 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-panel backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline">
+      <a
+        href="#total"
+        data-testid="phone-total"
+        onClick={(e) => {
+          const el = document.getElementById("total");
+          if (!el) return;
+          e.preventDefault();
+          el.scrollIntoView({ block: "start" });
+          el.focus({ preventScroll: true });
+        }}
+        className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline"
+      >
         <span>
           {ans.amount === 0 ? (
             "Samme beløb i begge kommuner"
