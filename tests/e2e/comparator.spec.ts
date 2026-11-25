@@ -61,10 +61,21 @@ test("a care type that does not exist ('..') says so and leaves the total", asyn
   const line = page.locator('[data-line="barn1-pasning"]');
   await expect(line.locator(`[data-figure="RES88:${b}:F47"]`)).toHaveText("Findes ikke i kommunen");
   await expect(line.getByTestId("line-excluded")).toContainText("Ikke med i summen");
-  await expect(page.getByTestId("excluded-note")).toContainText("1 linje er ikke med i summen");
+  // The total names the child and the kommune, in the row's own words, not "1 linje".
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${nameOf(b!)} har ikke dagpleje.`);
   // Total = the kommuneskat line only: grundlag for 450.000 kr. is 299.425 kr. (docs/MODEL.md steps).
   const expected = Math.round((BASE_450K * Math.abs(TAX[b!].KOM! - TAX[a].KOM!)) / 100);
   if (expected > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(expected);
+});
+
+test("a care type neither kommune has: the total says neither, and names both children once", async ({ page }) => {
+  // Helsingør (217) and Hørsholm (223) have no dagpleje in RES88 2026; after a refresh, any two kommuner without it.
+  const a = findKommune((c) => c.F47 === null, "217");
+  const b = a && findKommune((c) => c.F47 === null, "223", [a]);
+  test.skip(!a || !b, "fewer than two kommuner lack dagpleje in this extract");
+  await openPair(page, a!, b!);
+  await fillHousehold(page, { pay: ["450000"], church: [false], children: ["dagpleje", "dagpleje"] });
+  await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1 og 2: ikke med i summen. Hverken ${nameOf(a!)} eller ${nameOf(b!)} har dagpleje.`);
 });
 
 test("lunch 0 is shown as included, not as a price or as missing", async ({ page }) => {
