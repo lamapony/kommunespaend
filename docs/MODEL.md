@@ -73,6 +73,9 @@ Label on screen: "fuld takst før søskendetilskud og fripladstilskud". **Søske
 subsidy is calculated after økonomisk friplads and from the kommune's subsidy base, which RES88 does not publish
 ([baebm.dk, Søskendetilskud](https://baebm.dk/arbejdsomraader/dagtilbud/tilskud-og-foraeldrebetaling/soeskendetilskud/)).
 No friplads calculation in v1.
+When two or more children's takster are in the total, the total panel says so where the answer is read: each is
+the full takst, søskendetilskud is not counted, so many families pay less (link to `/metode#pasning`). No amount is
+estimated for it.
 
 ## 3. Grundskyld (optional land value)
 

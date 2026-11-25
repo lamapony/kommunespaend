@@ -325,6 +325,9 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       .map((l) => l.id.replace(/-frokost$/, "-pasning"))
       .filter((id) => !unlikeIds.has(id)),
   ).size;
+  // Two or more children's takster in the sum: each is the full takst, and søskendetilskud is not in the model
+  // (docs/MODEL.md). Said where the answer is read, not only in the care block further down.
+  const childrenInSum = result.lines.filter((l) => l.kind === "pasning" && l.inTotal).length;
   return (
     <section
       id="total"
@@ -364,6 +367,15 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
             {inSum(result)} i alt for jeres husstand. Vejledende.
+          </p>
+        )}
+        {ans && childrenInSum >= 2 && (
+          <p className="mt-2 text-sm text-muted" data-testid="siblings-note">
+            Pasning er med som fuld takst for hvert af de {childrenInSum} børn. Søskendetilskud er ikke regnet med, så mange familier betaler
+            mindre.{" "}
+            <Link href="/metode#pasning" className="underline">
+              Mere om pasning
+            </Link>
           </p>
         )}
         {invalidFields.length > 0 && (
