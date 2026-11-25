@@ -2,8 +2,17 @@ import { L35, MINISTRY_SAVINGS } from "@/lib/constants";
 import { dateDa, kr } from "@/lib/format";
 import { SOURCES } from "@/lib/data";
 
-/** Date of a reading from the verified L 35 steps in constants.ts ("2." → 2. behandling). */
-const reading = (n: string) => L35.steps.find((s) => s.label.startsWith(`${n} behandling`))!.date;
+const SCHEDULED = " (på dagsordenen)";
+
+/**
+ * Readings that were on Folketingets agenda on the day of the check, from the verified L 35 steps in constants.ts:
+ * "3. behandling 3. december 2026". A reading that has taken place is never in this list, so the box cannot announce
+ * a past date as coming up.
+ */
+const scheduled = L35.steps
+  .filter((s) => s.label.endsWith(SCHEDULED))
+  // No-break space after "3." so "3. behandling" and "3. december" never split at a line end.
+  .map((s) => `${s.label.slice(0, -SCHEDULED.length)} ${dateDa(s.date)}`.replace(/(\d\.) /g, "$1\u00a0"));
 
 /** 2027 information only. No 2027 price is computed anywhere on the site. */
 export function Info2027() {
@@ -18,9 +27,9 @@ export function Info2027() {
         </a>{" "}
         er et lovforslag, ikke en vedtaget lov. {L35.proposal}
       </p>
-      <p className="mt-2 text-sm">
-        Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>. 2. behandling er sat på dagsordenen{" "}
-        {dateDa(reading("2."))} og 3. behandling {dateDa(reading("3."))}.
+      <p className="mt-2 text-sm" data-testid="l35-status">
+        Status {dateDa(L35.checkedOn)}: <strong>{L35.status.toLowerCase()}</strong>.
+        {scheduled.length > 0 && ` På dagsordenen den dag: ${scheduled.join(" og ")}.`}
       </p>
       <table className="mt-3 w-full text-left text-sm">
         <caption className="mb-1 text-left text-sm font-semibold">Ministeriets skøn over gennemsnitlig besparelse pr. barn om året</caption>

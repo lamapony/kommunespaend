@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { L35 } from "../../src/lib/constants";
 import { KOMMUNER, RAW, fillHousehold, findKommune, kr, nameOf, num, openPair, pct, sourceText } from "./helpers";
 
 // Live-data expectations are derived from data/statbank (the refreshed extract), never typed in, so the weekly
@@ -97,6 +98,17 @@ test("rates are shown before any input, each with its source", async ({ page }) 
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(TAX["101"].KOM!));
   await expect(page.getByTestId("block-skat").getByTestId("source")).toHaveText(sourceText("PSKAT"));
   await expect(page.getByTestId("block-2027")).toContainText("er et lovforslag, ikke en vedtaget lov");
+});
+
+test("2027 box: a reading that has taken place is never announced as on the agenda", async ({ page }) => {
+  await page.goto("/");
+  const status = page.getByTestId("block-2027").getByTestId("l35-status");
+  const longDate = (iso: string) => new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" }).format(new Date(`${iso}T12:00:00`));
+  await expect(status).toContainText(`Status ${longDate(L35.checkedOn)}: ${L35.status.toLowerCase()}.`);
+  const text = ((await status.textContent()) ?? "").replace(/\u00a0/g, " ");
+  const agenda = text.split("På dagsordenen den dag:")[1] ?? "";
+  for (const s of L35.steps.filter((x) => x.date <= L35.checkedOn)) expect(agenda).not.toContain(longDate(s.date));
+  for (const s of L35.steps.filter((x) => x.date > L35.checkedOn)) expect(agenda).toContain(longDate(s.date));
 });
 
 test("the same kommune on both sides keeps two columns per row after an update", async ({ page }) => {

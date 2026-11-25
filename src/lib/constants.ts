@@ -144,6 +144,9 @@ export const GRUNDVAERDI_LOOKUP = {
 /**
  * 2027 information only. Nothing here is used in a calculation. Status read from Folketingets open data API
  * (oda.ft.dk, Sag 106031 and its Sagstrin) because ft.dk itself answered HTTP 403 to automated requests.
+ * A step dated after `checkedOn` was only scheduled on that day and ends in " (på dagsordenen)"; a step on or before
+ * `checkedOn` has happened and never does (tests/unit/l35-steps.test.ts). On a re-check, update `status`, `steps` and
+ * `checkedOn` together.
  */
 export const L35 = {
   number: "L 35",
@@ -152,14 +155,17 @@ export const L35 = {
     "Forslag til lov om ændring af dagtilbudsloven (Nedsættelse af forældrebetalingsandel og bedre vilkår for privatinstitutioner og private pasningsordninger m.v.)",
   caseUrl: "https://www.ft.dk/samling/20261/lovforslag/L35/index.htm",
   dataUrl: "https://oda.ft.dk/api/Sag(106031)",
-  status: "Betænkning afgivet",
-  // Re-read on 2026-11-20 (Sag statusid 19, Sagstrin unchanged since 2026-11-18).
-  checkedOn: "2026-11-20",
+  // Sagsstatus 32 "2. beh./Direkte til 3. beh.", written out.
+  status: "2. behandling afsluttet, direkte til 3. behandling",
+  // Re-read on 2026-11-25: Sag statusid 32 (opdateringsdato 2026-11-24T14:30); Sagstrin "2. behandling" 2026-11-24
+  // statusid 39 "Behandlet/Direkte til 3. beh.", "3. behandling" 2026-12-03 statusid 13 "På dagsorden".
+  checkedOn: "2026-11-25",
   steps: [
     { date: "2026-10-07", label: "Fremsat" },
     { date: "2026-10-20", label: "1. behandling, henvist til udvalg" },
     { date: "2026-11-18", label: "Betænkning afgivet" },
-    { date: "2026-11-24", label: "2. behandling (på dagsordenen)" },
+    { date: "2026-11-24", label: "2. behandling, direkte til 3. behandling" },
+    { date: "2026-11-24", label: "Lovforslaget optrykt efter 2. behandling" },
     { date: "2026-12-03", label: "3. behandling (på dagsordenen)" },
   ],
   proposal: "Forældrenes andel af udgiften til dagtilbud nedsættes fra højst 25 % til højst 21,3 % fra 1. januar 2027.",
