@@ -84,6 +84,18 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   ]
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
+  // Which pay field has focus: the empty-pay note waits while the reader is in the empty field.
+  const [payFocus, setPayFocus] = useState<number | null>(null);
+  // Two adults, one pay typed and left, the other still empty: the empty one is counted as 0 kr., so the tax in the
+  // sum is one adult's. Said in the total with one tap to the empty field, never while the reader is in that field.
+  const emptyPay = (() => {
+    if (adults !== 2) return null;
+    const empty = [0, 1].filter((i) => incomes[i].trim() === "");
+    if (empty.length !== 1) return null;
+    const [e] = empty;
+    const f = 1 - e;
+    return touched[f] && (parseKr(incomes[f]) ?? 0) > 0 && payFocus !== e ? { empty: e, filled: f } : null;
+  })();
 
   // Wide screens: the form column sticks while the results scroll. When the form is taller than the window it first
   // scrolls with the page until its bottom is in view, then sticks there, so no control is ever out of reach.
@@ -160,14 +172,16 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 <label htmlFor={`income-${i}`} className="block text-sm font-semibold">
                   Voksen {i + 1}: {incomeLabel}
                 </label>
-                <KrField
-                  id={`income-${i}`}
-                  placeholder={advanced ? "fx 380.000" : "fx 480.000"}
-                  value={incomes[i]}
-                  onChange={(v) => setIncomes((xs) => xs.map((x, j) => (j === i ? v : x)))}
-                  touched={touched[i]}
-                  setTouched={touch(i)}
-                />
+                <div className="space-y-2" onFocus={() => setPayFocus(i)} onBlur={() => setPayFocus(null)}>
+                  <KrField
+                    id={`income-${i}`}
+                    placeholder={advanced ? "fx 380.000" : "fx 480.000"}
+                    value={incomes[i]}
+                    onChange={(v) => setIncomes((xs) => xs.map((x, j) => (j === i ? v : x)))}
+                    touched={touched[i]}
+                    setTouched={touch(i)}
+                  />
+                </div>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input
                     type="checkbox"
@@ -257,14 +271,14 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <Names A={A} B={B} />
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} emptyPay={emptyPay} advanced={advanced} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
         <Info2027 />
       </div>
-      <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
+      <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0 || !!emptyPay} />
     </div>
   );
 }
@@ -310,7 +324,21 @@ function Names({ A, B }: { A: Area; B: Area }) {
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  emptyPay,
+  advanced,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  emptyPay: { empty: number; filled: number } | null;
+  advanced: boolean;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -375,6 +403,15 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
+        {ans && emptyPay && (
+          <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="empty-pay-note">
+            {`Voksen ${emptyPay.empty + 1}: ingen ${advanced ? "indkomst" : "løn"} skrevet, så skatten i summen er kun for voksen ${emptyPay.filled + 1}. `}
+            <a href={`#income-${emptyPay.empty}`} onClick={(e) => goToField(e, `income-${emptyPay.empty}`)} className="underline">
+              Skriv {advanced ? "indkomsten" : "lønnen"} for voksen {emptyPay.empty + 1}
+            </a>
+            .
+          </p>
+        )}
         {excluded + lunchOnly.length + unlike.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
             {excluded > 0 && (
@@ -400,6 +437,14 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       {A.code !== B.code && <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />}
     </section>
   );
+}
+
+/** One tap from a note in the total to the field it is about: focus it (the page scrolls it into view). */
+function goToField(e: React.MouseEvent, id: string) {
+  const el = document.getElementById(id);
+  if (!(el instanceof HTMLInputElement)) return;
+  e.preventDefault();
+  el.focus();
 }
 
 /** Copy text to the clipboard; falls back to a hidden textarea where the async API is missing or refused. */

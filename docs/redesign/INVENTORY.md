@@ -35,7 +35,7 @@ Legend: **F** figure from data/statbank (audited by `tests/e2e/audit.spec.ts` vi
 | URL state | only `?a=<code>&b=<code>`; read after hydration; invalid codes ignored |
 | Privacy sentence | "Det, du skriver, bliver i din browser..." |
 | Voksne segmented control (1 voksen / 2 voksne) | radio inputs |
-| Per adult: income field (kroner) | label switches "løn før skat om året" / "skattepligtig indkomst om året"; Danish amount parser; regroups on blur; invalid → amber message under field, `aria-invalid`, named in the total; shown while typing once the text can no longer become an amount |
+| Per adult: income field (kroner) | label switches "løn før skat om året" / "skattepligtig indkomst om året"; Danish amount parser; regroups on blur; invalid → amber message under field, `aria-invalid`, named in the total; shown while typing once the text can no longer become an amount; 2 voksne with one pay empty (other typed and left, empty field not focused) → amber note in the total, link focuses the empty field |
 | Per adult: "Voksen N er medlem af folkekirken" checkbox | |
 | "Avanceret" checkbox | switches to taxable income (skips am-bidrag/fradrag) |
 | Børn i pasning: list of up to 4 children, each a select (dagpleje, vuggestue, børnehave, SFO with ages) + "Fjern" | empty: "Ingen børn tilføjet."; "Tilføj barn" hidden at 4 |

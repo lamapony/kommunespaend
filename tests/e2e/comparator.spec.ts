@@ -312,3 +312,33 @@ test("every comparator block with figures links to its own section of the method
   for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pasning", exact: true })).toBeInViewport();
 });
+
+test("two adults with one pay empty: the total says the tax is for one adult, one tap to the empty field", async ({ page }) => {
+  await openPair(page, "101", "147");
+  await page.getByText("2 voksne", { exact: true }).click();
+  const pay1 = page.getByLabel("Voksen 1: løn før skat om året");
+  const pay2 = page.getByLabel("Voksen 2: løn før skat om året");
+  const note = page.getByTestId("empty-pay-note");
+
+  // Typing pay 1 and moving on into pay 2: no note while the reader is in the empty field.
+  await pay1.fill("500000");
+  await pay2.focus();
+  await expect(page.getByTestId("total-diff")).toBeVisible();
+  await expect(note).toHaveCount(0);
+
+  // Leaving pay 2 empty: the note names the adult and the cause.
+  await pay2.blur();
+  await expect(note).toHaveText("Voksen 2: ingen løn skrevet, så skatten i summen er kun for voksen 1. Skriv lønnen for voksen 2.");
+
+  // One tap back to the empty field; typing a pay there removes the note.
+  await note.getByRole("link", { name: "Skriv lønnen for voksen 2" }).click();
+  await expect(pay2).toBeFocused();
+  await pay2.fill("410000");
+  await pay2.blur();
+  await expect(note).toHaveCount(0);
+
+  // Back to 1 voksen: no note either.
+  await pay2.fill("");
+  await page.getByText("1 voksen", { exact: true }).click();
+  await expect(note).toHaveCount(0);
+});
