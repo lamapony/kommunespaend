@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, CARE_TYPES, churchMembers, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { GRUNDVAERDI_LOOKUP } from "@/lib/constants";
@@ -258,7 +258,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       <div className="space-y-6 lg:col-span-7">
         <Names A={A} B={B} />
         <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
-        <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
+        <TaxBlock result={result} A={A} B={B} advanced={advanced} church={churchMembers(household)} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
         <RatioBlock A={A} B={B} />
@@ -646,11 +646,15 @@ function RateRow({ label, series, A, B }: { label: string; series: "KOM" | "KIRK
   return <PairRow label={label} A={A} B={B} a={fig(A)} b={fig(B)} />;
 }
 
-function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Comparison; A: Area; B: Area; advanced: boolean; churchMembers: number[] }) {
+function TaxBlock({ result, A, B, advanced, church }: { result: Comparison; A: Area; B: Area; advanced: boolean; church: ReturnType<typeof churchMembers> }) {
+  // The kirkeskat line names only the members it is charged for: a member with no pay in the sum pays none of it.
   const lines = result.lines
     .filter((l) => l.kind === "kommuneskat" || l.kind === "kirkeskat")
-    .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${churchMembers.join(" og ")}` } : l));
+    .map((l) => (l.kind === "kirkeskat" ? { ...l, detail: `voksen ${church.counted.join(" og ")}` } : l));
+  const hasKirke = lines.some((l) => l.kind === "kirkeskat");
   const scale = barScale([result]);
+  const noPay = church.noPay.join(" og ");
+  const pay = advanced ? "indkomst" : "løn";
   return (
     <Block id="h-skat" title="Skat" testid="block-skat" A={A} B={B}>
       {lines.length === 0 ? (
@@ -663,7 +667,15 @@ function TaxBlock({ result, A, B, advanced, churchMembers }: { result: Compariso
           {lines.map((l) => (
             <TaxRow key={l.id} line={l} A={A} B={B} scale={scale} />
           ))}
-          {!lines.some((l) => l.kind === "kirkeskat") && <p className="text-sm text-muted">Ingen voksne er medlem af folkekirken, så kirkeskat er ikke med.</p>}
+          {church.noPay.length > 0 ? (
+            // A ticked member with no pay: never say "no member", and say whose kirkeskat is left out and why.
+            <p className="text-sm text-muted" data-testid="church-no-pay">
+              Voksen {noPay} er medlem af folkekirken, men har ingen {pay} i summen, så kirkeskat
+              {hasKirke ? ` for voksen ${noPay}` : ""} er ikke med.
+            </p>
+          ) : (
+            !hasKirke && <p className="text-sm text-muted">Ingen voksne er medlem af folkekirken, så kirkeskat er ikke med.</p>
+          )}
         </>
       )}
       <p className="mt-3 text-sm text-muted">
