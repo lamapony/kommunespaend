@@ -338,17 +338,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       <div aria-live="polite">
         {!ans ? (
           <p className="mt-2 text-base">Skriv jeres løn, tilføj et barn eller en grundværdi, så regner vi forskellen ud i kroner.</p>
-        ) : ans.amount === 0 ? (
-          <p className="mt-2 text-xl font-semibold">Samme beløb i begge kommuner</p>
         ) : (
           <>
-            <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl">
-              <span className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</span> er{" "}
-              <span className="num whitespace-nowrap" data-testid="total-diff">
-                {kr(ans.amount)}
-              </span>{" "}
-              billigere om året
-            </p>
+            {ans.amount === 0 ? (
+              <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl">Samme beløb i begge kommuner</p>
+            ) : (
+              <p className="mt-2 text-xl font-semibold text-balance sm:text-2xl">
+                <span className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</span> er{" "}
+                <span className="num whitespace-nowrap" data-testid="total-diff">
+                  {kr(ans.amount)}
+                </span>{" "}
+                billigere om året
+              </p>
+            )}
+            {/* Shown even when the difference is 0 kr., so a tied pair (e.g. equal kommuneskat) still states what
+                each kommune costs per year, aligned with the sticky kommune names above. */}
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <p>
                 <span className="block text-muted">I alt<span className="sr-only">, {A.name}</span></span>
@@ -486,7 +490,14 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
       <a href="#total" data-testid="phone-total" className="flex min-h-11 items-center justify-between gap-3 text-base text-ink no-underline">
         <span>
           {ans.amount === 0 ? (
-            "Samme beløb i begge kommuner"
+            <>
+              Samme beløb i begge kommuner
+              {kr(result.totalA) === kr(result.totalB) && (
+                <>
+                  : <strong className="num whitespace-nowrap">{kr(result.totalA)}</strong> om året
+                </>
+              )}
+            </>
           ) : (
             <>
               <strong className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</strong> er{" "}
