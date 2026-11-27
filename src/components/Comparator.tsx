@@ -882,10 +882,27 @@ function LandBlock({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
       {line ? (
         <TaxRow line={{ ...line, label: "For en ny køber, vejledende", detail: undefined }} A={A} B={B} scale={barScale([result])} />
       ) : (
-        <RateRow label="Grundskyldspromille" series="GRUND" A={A} B={B} />
+        <>
+          <RateRow label="Grundskyldspromille" series="GRUND" A={A} B={B} />
+          {/* On phones this block sits far below the form: one tap back to the grundværdi field, focused and ready to
+              type. The kroner line then replaces this button. */}
+          <button
+            type="button"
+            data-testid="go-to-land"
+            onClick={() => {
+              const field = document.getElementById("land");
+              if (!field) return;
+              field.scrollIntoView({ block: "center" });
+              field.focus({ preventScroll: true });
+            }}
+            className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+          >
+            Skriv en grundværdi
+          </button>
+        </>
       )}
       <p className="mt-3 text-sm text-muted">
-        {line ? "Promillen ganget med 80 % af grundværdien." : "Skriv en grundværdi for at se beløbet for en ny køber."} Stigningsbegrænsning og
+        {line ? "Promillen ganget med 80 % af grundværdien." : "Så ser du beløbet for en ny køber."} Stigningsbegrænsning og
         skatterabat for nuværende ejere er ikke med. Det rigtige beløb for en bestemt bolig står på forskudsopgørelsen.{" "}
         <Link href="/metode#grundskyld" className="underline">
           Mere om grundskyld
