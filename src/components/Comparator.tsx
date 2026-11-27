@@ -52,11 +52,17 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   }
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
+  const [pairRead, setPairRead] = useState(false);
   useEffect(() => {
     const p = readPair(window.location.search);
     if (p.a) setCodeA(p.a);
     if (p.b) setCodeB(p.b);
+    setPairRead(true);
   }, []);
+  // Runs after the commit that put the pair from the link on screen: only now show the comparator (see globals.css).
+  useEffect(() => {
+    if (pairRead) document.documentElement.removeAttribute("data-pair");
+  }, [pairRead]);
 
   function setPair(a: string, b: string) {
     setCodeA(a);
@@ -106,7 +112,10 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+    <div className="relative grid gap-6 lg:grid-cols-12 lg:gap-8" data-pair-wait>
+      <p className="pair-loading absolute inset-x-0 top-0 text-base text-muted" data-testid="pair-loading">
+        Åbner de to kommuner fra linket.
+      </p>
       <form
         ref={formRef}
         style={{ top: stickyTop }}
