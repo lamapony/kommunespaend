@@ -25,27 +25,37 @@ const KR_PREFIX = /^\s*(kr\.?|dkk)\s*/i;
 // or the Danish whole-kroner mark ",-" (also ",--", and the dash a phone's smart punctuation makes of "--").
 const KR_AMOUNT = /^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}([ \u00a0\u202f]\d{3})+)(,\d{1,2}|,-{1,2}|,[\u2013\u2014])?$/;
 const WHOLE_KR_MARK = /,(-{1,2}|[\u2013\u2014])$/;
+// Millions, as a home price or a grundværdi is often written: "1,5 mio.", "2 mio. kr.", "1,25 millioner". At most two
+// decimals, so "500,000" (an English-style 500.000) never turns into 500 mio. on the way to "500,000 mio.".
+const KR_MIO = /^(\d{1,3})(?:,(\d{1,2}))?\s*(?:mio\.?|millioner|million)$/i;
 /** Above this a typed amount is almost surely a slip (and float precision starts to matter). */
 const KR_MAX = 1_000_000_000;
 
 /**
  * Parse what a person types or pastes into a kroner field, as a Danish amount: "500000", "500.000", "500 000",
- * "500.000,00 kr.", "500.000,-", "kr. 500.000,-" → 500000. The whole input must be an amount; anything else is
- * invalid, never re-read as a different number ("-50.000", "500,000.00", "5OO.000", "1.5"). Empty or blank → empty.
+ * "500.000,00 kr.", "500.000,-", "kr. 500.000,-" → 500000, and "1,5 mio." → 1500000. The whole input must be an
+ * amount; anything else is invalid, never re-read as a different number ("-50.000", "500,000.00", "5OO.000", "1.5",
+ * "1.5 mio."). Empty or blank → empty.
  */
 export function parseKrInput(input: string): ParsedKr {
   const t = input.trim().replace(KR_SUFFIX, "").replace(KR_PREFIX, "").trim();
   if (!t) return input.trim() ? { kind: "invalid" } : { kind: "empty" };
+  const mio = KR_MIO.exec(t);
+  if (mio) return { kind: "ok", value: Number(mio[1]) * 1_000_000 + Number((mio[2] ?? "").padEnd(2, "0")) * 10_000 };
   if (!KR_AMOUNT.test(t)) return { kind: "invalid" };
   const value = Number(t.replace(WHOLE_KR_MARK, "").replace(/[.\s\u00a0\u202f]/g, "").replace(",", "."));
   return Number.isFinite(value) && value <= KR_MAX ? { kind: "ok", value } : { kind: "invalid" };
 }
 
+/** Every tail of the million words: "mio", "io", "o", "millioner", "illioner", ... */
+const MIO_RESTS = ["mio", "millioner"].flatMap((w) => Array.from({ length: w.length }, (_, k) => w.slice(k)));
+
 /** True when typing more characters could still turn the text into a valid amount ("500.0" → "500.000"). */
 function canComplete(input: string): boolean {
   // Endings that finish a valid amount or suffix: "500.0"+"00", "500 k"+"r.", "500 D"+"KK", "500 DK"+"K". With a
   // digit after them they also finish a currency typed in front: "k"+"r"+"4", "DK"+"K"+"4", "kr. "+"4".
-  const endings = ["0", "00", "000", "r", "r.", "k", "kk"];
+  // A million word on its way: "1,5 m"+"io", "1,5 mill"+"ioner".
+  const endings = ["0", "00", "000", "r", "r.", "k", "kk", ...MIO_RESTS];
   return endings.some((more) => parseKrInput(input + more).kind === "ok" || parseKrInput(`${input}${more} 0`).kind === "ok");
 }
 
