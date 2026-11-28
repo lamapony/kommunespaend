@@ -1,8 +1,8 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, compare, rankOf, rankPlacement, shownDiff, stripPos, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
-import { byCode, KOMMUNER } from "@/lib/data";
+import { byCode, KOMMUNER, NATIONAL } from "@/lib/data";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -209,6 +209,71 @@ describe("rankOf", () => {
     const lowest = Math.min(...kom.filter((v): v is number => v !== null));
     const first = KOMMUNER.filter((k) => k.tax.KOM === lowest);
     for (const k of first) expect(rankOf(k.tax.KOM, kom)).toEqual({ rank: 1, of: 98, tied: first.length > 1 });
+  });
+});
+
+describe("rankPlacement and stripPos", () => {
+  it("places ties at the end they are closer to, so tied top values reach 1 and tied bottom values reach 0", () => {
+    const topTie = [10, 20, 30, 30, 30];
+    expect(rankPlacement(30, topTie)).toEqual({ rank: 3, fromTop: 1, of: 5, tied: true, side: "high", pos: 1 });
+    expect(rankPlacement(20, topTie)).toEqual({ rank: 2, fromTop: 4, of: 5, tied: false, side: "low", pos: 0.25 });
+    expect(rankPlacement(10, topTie)).toEqual({ rank: 1, fromTop: 5, of: 5, tied: false, side: "low", pos: 0 });
+
+    const bottomTie = [10, 10, 10, 20, 30];
+    expect(rankPlacement(10, bottomTie)).toEqual({ rank: 1, fromTop: 3, of: 5, tied: true, side: "low", pos: 0 });
+
+    // A tie straddling the midpoint picks the end it is closer to (fromTop 3 < rank 4).
+    const midTie = [1, 2, 3, 4, 4, 4, 5, 6];
+    expect(rankPlacement(4, midTie)).toEqual({ rank: 4, fromTop: 3, of: 8, tied: true, side: "high", pos: 5 / 7 });
+
+    // All values equal or single value: sits at 0.
+    expect(rankPlacement(5, [5, 5, 5])).toEqual({ rank: 1, fromTop: 1, of: 3, tied: true, side: "low", pos: 0 });
+    expect(stripPos(5, [5, 5, 5])).toBe(0);
+    expect(rankPlacement(null, [1, 2])).toBeNull();
+    expect(stripPos(null, [1, 2])).toBeNull();
+  });
+
+  it("places a reference figure strictly between its neighbours and on the dot when equal", () => {
+    const xs = [24, 25, 25.1, 26];
+    // 25.05 sits halfway between index 1 (25) and index 2 (25.1): pos = 1.5 / 3 = 0.5.
+    const nat = stripPos(25.05, xs)!;
+    expect(nat).toBeCloseTo(0.5, 6);
+    expect(rankPlacement(25, xs)!.pos).toBeLessThan(nat);
+    expect(rankPlacement(25.1, xs)!.pos).toBeGreaterThan(nat);
+    // Exact match: dot and tick share the same slot.
+    expect(stripPos(25.1, xs)).toBe(rankPlacement(25.1, xs)!.pos);
+    // Clamped at both ends.
+    expect(stripPos(20, xs)).toBe(0);
+    expect(stripPos(30, xs)).toBe(1);
+  });
+
+  it("keeps strip dots strictly ordered against hele landet and endpoints across all 98 kommuner", () => {
+    const series: [string, (a: Area) => number | null, boolean][] = [
+      ["KOM", (a) => a.tax.KOM, true],
+      ["KIRKE", (a) => a.tax.KIRKE, true],
+      ["GRUND", (a) => a.tax.GRUND, true],
+      ["F47", (a) => a.care.F47, true],
+      ["F55", (a) => a.care.F55, true],
+      ["F03+F58", (a) => (a.care.F03 !== null && a.care.F58 !== null ? a.care.F03 + a.care.F58 : null), false],
+      ["F50+F59", (a) => (a.care.F50 !== null && a.care.F59 !== null ? a.care.F50 + a.care.F59 : null), false],
+    ];
+    for (const [name, get, hasNat] of series) {
+      const all = KOMMUNER.map(get);
+      const nv = hasNat ? get(NATIONAL) : null;
+      const nPos = nv !== null ? stripPos(nv, all)! : null;
+      for (const k of KOMMUNER) {
+        const kv = get(k);
+        if (kv === null) continue;
+        const p = rankPlacement(kv, all)!;
+        if (p.side === "low" && p.rank === 1) expect(p.pos, `${name} ${k.name} min`).toBe(0);
+        if (p.side === "high" && p.fromTop === 1) expect(p.pos, `${name} ${k.name} max`).toBe(1);
+        if (nv !== null && nPos !== null) {
+          if (kv < nv) expect(p.pos, `${name} ${k.name} < national`).toBeLessThan(nPos);
+          else if (kv > nv) expect(p.pos, `${name} ${k.name} > national`).toBeGreaterThan(nPos);
+          else expect(p.pos, `${name} ${k.name} == national`).toBe(nPos);
+        }
+      }
+    }
   });
 });
 

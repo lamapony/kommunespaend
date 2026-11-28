@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
-import { rankOf } from "@/lib/model";
+import { rankPlacement, stripPos } from "@/lib/model";
 import { kr, MISSING_CARE, NOT_PUBLISHED } from "@/lib/format";
 import { SITE_URL, openGraph } from "@/lib/site";
 
@@ -28,23 +28,14 @@ type Row = { label: string; detail?: string; table: TableId; series: string; get
 
 /** "3. laveste af 97" in the lower half, "22. højeste af 98" in the upper half. Ties say so. */
 function rankText(value: Cell, all: Cell[]) {
-  const r = rankOf(value, all);
-  if (r === null || value === null) return null;
-  const nums = all.filter((v): v is number => v !== null);
-  const fromTop = nums.filter((v) => v > value).length + 1;
-  const low = r.rank <= Math.ceil(r.of / 2);
+  const p = rankPlacement(value, all);
+  if (!p) return null;
+  const low = p.side === "low";
   return {
-    text: `${low ? r.rank : fromTop}. ${low ? "laveste" : "højeste"} af ${r.of}${r.tied ? " (delt plads)" : ""}`,
-    rank: `${r.rank}/${r.of}`,
-    pos: r.of > 1 ? (r.rank - 1) / (r.of - 1) : 0,
+    text: `${low ? p.rank : p.fromTop}. ${low ? "laveste" : "højeste"} af ${p.of}${p.tied ? " (delt plads)" : ""}`,
+    rank: `${p.rank}/${p.of}`,
+    pos: p.pos,
   };
-}
-
-/** Where a value (e.g. the national figure) falls on the same lowest-highest strip as the 98 kommuner. */
-function stripPos(value: Cell, all: Cell[]) {
-  const nums = all.filter((v): v is number => v !== null);
-  if (value === null || nums.length < 2) return null;
-  return nums.filter((v) => v < value).length / (nums.length - 1);
 }
 
 const diffText = (r: Row, d: number) => {
@@ -72,9 +63,15 @@ const at = (p: number) => `calc(0.5rem + ${p} * (100% - 1rem))`;
 /** Position among the kommuner on one shared scale: lowest on the left, highest on the right; tick = hele landet. */
 function RankStrip({ pos, national }: { pos: number; national?: number | null }) {
   return (
-    <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true">
-      {national != null && <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} />}
-      <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka" style={{ left: at(pos) }} />
+    <div className="relative mt-2 h-3 rounded-full bg-paper" aria-hidden="true" data-testid="rank-strip">
+      {national != null && (
+        <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: at(national) }} data-testid="rank-national" />
+      )}
+      <span
+        className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ka"
+        style={{ left: at(pos) }}
+        data-testid="rank-dot"
+      />
     </div>
   );
 }
