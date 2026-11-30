@@ -21,6 +21,10 @@ Static export (`out/`), Cloudflare Pages compatible: no server code, no API rout
 | `npm run data:build` | Compact `public/data/kommuner.json` for the site (also `prebuild` and `pretest`) |
 
 ## Data refresh
+The fetch loads and parses all four tables before writing any extract or the manifest. If a request or parse fails,
+the previous files stay unchanged. Final filesystem writes are not transactional; a disk/write failure still requires
+restoring the snapshot or running the fetch again before building.
+
 `.github/workflows/data-refresh.yml` runs weekly (and on demand). It re-fetches, and `scripts/refresh-plan.mjs`
 compares the result with the committed `data/` (content only; the fetch's own `fetchedAt`/`generatedAt` do not
 count). If something changed it runs every check on the new data and opens a PR. The dry run (`simulate`) back-dates
