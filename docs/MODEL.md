@@ -132,6 +132,12 @@ other year are refused: `npm run data:check` stops with an explicit message, a u
 `src/lib/data.ts` throws at build time. A new PSKAT year therefore needs every constant re-verified (value, `year`,
 `verifiedOn`) and `RULES_YEAR` bumped before the data can ship.
 
+## Import integrity
+The StatBank CSV parser rejects rows with a different column count from the header, empty area or series codes,
+and repeated area/series pairs. A truncated row is an import error, not an unpublished figure; a duplicate cell
+must not overwrite an earlier value, even if that value is zero or missing. An explicitly empty value cell still
+means missing, as does `..`. These guards run during `npm run data`, before the affected table is written.
+
 ## Amounts typed by the user
 `parseKr` reads the whole field as a Danish amount: digits, optional thousand groups with `.` or a space, optional
 `,dd` øre or the whole-kroner mark `,-`, optional `kr.`/`DKK` before or after (`kr. 480.000,-`). Anything else (a minus sign, `500,000.00`, letters) is invalid: the field shows an
