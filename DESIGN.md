@@ -60,3 +60,8 @@ Weights: 400 body, 600 headings and figures. Sentence case everywhere, no all-ca
 
 ## Radius and elevation
 Inputs and chips 10 px, panels 16 px. One shadow on panels only. No gradients.
+
+## National story on home
+See docs/redesign/DESIGN.md. After the tool, show a single published-rate distribution with a finding-led
+heading, source and endpoint links. National evidence uses ink, never the A/B colours. Keep ties and
+missing data explicit. Method, privacy and about close the home scroll as short prose, without card chrome.

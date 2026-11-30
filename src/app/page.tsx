@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HomeStory } from "@/components/HomeStory";
 import { Comparator } from "@/components/Comparator";
 import { KOMMUNER, SOURCES } from "@/lib/data";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
@@ -49,6 +50,7 @@ export default function Home() {
         </p>
       </noscript>
       <Comparator />
+      <HomeStory />
       <details id="alle-kommuner" className="group mt-12 scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
           <span>Alle 98 kommuner: satser, takster og normering</span>

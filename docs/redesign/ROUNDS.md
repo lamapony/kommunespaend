@@ -83,3 +83,40 @@ See `docs/STATUS.md`.
    at the layout.
 5. Older open items: `docs/brand/A-mark-on-dark.svg` is identical to `A-mark.svg`, and the transparent 32/64 px
    favicons are under 3:1 on dark tabs (both need the original brand pack; Dima).
+
+## ks-polish-20261130c: home national story
+
+Chosen gap: ks-story-home, first open gap not covered by the 64 open drafts inspected. Base is latest main
+890b2d0. Source: live home HTML (calculator, directory disclosure, footer only), recipe and gap list dated
+2026-11-30. This is a focused addition, not a composition redesign of the calculator.
+
+Composition: a single static rate distribution followed by endpoint links and short prose closes, preserving
+the established rank-strip language. No alternative home/result redesign was needed for this scoped gap.
+Root DESIGN.md and docs/redesign/DESIGN.md encode the recurring rules (no invented mean, preserve ties,
+missing is no data, national ink is distinct from pair colours).
+
+| Reader task | Before, live HTML | After, exported HTML | Browser score |
+|---|---|---|---|
+| First-screen path to compare | Question + form | Unchanged; new sections follow comparator | Blocked, not scored |
+| National finding, year and coverage | Absent | Present with published min/max and every kommune mark | Blocked, not timed |
+| Follow either endpoint to evidence | No national endpoints | All tied endpoints link to existing kommune pages | Static targets checked; clicks blocked |
+| Method + limits without leaving home | Global footer link only | Short method close and full-method link | Static pass; browser blocked |
+| Privacy + project identity on home | Footer sentence only | Dedicated short privacy and about closes | Static pass; browser blocked |
+
+Five main-session review passes (independent checker launch failed):
+- Consistency: existing Public Sans/tokens and neutral national data; no card kit or A/B colour misuse.
+- Mobile: new prose has bounded measure, grid stacks below sm, SVG has responsive width, links min-height 44.
+  Actual overflow, enlarged text, optical centering and screenshots remain unverified due to browser launch.
+- States: helper tests cover null, zero, ties, equal and empty data; no new loading or input state.
+- Live scenario: HTML audit confirms gap; export links and existing destination files checked. Pointer/keyboard blocked.
+- Launch: purpose, metadata and existing sources retained; no new tracking, dependencies, storage or client component.
+
+Fix pass: shortened national heading to reduce phone wrapping; gave SVG a single explicit aria-label (avoids
+React title-child limitations in static export). Review against the full anti-slop guide retained the
+existing product-specific design; new content has no entrance hiding, overlays, clipping, glows, gradients,
+hover movement, placeholder figures or non-working faux controls. Pixel-level checks remain blocked.
+
+Before paths intended: `.orchestra/shots/ks-story-home/before/{375,768,1440}.png`.
+After paths intended: `.orchestra/shots/ks-story-home/after/{375,768,1440}.png`.
+No screenshots were produced: Chromium fails with macOS MachPortRendezvousServer permission denied.
+Lighthouse and browser e2e are blocked for the same reason. Do not treat this round as a passed visual gate.

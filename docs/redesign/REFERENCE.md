@@ -35,3 +35,12 @@ Public Sans, and the shared family look with Lønspænd (see `DESIGN.md` and `CL
 - Metode tables become one block per row on phones instead of scrolling sideways. This follows the reference's rule that tables and numbers are the main content, so they must be readable on a
   phone.
 - Missing data looks the same everywhere: an amber left-rule note, never a dash or a zero.
+
+## ks-story-home references (2026-11-30)
+
+The scoped home addition uses three live references, inspected as HTML because local Chromium is blocked:
+- https://lonspaend.dk: national story after the answer, then method, privacy and about in the same scroll.
+- https://www.dst.dk/da/Statistik/emner/oekonomi/offentlig-oekonomi/skatter-og-afgifter: scope and year beside each figure, source access alongside the evidence.
+- https://service-manual.ons.gov.uk/: public-statistics reading and audit paths; existing ONS-derived typography retained.
+
+Product rules extracted from them are in docs/redesign/DESIGN.md, using this project's approved tokens.
