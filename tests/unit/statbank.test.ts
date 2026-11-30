@@ -35,6 +35,25 @@ describe("parseCsv", () => {
   it("rejects an unexpected header", () => {
     expect(() => parseCsv("A;B;C\n1;2;3", { area: "OMRÅDE", series: "INSTITUTION" })).toThrow(/header/);
   });
+  it.each([
+    "101;F58;2026", // Truncated, not an explicitly empty value cell.
+    "101;F58;2026;8808;extra",
+    ";F58;2026;8808",
+    "101;;2026;8808",
+    "101;F58;2026;8808\n\n563;F58;2026;0",
+  ])("rejects malformed rows instead of fabricating missing data: %s", (rows) => {
+    expect(() => parseCsv(`OMRÅDE;INSTITUTION;TID;INDHOLD\n${rows}`, { area: "OMRÅDE", series: "INSTITUTION" }))
+      .toThrow(/CSV row \d+/);
+  });
+  it.each(["8808", "0", "..", ""])("rejects duplicate cells even when the first value is '%s'", (first) => {
+    const duplicate = `OMRÅDE;INSTITUTION;TID;INDHOLD\n101;F58;2026;${first}\n101;F58;2026;0`;
+    expect(() => parseCsv(duplicate, { area: "OMRÅDE", series: "INSTITUTION" }))
+      .toThrow(/Duplicate CSV cell.*101.*F58/);
+  });
+  it("preserves an explicitly empty value cell as missing", () => {
+    expect(parseCsv("OMRÅDE;INSTITUTION;TID;INDHOLD\n101;F58;2026;", { area: "OMRÅDE", series: "INSTITUTION" }))
+      .toEqual({ data: { "101": { F58: null } }, stats: { cells: 1, present: 0, missing: 1 } });
+  });
 });
 
 describe("request helpers", () => {

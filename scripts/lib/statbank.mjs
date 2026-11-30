@@ -39,7 +39,8 @@ export function parseCell(raw) {
 
 /**
  * Parse a StatBank CSV extract (valuePresentation=Code, semicolon separated, optional UTF-8 BOM)
- * into data[area][series] = number | null.
+ * into data[area][series] = number | null. Malformed rows and duplicate cells are rejected,
+ * so a broken extract cannot silently manufacture missing values or overwrite published ones.
  * @param {string} csv
  * @param {{ area: string, series: string }} vars
  * @returns {{ data: Record<string, Record<string, number | null>>, stats: { cells: number, present: number, missing: number } }}
@@ -56,12 +57,20 @@ export function parseCsv(csv, { area, series }) {
   const data = {};
   let present = 0;
   let missing = 0;
-  for (const line of rows) {
+  for (const [index, line] of rows.entries()) {
     const c = line.split(";");
+    const areaCode = c[iArea]?.trim();
+    const seriesCode = c[iSeries]?.trim();
+    if (c.length !== cols.length || !areaCode || !seriesCode) {
+      throw new Error(`Invalid CSV row ${index + 2}: expected ${cols.length} columns and non-empty area and series codes`);
+    }
+    if (Object.hasOwn(data[areaCode] ?? {}, seriesCode)) {
+      throw new Error(`Duplicate CSV cell at row ${index + 2}: ${areaCode} ${seriesCode}`);
+    }
     const value = parseCell(c[iVal]);
     if (value === null) missing++;
     else present++;
-    (data[c[iArea]] ??= {})[c[iSeries]] = value;
+    (data[areaCode] ??= {})[seriesCode] = value;
   }
   return { data, stats: { cells: rows.length, present, missing } };
 }
