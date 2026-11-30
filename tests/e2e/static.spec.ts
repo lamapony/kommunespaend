@@ -60,7 +60,7 @@ test("titles and descriptions are unique per page type", async ({ page }) => {
 
 test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", async ({ page }) => {
   await page.goto("/kommune/koebenhavn");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("København Kommune: skat, pasning og normering");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("København: kommuneskat under hele landet");
   // Expectations come from the extract, so a refreshed or corrected rate does not need a test edit.
   const kom = RAW.PSKAT.data["101"].KOM!;
   const rank = KOMMUNER.filter((k) => RAW.PSKAT.data[k.code].KOM! < kom).length + 1;
@@ -114,4 +114,41 @@ test("unknown path shows the Danish 404", async ({ page }) => {
   // The tab and the screen reader's page announcement name the dead end, not the home page's search title.
   await expect(page).toHaveTitle("Siden findes ikke | Kommunespænd");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Adressen findes ikke/);
+});
+
+test("all 98 kommune exports lead with a published finding and identify the place without JS", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const descriptions = new Set<string>();
+  const titles = new Set<string>();
+  const previews = new Set<string>();
+  for (const k of KOMMUNER) {
+    const html = readFileSync(resolve(__dirname, `../../out/kommune/${slugOf(k.code)}.html`), "utf8");
+    const title = html.match(/<title>(.*?)<\/title>/)![1];
+    const preview = html.match(/<meta property="og:description" content="([^"]*)"/)![1];
+    expect(titles.has(title)).toBe(false);
+    expect(previews.has(preview)).toBe(false);
+    titles.add(title);
+    previews.add(preview);
+    expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^\"]*/kommune/${slugOf(k.code)}"`));
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(scripts.some((s) => s["@type"] === "BreadcrumbList")).toBe(true);
+    const place = scripts.find((s) => s["@type"] === "Place");
+    expect(place.name).toBe(k.name);
+    expect(place.identifier.value).toBe(k.code);
+    expect(place.url).toMatch(new RegExp(`/kommune/${slugOf(k.code)}$`));
+    expect(place.containedInPlace).toEqual({ "@type": "Country", name: "Danmark" });
+    expect(descriptions.has(place.description)).toBe(false);
+    descriptions.add(place.description);
+    const rate = RAW.PSKAT.data[k.code].KOM;
+    const national = RAW.PSKAT.data["000"].KOM;
+    expect(rate).not.toBeNull();
+    expect(national).not.toBeNull();
+    const relation = rate! === national! ? "lig med" : rate! < national! ? "under" : "over";
+    expect(html).toContain(`${k.name}: kommuneskat ${relation} hele landet</h1>`);
+    expect(html).toContain(`Kommuneskat ${RAW.PSKAT.period} er ${pct(rate!)} mod ${pct(national!)} for hele landet`);
+    expect(html).toContain("Det er satsen, ikke husstandens samlede udgifter.");
+    expect(html).toContain(`href="/?a=${k.code}&amp;b=${k.code === "101" ? "147" : "101"}"`);
+    for (const table of ["PSKAT", "RES88", "BOERN8"]) expect(html).toContain(`data-figure="${table}:${k.code}:`);
+  }
 });

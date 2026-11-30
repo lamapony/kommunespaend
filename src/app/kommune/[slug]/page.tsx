@@ -7,6 +7,7 @@ import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cel
 import { rankOf } from "@/lib/model";
 import { kr, MISSING_CARE, NOT_PUBLISHED } from "@/lib/format";
 import { SITE_URL, openGraph } from "@/lib/site";
+import { kommuneFinding } from "@/lib/kommune-finding";
 
 export const dynamicParams = false;
 
@@ -218,6 +219,17 @@ export default async function KommunePage({ params }: Props) {
   const k = bySlug((await params).slug);
   if (!k) notFound();
   const other = k.code === "101" ? "147" : "101";
+  const finding = kommuneFinding(k.name, k.tax.KOM, NATIONAL.tax.KOM, SOURCES.PSKAT.period);
+  const place = {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    "@id": `${SITE_URL}/kommune/${k.slug}#place`,
+    name: k.name,
+    url: `${SITE_URL}/kommune/${k.slug}`,
+    identifier: { "@type": "PropertyValue", propertyID: "kommunekode", value: k.code },
+    containedInPlace: { "@type": "Country", name: "Danmark" },
+    description: `${finding.heading}. ${finding.detail}`,
+  };
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -229,6 +241,7 @@ export default async function KommunePage({ params }: Props) {
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(place).replace(/</g, "\\u003c") }} />
       <div className="max-w-3xl">
         <nav aria-label="Brødkrumme" className="mb-3 text-sm text-muted">
           <Link href="/" className="inline-flex min-h-11 items-center underline">
@@ -236,9 +249,13 @@ export default async function KommunePage({ params }: Props) {
           </Link>{" "}
           / {k.name}
         </nav>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{k.name} Kommune: skat, pasning og normering</h1>
-        <p className="mt-3 text-base text-muted">
-          Satser og takster for {k.name} sammenlignet med hele landet, og kommunens plads blandt de 98 kommuner.
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{finding.heading}</h1>
+        <p className="mt-3 text-base text-muted" data-testid="kommune-finding">
+          {finding.detail}
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          Kilde: Danmarks Statistik, <a href={SOURCES.PSKAT.url} className="underline">PSKAT {SOURCES.PSKAT.period}</a>.
+          {" "}Det er satsen, ikke husstandens samlede udgifter. Se også pasning, grundskyld og normering nedenfor.
         </p>
         <p className="mt-4">
           <Link
