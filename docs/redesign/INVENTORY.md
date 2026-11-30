@@ -87,3 +87,12 @@ Round 1 additions (now part of the inventory): `<noscript>` note on `/`; `#alle-
 kommune page BreadcrumbList JSON-LD, takst + frokost headline with rank on that figure ("efter takst alene" when the
 kommune's lunch rate is missing), strip key per card with a national tick; metode "På denne side" contents and a
 "Kontrolleret" column; 404 links to the list and the method page; sitemap `lastModified`.
+
+## ks-story-home addition (2026-11-30)
+
+After the comparator, before the existing all-kommuner disclosure: `#kommuneskat-i-danmark` national story,
+finding-led heading from PSKAT KOM minimum/maximum, all published kommune rates on one static SVG strip,
+explicit year / coverage / DST Hele landet value, linked endpoint names (including ties), missing kommuner
+named as `no data`. No rates: no graphic or invented endpoints, explicit `no data`.
+Then short method, privacy and about closes; full method link retained. All earlier routes, controls,
+figures and source lines stay present. New content is static, visible without JS and has no motion.

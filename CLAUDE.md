@@ -36,3 +36,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   message shows while typing once the text can no longer become an amount (no layout jump on blur under a tap).
 - Sharing copies a link with the two kommune codes only, and the note under the button says so in words (no pay,
   children or land value). Labels and notes swap in place, so a tap never moves the panel.
+- Home national story: published kommuneskat distribution in ink, after the tool; no claim that the lowest tax
+  rate is the cheapest household. Keep endpoint ties, missing data and DST Hele landet explicit.
