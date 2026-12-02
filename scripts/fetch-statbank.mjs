@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import { API, LICENCE, TABLES, dataRequest, describe, isKommuneCode, parseCsv } from "./lib/statbank.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT_DIR = path.join(ROOT, "data", "statbank");
 
 async function request(url, init, attempt = 1) {
   try {
@@ -63,8 +62,11 @@ async function fetchTable(t) {
   };
 }
 
-async function main() {
-  await mkdir(OUT_DIR, { recursive: true });
+/** Fetch every table before replacing any cached data. A failed request leaves the last complete snapshot intact.
+ * outDir is the data directory; loadTable is injectable so failure paths can be tested without the live API.
+ * This protects against fetch failures, not filesystem failures during the final writes.
+ */
+export async function refreshTables({ outDir = path.join(ROOT, "data"), loadTable = fetchTable } = {}) {
   const manifest = {
     publisher: "Danmarks Statistik",
     api: API,
@@ -73,11 +75,12 @@ async function main() {
     generatedAt: new Date().toISOString(),
     sources: [],
   };
+  const fetched = [];
   for (const t of TABLES) {
     process.stdout.write(`${t.id} (${t.note}) ... `);
-    const out = await fetchTable(t);
+    const out = await loadTable(t);
+    fetched.push(out);
     const file = `statbank/${t.id}.json`;
-    await writeFile(path.join(ROOT, "data", file), JSON.stringify(out, null, 1) + "\n");
     console.log(
       `period ${out.period}, updated ${out.updated}, ${out.stats.kommuner} kommuner, ` +
         `${out.stats.present} values, ${out.stats.missing} '..'`,
@@ -102,11 +105,17 @@ async function main() {
       sample: false,
     });
   }
-  await writeFile(path.join(ROOT, "data", "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  await mkdir(path.join(outDir, "statbank"), { recursive: true });
+  for (const out of fetched) {
+    await writeFile(path.join(outDir, "statbank", `${out.table}.json`), JSON.stringify(out, null, 1) + "\n");
+  }
+  await writeFile(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log(`Wrote ${TABLES.length} tables to data/statbank/ and data/manifest.json`);
 }
 
-main().catch((err) => {
-  console.error(`\nFAILED: ${err.message}`);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  refreshTables().catch((err) => {
+    console.error(`\nFAILED: ${err.message}`);
+    process.exit(1);
+  });
+}
