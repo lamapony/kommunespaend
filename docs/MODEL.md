@@ -8,7 +8,8 @@ kommune has no published figure (`..`) are shown, flagged, and **left out of the
 
 ## 1. Kommuneskat and kirkeskat
 
-Rates: PSKAT `KOM` (kommunal udskrivningsprocent) and `KIRKE` (kirkeskatteprocent), latest period.
+Rates: PSKAT `KOM` (kommunal udskrivningsprocent) and `KIRKE` (kirkeskatteprocent), the fetched period
+(latest StatBank year at or before `RULES_YEAR`).
 
 Per adult, from yearly gross wage `g` (default mode):
 
@@ -132,6 +133,10 @@ other year are refused: `npm run data:check` stops with an explicit message, a u
 `src/lib/data.ts` throws at build time. A new PSKAT year therefore needs every constant re-verified (value, `year`,
 `verifiedOn`) and `RULES_YEAR` bumped before the data can ship.
 
+`npm run data` asks each table for the latest period at or before `RULES_YEAR`. StatBank added 2027 to PSKAT and
+EJDSK2 on 2 December 2026; that period stays out until `RULES_YEAR` moves. When `RULES_YEAR` is bumped, the weekly
+refresh follows it, including whatever year comes after.
+
 ## Import integrity
 The StatBank CSV parser rejects rows with a different column count from the header, empty area or series codes,
 and repeated area/series pairs. A truncated row is an import error, not an unpublished figure; a duplicate cell
@@ -151,4 +156,5 @@ amber message, the total panel names the field, and the amount is left out. It i
 - Skatteloft: the PSL § 19 ceiling can cut mellemskat where the municipal rate is above 25,06 % and income is in
   the mellemskat base; not modelled.
 - BOERN8 is measured where the institution is, and is a year older than the fees.
-- No 2027 figures (RES88 and PSKAT end at 2026).
+- Periods after `RULES_YEAR` stay unfetched until the constants for that year are re-verified. PSKAT and EJDSK2
+  already publish 2027; RES88's latest period is still 2026.

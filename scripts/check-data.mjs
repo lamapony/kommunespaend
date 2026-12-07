@@ -4,7 +4,7 @@
 // on the land-tax promille, or missing cells were not preserved as missing.
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { isKommuneCode } from "./lib/statbank.mjs";
+import { isKommuneCode, parseRulesYear } from "./lib/statbank.mjs";
 
 const root = new URL("../data/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("manifest.json", root), "utf8"));
@@ -41,11 +41,10 @@ for (const s of manifest.sources) {
   assert.ok(t.data["000"], `${t.table}: Hele landet (000) present`);
 }
 
-// Tax year: the deductions in src/lib/constants.ts are verified for one income year (RULES_YEAR). New PSKAT rates
-// for another year must not silently run on those deductions; stop here with what to do instead.
+// Tax year: the deductions in src/lib/constants.ts are verified for one income year (RULES_YEAR). The fetch
+// stores the latest period at or before that year. A file for any other year must not run on those deductions.
 const constantsSrc = await readFile(new URL("../src/lib/constants.ts", import.meta.url), "utf8");
-const rulesYear = constantsSrc.match(/export const RULES_YEAR = (\d{4});/)?.[1];
-assert.ok(rulesYear, "src/lib/constants.ts: RULES_YEAR not found");
+const rulesYear = parseRulesYear(constantsSrc);
 const constantYears = [...constantsSrc.matchAll(/^\s*year: (\d{4}),/gm)].map((m) => m[1]);
 assert.ok(constantYears.length > 0 && constantYears.every((y) => y === rulesYear), `src/lib/constants.ts: every constant's year must equal RULES_YEAR ${rulesYear}, got ${constantYears}`);
 assert.equal(

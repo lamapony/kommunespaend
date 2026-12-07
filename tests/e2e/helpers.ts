@@ -1,13 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { isKommuneCode } from "../../scripts/lib/statbank.mjs";
 
 const dir = path.resolve(__dirname, "../../data/statbank");
 type Table = { table: string; period: string; updated: string; data: Record<string, Record<string, number | null>>; areas: { code: string; name: string }[] };
 export const RAW: Record<string, Table> = Object.fromEntries(
   ["PSKAT", "RES88", "BOERN8", "EJDSK2"].map((t) => [t, JSON.parse(readFileSync(path.join(dir, `${t}.json`), "utf8"))]),
 );
-export const KOMMUNER = RAW.PSKAT.areas.filter((a) => /^\d{3}$/.test(a.code) && a.code !== "000" && !/^08[1-5]$/.test(a.code));
+export const KOMMUNER = RAW.PSKAT.areas.filter((a) => isKommuneCode(a.code));
 /** The visible source line of a block: "Kilde: Danmarks Statistik, PSKAT, 2026, opdateret 2. december 2025." */
 export function sourceText(table: string, extra?: string) {
   const t = RAW[table];

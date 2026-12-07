@@ -16,9 +16,39 @@ export const TABLES = [
   { id: "EJDSK2", area: "OMRÅDE", series: "SKATPRO", note: "ejendomsskattepromiller" },
 ];
 
-/** True for a DST kommune code: three digits, not Hele landet (000) and not a region (081-085). */
+/**
+ * True for a DST kommune code: three digits, not Hele landet (000) and not a region.
+ * Regions share the 08x series (081–085, and 086 Region Østdanmark from the 2027 tables).
+ * A new code in that series must not become a 99th kommune.
+ */
 export function isKommuneCode(code) {
-  return /^\d{3}$/.test(code) && code !== "000" && !/^08[1-5]$/.test(code);
+  return /^\d{3}$/.test(code) && code !== "000" && !/^08\d$/.test(code);
+}
+
+/** The income year in src/lib/constants.ts. The fetch and the data check both read it from there. */
+export function parseRulesYear(source) {
+  const year = String(source).match(/export const RULES_YEAR = (\d{4});/)?.[1];
+  if (!year) throw new Error("src/lib/constants.ts: RULES_YEAR not found");
+  return year;
+}
+
+/**
+ * Latest StatBank period the verified tax rules can be applied to.
+ * Danmarks Statistik appends the next year before those rates may be combined with RULES_YEAR,
+ * so the newest Tid value is not the one to fetch. Bump RULES_YEAR and the same function follows.
+ * @param {{ id: string }[]} values Tid values from tableinfo
+ * @param {string} rulesYear four-digit RULES_YEAR
+ */
+export function selectPeriod(values, rulesYear) {
+  if (!/^\d{4}$/.test(String(rulesYear))) throw new Error(`RULES_YEAR must be a 4-digit year, got ${rulesYear}`);
+  const years = values.map((v) => String(v.id)).filter((id) => /^\d{4}$/.test(id));
+  const eligible = years.filter((id) => id <= String(rulesYear));
+  if (eligible.length === 0) {
+    throw new Error(
+      `No StatBank period at or before RULES_YEAR ${rulesYear} (published: ${years.join(", ") || "none"})`,
+    );
+  }
+  return eligible.reduce((latest, id) => (id > latest ? id : latest));
 }
 
 /**
@@ -90,8 +120,8 @@ export function dataRequest(t, period) {
   };
 }
 
-/** Latest period and labels from a TABLEINFO response. */
-export function describe(info, t) {
+/** Period at or before `rulesYear`, plus labels, from a TABLEINFO response. */
+export function describe(info, t, rulesYear) {
   const v = (id) => {
     const found = info.variables.find((x) => x.id === id);
     if (!found) throw new Error(`${t.id}: variable ${id} not in tableinfo (${info.variables.map((x) => x.id)})`);
@@ -99,7 +129,7 @@ export function describe(info, t) {
   };
   const time = v("Tid");
   return {
-    period: time.values.at(-1).id,
+    period: selectPeriod(time.values, rulesYear),
     areas: v(t.area).values.map((x) => ({ code: x.id, name: x.text })),
     series: v(t.series).values.map((x) => ({ code: x.id, label: x.text })),
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataRequest, isKommuneCode, parseCell, parseCsv } from "../../scripts/lib/statbank.mjs";
+import { dataRequest, describe as describeTable, isKommuneCode, parseCell, parseCsv, parseRulesYear, selectPeriod } from "../../scripts/lib/statbank.mjs";
 
 describe("parseCell", () => {
   it("keeps '..' as missing, never 0", () => {
@@ -66,9 +66,50 @@ describe("request helpers", () => {
       { code: "Tid", values: ["2025"] },
     ]);
   });
-  it("recognises kommune codes", () => {
+  it("recognises kommune codes and every region in the 08x series", () => {
     expect(isKommuneCode("101")).toBe(true);
     expect(isKommuneCode("000")).toBe(false);
     expect(isKommuneCode("084")).toBe(false);
+    // Region Østdanmark, added with the 2027 tables. 081-085 was not a durable list.
+    expect(isKommuneCode("086")).toBe(false);
+  });
+});
+
+describe("selectPeriod", () => {
+  const tid = (...ids: string[]) => ids.map((id) => ({ id }));
+
+  it("stays on the verified rules year when StatBank has already published the next one", () => {
+    expect(selectPeriod(tid("2007", "2026", "2027"), "2026")).toBe("2026");
+  });
+
+  it("uses the latest published period the rules still cover when the table lags", () => {
+    expect(selectPeriod(tid("2023", "2024", "2025"), "2026")).toBe("2025");
+  });
+
+  it("follows RULES_YEAR once that period exists", () => {
+    expect(selectPeriod(tid("2026", "2027", "2028"), "2027")).toBe("2027");
+  });
+
+  it("does not depend on tableinfo order", () => {
+    expect(selectPeriod(tid("2027", "2025", "2026"), "2026")).toBe("2026");
+  });
+
+  it("refuses a table that has nothing at or before the rules year", () => {
+    expect(() => selectPeriod(tid("2027"), "2026")).toThrow(/RULES_YEAR 2026/);
+  });
+
+  it("reads RULES_YEAR from constants.ts and describe uses it instead of the newest Tid value", () => {
+    const source = 'export const RULES_YEAR = 2026;\n  year: 2026,\n';
+    expect(parseRulesYear(source)).toBe("2026");
+    const info = {
+      variables: [
+        { id: "Tid", values: [{ id: "2026" }, { id: "2027" }] },
+        { id: "OMRÅDE", values: [{ id: "000", text: "Hele landet" }, { id: "086", text: "Region Østdanmark" }] },
+        { id: "SKATPCT", values: [{ id: "KOM", text: "Kommuneskat" }] },
+      ],
+    };
+    const described = describeTable(info, { id: "PSKAT", area: "OMRÅDE", series: "SKATPCT" }, parseRulesYear(source));
+    expect(described.period).toBe("2026");
+    expect(described.areas.map((a: { code: string }) => a.code)).toEqual(["000", "086"]);
   });
 });
