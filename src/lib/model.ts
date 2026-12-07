@@ -142,9 +142,21 @@ function line(base: Omit<Line, "diff" | "inTotal" | "a" | "b">, a: Side, b: Side
 
 const rate = (area: Area, code: TaxCode) => area.tax[code];
 
+/** An adult whose pay is in the sum: the same test compare() uses before it charges any tax. */
+const hasPay = (x: Adult) => Number.isFinite(x.income) && x.income > 0;
+
+/**
+ * Folkekirken members by adult number (1-based): `counted` have a pay in the sum, so kirkeskat is charged for them;
+ * `noPay` are ticked as members but have no pay in the sum (empty, 0 or unreadable), so no kirkeskat is charged.
+ */
+export function churchMembers(h: Household): { counted: number[]; noPay: number[] } {
+  const members = h.adults.flatMap((x, i) => (x.church ? [{ n: i + 1, pay: hasPay(x) }] : []));
+  return { counted: members.filter((m) => m.pay).map((m) => m.n), noPay: members.filter((m) => !m.pay).map((m) => m.n) };
+}
+
 export function compare(a: Area, b: Area, h: Household): Comparison {
   const lines: Line[] = [];
-  const adults = h.adults.filter((x) => Number.isFinite(x.income) && x.income > 0);
+  const adults = h.adults.filter(hasPay);
   const bases = adults.map((x) => kommunalBase(h, x));
   const sumBase = bases.reduce((s, v) => s + v, 0);
 

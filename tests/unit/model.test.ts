@@ -1,6 +1,6 @@
 // Hand-computed cases. Each case is written out step by step in docs/MODEL.md ("Regneeksempler").
 import { describe, expect, it } from "vitest";
-import { barScale, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
+import { barScale, churchMembers, compare, rankOf, shownDiff, taxBaseFromGross, taxBaseFromTaxable, type Household } from "@/lib/model";
 import type { Area } from "@/lib/data";
 import { byCode, KOMMUNER } from "@/lib/data";
 import { readFileSync } from "node:fs";
@@ -220,5 +220,21 @@ describe("real data: København vs Frederiksberg", () => {
     expect(c.lines[0].a.input).toBe(PSKAT.data["101"].KOM);
     expect(c.lines[0].b.input).toBe(PSKAT.data["147"].KOM);
     expect(c.lines[0].diff).toBeCloseTo((339_500 * (PSKAT.data["101"].KOM! - PSKAT.data["147"].KOM!)) / 100, 6);
+  });
+});
+
+describe("churchMembers", () => {
+  it("counts a member only when their pay is in the sum, like compare()", () => {
+    const h = hh({ adults: [{ income: 500_000, church: false }, { income: 0, church: true }] });
+    expect(churchMembers(h)).toEqual({ counted: [], noPay: [2] });
+    expect(compare(KBH, FRB, h).lines.some((l) => l.kind === "kirkeskat")).toBe(false);
+  });
+  it("splits two members by pay", () => {
+    const h = hh({ adults: [{ income: 500_000, church: true }, { income: Number.NaN, church: true }] });
+    expect(churchMembers(h)).toEqual({ counted: [1], noPay: [2] });
+    expect(compare(KBH, FRB, h).lines.find((l) => l.kind === "kirkeskat")!.a.kr).toBeCloseTo(2_716, 6);
+  });
+  it("no members, nothing to say", () => {
+    expect(churchMembers(hh({ adults: [{ income: 500_000, church: false }] }))).toEqual({ counted: [], noPay: [] });
   });
 });
