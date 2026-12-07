@@ -319,12 +319,13 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
   const unlike = result.lines.filter((l) => l.unlike);
   const unlikeIds = new Set(unlike.map((l) => l.id));
   // Whole lines left out (a care type with its lunch counts once); lunch-only and unlike gaps are told per child below.
-  const excluded = new Set(
+  const excludedIds = new Set(
     result.excluded
       .filter((l) => !lunchOnly.includes(l))
       .map((l) => l.id.replace(/-frokost$/, "-pasning"))
       .filter((id) => !unlikeIds.has(id)),
-  ).size;
+  );
+  const missing = missingGroups(result.lines.filter((l) => excludedIds.has(l.id)), A, B);
   return (
     <section
       id="total"
@@ -375,13 +376,13 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
-        {excluded + lunchOnly.length + unlike.length > 0 && (
+        {missing.length + lunchOnly.length + unlike.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
-            {excluded > 0 && (
-              <span className="block">
-                {excluded === 1 ? "1 linje er" : `${excluded} linjer er`} ikke med i summen, fordi tallet mangler i den ene kommune.
+            {missing.map(([reason, names]) => (
+              <span key={reason} className="block">
+                {joinNames(names)}: ikke med i summen. {reason}
               </span>
-            )}
+            ))}
             {lunchOnly.map((l) => (
               <span key={l.id} className="block">
                 {l.label.replace(": frokost", "")}: kun taksten er med, fordi {lunchRate(l)} for {missingIn(l)} ikke er offentliggjort.
@@ -389,8 +390,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
             {unlikeGroups(result, A, B).map(([reason, kids]) => (
               <span key={reason} className="block">
-                {kids.length === 1 ? kids[0] : `${kids.slice(0, -1).join(", ")} og ${kids[kids.length - 1].replace("Barn ", "")}`}: ikke med i
-                summen. {reason}
+                {joinNames(kids)}: ikke med i summen. {reason}
               </span>
             ))}
           </p>
@@ -519,6 +519,40 @@ function unlikeGroups(result: Comparison, A: Area, B: Area): [string, string[]][
   for (const l of result.lines.filter((x) => x.unlike)) {
     const reason = unlikeReason(lunchFor(result, l)!, A, B);
     groups.set(reason, [...(groups.get(reason) ?? []), l.label.split(":")[0]]);
+  }
+  return [...groups];
+}
+
+/** "Barn 1", "Barn 1 og 2", "Barn 1, 2 og 3"; other labels are joined as they are ("Kommuneskat og Grundskyld"). */
+function joinNames(names: string[]) {
+  if (names.length === 1) return names[0];
+  const allKids = names.every((n) => n.startsWith("Barn "));
+  const tail = names.slice(1).map((n) => (allKids ? n.replace("Barn ", "") : n));
+  return `${[names[0], ...tail.slice(0, -1)].join(", ")} og ${tail[tail.length - 1]}`;
+}
+
+/**
+ * Why a whole line is out of the sum, in the words the row itself uses: a care type one or both kommuner do not have
+ * ("Helsingør har ikke dagpleje."), or a rate that is not published.
+ */
+function missingReason(l: Line, A: Area, B: Area) {
+  const inA = l.a.status === "missing";
+  const inB = l.b.status === "missing";
+  if (l.kind === "pasning") {
+    const care = careName(l.series);
+    if (inA && inB) return A.code === B.code ? `${A.name} har ikke ${care}.` : `Hverken ${A.name} eller ${B.name} har ${care}.`;
+    return `${inA ? A.name : B.name} har ikke ${care}.`;
+  }
+  const where = inA && inB && A.code !== B.code ? `${A.name} og ${B.name}` : inA ? A.name : B.name;
+  return `Tallet for ${where} er ikke offentliggjort.`;
+}
+
+/** Lines left out for the same reason are named once: "Barn 1 og 2: ikke med i summen. Fanø har ikke dagpleje." */
+function missingGroups(lines: Line[], A: Area, B: Area): [string, string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const l of lines) {
+    const reason = missingReason(l, A, B);
+    groups.set(reason, [...(groups.get(reason) ?? []), l.kind === "pasning" ? l.label.split(":")[0] : l.label]);
   }
   return [...groups];
 }
