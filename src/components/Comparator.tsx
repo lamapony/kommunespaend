@@ -269,16 +269,16 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   );
 }
 
-/** What the sum is made of, from the lines that are in it: "Skat og pasning", "Pasning", ... */
+/**
+ * What the sum is made of, from the lines that are in it: "Kommuneskat, kirkeskat og pasning", "Pasning", ... The
+ * taxes are named, not "skat": the "I alt" figures hold only the kommune's and the church's share of the income tax,
+ * and must not read as the household's whole tax bill.
+ */
 function inSum(result: Comparison) {
   const kinds = new Set(result.lines.filter((l) => l.inTotal).map((l) => l.kind));
-  const parts = [
-    kinds.has("kommuneskat") || kinds.has("kirkeskat") ? "skat" : null,
-    kinds.has("pasning") ? "pasning" : null,
-    kinds.has("grundskyld") ? "grundskyld" : null,
-  ].filter((x): x is string => !!x);
+  const parts = (["kommuneskat", "kirkeskat", "pasning", "grundskyld"] as const).filter((k) => kinds.has(k));
   const text = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} og ${parts[parts.length - 1]}` : parts[0] ?? "";
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return { text: text.charAt(0).toUpperCase() + text.slice(1), tax: kinds.has("kommuneskat") || kinds.has("kirkeskat") };
 }
 
 /** The answer in one sentence. Used by the total panel and the phone bar. */
@@ -312,6 +312,7 @@ function Names({ A, B }: { A: Area; B: Area }) {
 
 function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
   const ans = answer(result, A, B);
+  const parts = inSum(result);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
   const lunchOnly = result.excluded.filter((l) => l.kind === "frokost" && result.lines.find((x) => x.id === l.id.replace("-frokost", "-pasning"))?.inTotal);
@@ -363,7 +364,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
         )}
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
-            {inSum(result)} i alt for jeres husstand. Vejledende.
+            {parts.text} i alt for jeres husstand.{parts.tax ? " Am-bidrag og statsskat er ikke med." : ""} Vejledende.
           </p>
         )}
         {invalidFields.length > 0 && (

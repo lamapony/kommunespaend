@@ -175,7 +175,7 @@ test("lunch included opposite lunch not published: the child is not compared, in
     await expect(line.getByTestId("bar-text")).toHaveCount(0);
     await expect(line.getByTestId("line-excluded")).toHaveText(`Ikke med i summen: ${reason}`);
     await expect(page.getByTestId("excluded-note")).toHaveText(`Barn 1: ikke med i summen. ${reason}`);
-    await expect(page.getByTestId("total-parts")).toHaveText("Skat i alt for jeres husstand. Vejledende.");
+    await expect(page.getByTestId("total-parts")).toHaveText("Kommuneskat i alt for jeres husstand. Am-bidrag og statsskat er ikke med. Vejledende.");
     const taxGap = Math.round((BASE_500K * Math.abs(TAX[a].KOM! - TAX[b].KOM!)) / 100);
     if (taxGap > 0) expect(num((await page.getByTestId("total-diff").textContent())!)).toBe(taxGap);
   }
@@ -311,4 +311,24 @@ test("every comparator block with figures links to its own section of the method
   await expect(page).toHaveURL(/\/metode#pasning$/);
   for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pasning", exact: true })).toBeInViewport();
+});
+
+// The "I alt" figures hold only the kommune's and the church's share of the income tax. The sentence under them names
+// those taxes instead of "skat", and says am-bidrag and statsskat are not in it, so the figures never read as the
+// household's whole tax bill. Without tax in the sum (only a grundværdi) the statsskat sentence has nothing to qualify.
+test("the total names kommuneskat and kirkeskat, and says am-bidrag and statsskat are not in the sum", async ({ page }) => {
+  const a = findKommune((c) => c.F50 !== null, "101")!;
+  const b = findKommune((c) => c.F50 !== null, "147", [a])!;
+  await openPair(page, a, b);
+  await fillHousehold(page, { pay: ["500000"], church: [true], children: ["boernehave"] });
+  const parts = page.getByTestId("total-parts");
+  await expect(parts).toHaveText("Kommuneskat, kirkeskat og pasning i alt for jeres husstand. Am-bidrag og statsskat er ikke med. Vejledende.");
+
+  await page.getByLabel("Voksen 1 er medlem af folkekirken").uncheck();
+  await expect(parts).toHaveText("Kommuneskat og pasning i alt for jeres husstand. Am-bidrag og statsskat er ikke med. Vejledende.");
+
+  await page.getByLabel("Voksen 1: løn før skat om året").fill("");
+  await page.getByRole("button", { name: "Fjern barn 1" }).click();
+  await page.locator("#land").fill("2000000");
+  await expect(parts).toHaveText("Grundskyld i alt for jeres husstand. Vejledende.");
 });
