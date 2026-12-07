@@ -4,6 +4,7 @@ import { HomeStory } from "@/components/HomeStory";
 import { Comparator } from "@/components/Comparator";
 import { KOMMUNER, SOURCES } from "@/lib/data";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { PAIR_PENDING_SCRIPT } from "@/lib/url-state";
 
 const title = "Kommuneskat, daginstitution pris og grundskyld: sammenlign to kommuner";
 const description =
@@ -49,6 +50,8 @@ export default function Home() {
           eller regne med jeres husstand. Se tallene for hver kommune på listen nederst.
         </p>
       </noscript>
+      {/* Before the comparator's HTML: a shared link must not first paint the build-time pair (see url-state.ts). */}
+      <script dangerouslySetInnerHTML={{ __html: PAIR_PENDING_SCRIPT }} />
       <Comparator />
       <HomeStory />
       <details id="alle-kommuner" className="group mt-12 scroll-mt-4 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">

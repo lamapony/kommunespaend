@@ -32,7 +32,7 @@ Legend: **F** figure from data/statbank (audited by `tests/e2e/audit.spec.ts` vi
 | Kommune A combobox (teal swatch + border) | type-ahead with diacritic folding (o→ø, aa→å), arrow keys, Enter, Escape, Tab picks; empty result "Ingen kommune hedder sådan"; default København (101) |
 | "Byt om" button | swaps A and B, updates `?a=&b=` |
 | Kommune B combobox (plum) | as A; default Frederiksberg (147) |
-| URL state | only `?a=<code>&b=<code>`; read after hydration; invalid codes ignored |
+| URL state | only `?a=<code>&b=<code>`; read after hydration; invalid codes ignored; while a `?a=`/`?b=` address loads, the comparator (built with København/Frederiksberg) is hidden under "Åbner de to kommuner fra linket." until the link's pair is applied (shown anyway after 4 s if scripts fail) |
 | Privacy sentence | "Det, du skriver, bliver i din browser..." |
 | Voksne segmented control (1 voksen / 2 voksne) | radio inputs |
 | Per adult: income field (kroner) | label switches "løn før skat om året" / "skattepligtig indkomst om året"; Danish amount parser; regroups on blur; invalid → amber message under field, `aria-invalid`, named in the total; shown while typing once the text can no longer become an amount |

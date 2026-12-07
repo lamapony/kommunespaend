@@ -14,3 +14,10 @@ export function pairQuery(a: string | null, b: string | null): string {
   const s = p.toString();
   return s ? `?${s}` : "";
 }
+
+/**
+ * Inline script for the home page, run while the HTML is parsed, before the comparator is painted: when the address
+ * holds a pair, mark <html data-pair="pending">. CSS then hides the comparator (built with the default pair) until
+ * the Comparator has applied the pair from the link and removes the mark. No-JS readers never get the mark.
+ */
+export const PAIR_PENDING_SCRIPT = `/[?&][ab]=/.test(location.search)&&document.documentElement.setAttribute("data-pair","pending")`;

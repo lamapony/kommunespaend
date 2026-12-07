@@ -71,6 +71,31 @@ h3 {
   color: #66746f; /* 4.7:1 on white */
   opacity: 1;
 }
+/* Shared link (?a=&b=): the static comparator is built with the default pair. Until the Comparator has applied the
+   pair from the link, it stays hidden (visibility, so nothing moves) under a short note over its top. Safety net: if
+   the scripts never run, the comparator shows after 4 s, as it did before, and the note goes. */
+.pair-loading {
+  display: none;
+}
+html[data-pair="pending"] [data-pair-wait] {
+  visibility: hidden;
+  animation: pair-reveal 0s linear 4s forwards;
+}
+html[data-pair="pending"] .pair-loading {
+  display: block;
+  visibility: visible;
+  animation: pair-hide 0s linear 4s forwards;
+}
+@keyframes pair-reveal {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes pair-hide {
+  to {
+    visibility: hidden;
+  }
+}
 .num {
   font-variant-numeric: tabular-nums;
 }

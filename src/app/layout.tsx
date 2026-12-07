@@ -38,7 +38,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="da" className={brand.variable}>
+    // suppressHydrationWarning: the home page's inline script may add data-pair="pending" before React hydrates.
+    <html lang="da" className={brand.variable} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
           Spring til indhold
