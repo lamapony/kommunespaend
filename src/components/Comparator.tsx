@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
+import { KOMMUNER, SOURCES, byCode, type Area, type CareCode, type TableId } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
@@ -347,7 +347,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
               <span className="num whitespace-nowrap" data-testid="total-diff">
                 {kr(ans.amount)}
               </span>{" "}
-              billigere om året
+              billigere
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <p>
@@ -490,7 +490,7 @@ function PhoneTotalBar({ result, A, B, incomplete }: { result: Comparison; A: Ar
           ) : (
             <>
               <strong className={ans.tone === "a" ? "text-ka" : "text-kb"}>{ans.cheaper!.name}</strong> er{" "}
-              <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere om året
+              <strong className="num whitespace-nowrap">{kr(ans.amount)}</strong> billigere
             </>
           )}
           {incomplete && <span className="block text-sm text-warn">Ikke alt er med i summen</span>}
@@ -531,17 +531,18 @@ function unlikeReason(lunch: Line, A: Area, B: Area) {
 
 /** Signed difference bar: grows from the centre towards the cheaper kommune, in that kommune's colour. */
 /** `qualifier` says what is compared when it is not the full price, e.g. "kun takst" when lunch is left out. */
-function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number; A: Area; B: Area; qualifier?: string }) {
+function DiffBar({ diff, scale, A, B, table, qualifier }: { diff: number; scale: number; A: Area; B: Area; table: TableId; qualifier?: string }) {
   const width = `${Math.min(50, (Math.abs(diff) / scale) * 50)}%`;
   const cheaperA = diff < 0;
   const same = Math.round(diff) === 0;
   return (
-    <div className="mt-3">
+    <figure className="mt-3" data-difference-chart={table}>
       <div className="relative h-3 rounded-full bg-paper" aria-hidden="true" data-testid="bar-track">
         {!same && <span data-testid="bar" className={`absolute inset-y-0 ${cheaperA ? "right-1/2 rounded-l-full bg-ka" : "left-1/2 rounded-r-full bg-kb"}`} style={{ width }} />}
         <span className="absolute -inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
       </div>
-      <p className="mt-1.5 text-sm text-ink" data-testid="bar-text">
+      <figcaption className="mt-1.5 text-sm text-ink">
+        <span data-testid="bar-text">
         {same ? (
           "Samme beløb"
         ) : (
@@ -550,8 +551,12 @@ function DiffBar({ diff, scale, A, B, qualifier }: { diff: number; scale: number
           </>
         )}
         {qualifier ? <span className="text-muted"> ({qualifier})</span> : null}
-      </p>
-    </div>
+        </span>
+        <span className="mt-1 block text-xs text-muted">
+          Forskel om året. {table} {SOURCES[table].period}. Skala: 0 til {kr(scale)} på hver side.
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -633,7 +638,7 @@ function TaxRow({ line, A, B, scale }: { line: Line; A: Area; B: Area; scale: nu
       {line.diff === null ? (
         <Excluded>Ikke med i summen: tallet mangler for {line.a.kr === null ? A.name : B.name}.</Excluded>
       ) : (
-        <DiffBar diff={line.diff} scale={scale} A={A} B={B} />
+        <DiffBar diff={line.diff} scale={scale} A={A} B={B} table={line.table} />
       )}
     </PairRow>
   );
@@ -773,7 +778,7 @@ function ChildRow({
         </Excluded>
       ) : (
         <>
-          <DiffBar diff={diff} scale={scale} A={A} B={B} qualifier={lunchOut ? "kun takst" : undefined} />
+          <DiffBar diff={diff} scale={scale} A={A} B={B} table="RES88" qualifier={lunchOut ? "kun takst" : undefined} />
           {lunchOut && (
             <Excluded>
               Kun taksten sammenlignes, fordi {lunchRate(lunch)} for{" "}
