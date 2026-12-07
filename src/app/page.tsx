@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeStory } from "@/components/HomeStory";
 import { Comparator } from "@/components/Comparator";
+import { OpenOnHash } from "@/components/OpenOnHash";
 import { KOMMUNER, SOURCES } from "@/lib/data";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 
@@ -69,6 +70,7 @@ export default function Home() {
           ))}
         </ul>
       </details>
+      <OpenOnHash id="alle-kommuner" />
     </main>
   );
 }
