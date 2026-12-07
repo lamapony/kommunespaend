@@ -5,7 +5,7 @@ import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
 import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
-import { pairQuery, readPair } from "@/lib/url-state";
+import { pairQuery, readPair, unknownSides, type Side } from "@/lib/url-state";
 import { GRUNDVAERDI_LOOKUP } from "@/lib/constants";
 import { KommuneCombobox } from "./KommuneCombobox";
 import { Fig } from "./Figure";
@@ -52,10 +52,13 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   }
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
+  // A code that names no kommune is never re-read as another kommune: that side keeps its kommune and says so.
+  const [unknown, setUnknown] = useState<Side[]>([]);
   useEffect(() => {
     const p = readPair(window.location.search);
     if (p.a) setCodeA(p.a);
     if (p.b) setCodeB(p.b);
+    setUnknown(unknownSides(window.location.search));
   }, []);
 
   function setPair(a: string, b: string) {
@@ -118,18 +121,40 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
           <h2 id="h-kommuner" className="mb-4 text-lg font-semibold">
             To kommuner
           </h2>
+          {unknown.length > 0 && <UnknownLinkNote sides={unknown} A={A} B={B} />}
           <div className="space-y-3">
-            <KommuneCombobox label="Kommune A" tone="a" options={OPTIONS} value={codeA} onChange={(c) => setPair(c, codeB)} />
+            <KommuneCombobox
+              label="Kommune A"
+              tone="a"
+              options={OPTIONS}
+              value={codeA}
+              onChange={(c) => {
+                setPair(c, codeB);
+                setUnknown((u) => u.filter((s) => s !== "a"));
+              }}
+            />
             <div className="flex justify-center">
               <button
                 type="button"
-                onClick={() => setPair(codeB, codeA)}
+                onClick={() => {
+                  setPair(codeB, codeA);
+                  setUnknown((u) => u.map((s) => (s === "a" ? "b" : "a")));
+                }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-paper"
               >
                 <span aria-hidden="true">⇅</span> Byt om
               </button>
             </div>
-            <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
+            <KommuneCombobox
+              label="Kommune B"
+              tone="b"
+              options={OPTIONS}
+              value={codeB}
+              onChange={(c) => {
+                setPair(codeA, c);
+                setUnknown((u) => u.filter((s) => s !== "b"));
+              }}
+            />
           </div>
         </section>
 
@@ -266,6 +291,23 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
       </div>
       <PhoneTotalBar result={result} A={A} B={B} incomplete={invalidFields.length > 0 || result.excluded.length > 0} />
     </div>
+  );
+}
+
+/**
+ * A shared link whose kommune code names none of the 98 kommuner: amber, like other input that cannot be read, and
+ * naming the kommune shown on that side instead. The code itself is not echoed, so a link cannot put its own text
+ * on the page.
+ */
+function UnknownLinkNote({ sides, A, B }: { sides: Side[]; A: Area; B: Area }) {
+  const both = sides.length === 2;
+  const side = sides[0];
+  return (
+    <p className="mb-4 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="unknown-link-note">
+      {both
+        ? `Linket har koder for kommune A og B, som ikke passer til nogen af de 98 kommuner. Derfor står ${A.name} og ${B.name} her i stedet. Vælg kommunerne herunder.`
+        : `Linket har en kode for kommune ${side.toUpperCase()}, som ikke passer til nogen af de 98 kommuner. Derfor står ${(side === "a" ? A : B).name} her i stedet. Vælg kommune ${side.toUpperCase()} herunder.`}
+    </p>
   );
 }
 
