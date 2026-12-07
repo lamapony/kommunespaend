@@ -96,3 +96,10 @@ explicit year / coverage / DST Hele landet value, linked endpoint names (includi
 named as `no data`. No rates: no graphic or invented endpoints, explicit `no data`.
 Then short method, privacy and about closes; full method link retained. All earlier routes, controls,
 figures and source lines stay present. New content is static, visible without JS and has no motion.
+
+## ks-funnel-20261205a inventory delta
+
+Difference bars now use figure/figcaption and explicitly state the yearly basis, table, period and
+shared numeric scale. All controls, routes, published figures, missing states and sources remain.
+Default-pair HTML and final rank positions on all 98 exported kommune pages have acceptance tests.
+Query pairs still apply after hydration in this static export; no-JS retains the documented default pair.

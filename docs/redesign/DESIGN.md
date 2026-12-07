@@ -35,3 +35,15 @@ Baseline UI: existing tokens, readable hierarchy and no removed controls. Access
 figure caption, source, named links, focus inherited from globals, no colour-only claim. Motion/performance:
 server component, no event handlers or animation, final SVG in HTML. Browser checks at 375/768/1440,
 320px overflow and enlarged text plus Lighthouse remain required where Chromium can launch.
+
+## Signature chart scope in static HTML
+
+Difference bars must carry the yearly basis, table, period and numeric scale in their figure caption.
+Retain the signed bar as the product artifact, the existing A/B colour meaning and one shared scale
+from displayed differences. Never animate from zero, hide a figure pending hydration or infer missing
+values. A caption wraps naturally and uses existing text sizes; no clipped heights or extra card chrome.
+Kommune rank strips retain their existing national legend, source and period within the same block.
+
+This round verifies the default-pair branch of ks-signature-static acceptance. The static export cannot
+choose a query pair on the server; URL selection after hydration is unchanged and separately covered
+by open #74. Tied-rank geometry is separately covered by open #77 and is not changed here.
