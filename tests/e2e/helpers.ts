@@ -40,8 +40,17 @@ export function findKommune(pred: (care: Cells, tax: Cells) => boolean, prefer?:
 /** "23,39 %" → 23.39, "50.064 kr." → 50064, "2,0" → 2 */
 export const num = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));
 
+/**
+ * Open a comparator URL and wait until React has hydrated the form. The server HTML already shows the default pair
+ * and every control, so without this wait a test can tap or type before React listens and lose that input.
+ */
+export async function openComparator(page: Page, url = "/") {
+  await page.goto(url);
+  await expect(page.locator("form[data-hydrated]")).toHaveCount(1);
+}
+
 export async function openPair(page: Page, a: string, b: string) {
-  await page.goto(`/?a=${a}&b=${b}`);
+  await openComparator(page, `/?a=${a}&b=${b}`);
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue(nameOf(a));
   await expect(page.getByRole("combobox", { name: "Kommune B" })).toHaveValue(nameOf(b));
 }

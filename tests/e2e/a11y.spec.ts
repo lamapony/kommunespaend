@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { fillHousehold, findKommune, openPair } from "./helpers";
+import { fillHousehold, findKommune, openComparator, openPair } from "./helpers";
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
@@ -100,7 +100,7 @@ for (const path of ["/kommune/koebenhavn", "/kommune/fanoe", "/metode"]) {
  */
 for (const path of ["/", "/kommune/koebenhavn", "/metode"]) {
   test(`every keyboard stop shows a focus ring: ${path}`, async ({ page }) => {
-    await page.goto(path);
+    await (path === "/" ? openComparator(page) : page.goto(path));
     await page.locator("body").click({ position: { x: 1, y: 1 } });
     const stops: string[] = [];
     const hidden: string[] = [];
@@ -155,7 +155,7 @@ test("reflow at 320 px", async ({ page }) => {
 });
 
 test("adding and removing children keeps keyboard focus on the form, never on the page body", async ({ page }) => {
-  await page.goto("/");
+  await openComparator(page);
   const focused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent?.trim() || document.activeElement?.tagName);
   const add = page.getByRole("button", { name: "Tilføj barn" });
 

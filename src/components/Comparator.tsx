@@ -52,10 +52,14 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   }
 
   // Kommune choice from the URL (?a=&b=) after hydration. Nothing else is read from or written to the URL.
+  // data-hydrated marks when the form starts to answer input: before hydration React sees no tap or keystroke, so e2e
+  // tests wait for it (the default pair is already in the server HTML, so its names alone do not prove hydration).
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const p = readPair(window.location.search);
     if (p.a) setCodeA(p.a);
     if (p.b) setCodeB(p.b);
+    formRef.current?.setAttribute("data-hydrated", "");
   }, []);
 
   function setPair(a: string, b: string) {
@@ -87,7 +91,6 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
   // Wide screens: the form column sticks while the results scroll. When the form is taller than the window it first
   // scrolls with the page until its bottom is in view, then sticks there, so no control is ever out of reach.
-  const formRef = useRef<HTMLFormElement>(null);
   const [stickyTop, setStickyTop] = useState(24);
   useEffect(() => {
     const el = formRef.current;
