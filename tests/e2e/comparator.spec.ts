@@ -92,6 +92,25 @@ test("combobox works with the keyboard and swap keeps the URL in sync", async ({
   await expect(page).toHaveURL(/\?a=147&b=\d{3}$/);
 });
 
+test("swap tells screen readers the new order, and only after a tap", async ({ page }) => {
+  await openPair(page, "461", "751"); // not the default pair, so the page has hydrated
+  const status = page.getByTestId("swap-status");
+  await expect(status).toHaveAttribute("role", "status");
+  await expect(status).toHaveText("");
+  const swap = page.getByRole("button", { name: "Byt om" });
+  await swap.click();
+  await expect(swap).toBeFocused();
+  await expect(status).toHaveText(`Byttet om. Kommune A er nu ${nameOf("751")}, kommune B er nu ${nameOf("461")}.`);
+  await swap.click();
+  await expect(status).toHaveText(`Byttet om. Kommune A er nu ${nameOf("461")}, kommune B er nu ${nameOf("751")}.`);
+  // Picking a kommune clears the note, so it never describes an old pair.
+  const a = page.getByRole("combobox", { name: "Kommune A" });
+  await a.fill("Aalborg");
+  await page.getByRole("option", { name: "Aalborg" }).click();
+  await expect(page).toHaveURL(/\?a=851&b=751$/);
+  await expect(status).toHaveText("");
+});
+
 test("rates are shown before any input, each with its source", async ({ page }) => {
   await openPair(page, "101", "147");
   await expect(page.getByTestId("block-skat").locator('[data-figure="PSKAT:101:KOM"]')).toHaveText(pct(TAX["101"].KOM!));
