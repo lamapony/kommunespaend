@@ -17,3 +17,15 @@ Round ks-polish-20261130c changes only ks-story-home. Time boxes are review targ
 Before: live HTML has calculator headings only, then the all-kommuner disclosure and global footer.
 After: static acceptance tests verify the national story and closes without JavaScript.
 Browser timings, screenshots and pointer/keyboard evidence remain blocked by sandbox Chromium launch permissions; do not score them as passed.
+
+## ks-entity-pages (round d)
+
+Focused task: a visitor arriving on any kommune URL can tell whether its published municipal tax rate is
+above, below or equal to DST Hele landet in the opening, with year, unit and source. No overall cheapest
+household claim. Audit path remains the existing ranked rows and pre-filled comparison.
+Other tasks above remain unchanged. Static coverage checks all 98 pages; browser task scores must only
+be marked passed after a browser walk, not inferred from HTML.
+
+Round d task evidence: static export check covers the opening finding, country comparison, retained sources,
+Place identity and pre-filled CTA for all 98 kommuner. Browser time-to-answer, 375/768/1440 screenshots,
+keyboard/pointer and Lighthouse remain unscored: Chromium launch is denied by the workspace sandbox.

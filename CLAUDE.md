@@ -38,3 +38,5 @@ Static Danish open-data tool. See README.md (commands), PRODUCT.md (brief), DESI
   children or land value). Labels and notes swap in place, so a tap never moves the panel.
 - Home national story: published kommuneskat distribution in ink, after the tool; no claim that the lowest tax
   rate is the cheapest household. Keep endpoint ties, missing data and DST Hele landet explicit.
+- Kommune opening: state the published kommuneskat relationship to DST Hele landet, year and percentage-point
+  gap before the audit rows. A lower rate is never a claim about the household's overall cost. Missing says no data.

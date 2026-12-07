@@ -96,3 +96,10 @@ explicit year / coverage / DST Hele landet value, linked endpoint names (includi
 named as `no data`. No rates: no graphic or invented endpoints, explicit `no data`.
 Then short method, privacy and about closes; full method link retained. All earlier routes, controls,
 figures and source lines stay present. New content is static, visible without JS and has no motion.
+
+## ks-entity-pages addition (2026-11-30, round d)
+
+All 98 kommune openings: finding-led H1 about kommuneskat vs DST Hele landet, published-rate lead with
+PSKAT year and percentage-point gap, PSKAT link and explicit household-cost caveat. Missing data has
+no inferred comparison. Additional Place JSON-LD with code, canonical URL, country and matching finding;
+BreadcrumbList, unique page metadata, rank strips, all three source blocks and compare CTA retained.

@@ -35,3 +35,14 @@ Baseline UI: existing tokens, readable hierarchy and no removed controls. Access
 figure caption, source, named links, focus inherited from globals, no colour-only claim. Motion/performance:
 server component, no event handlers or animation, final SVG in HTML. Browser checks at 375/768/1440,
 320px overflow and enlarged text plus Lighthouse remain required where Chromium can launch.
+
+## Entity opening (ks-entity-pages)
+
+Keep the established typography and strip graphics. The heading states the kommuneskat relationship;
+its lead gives the two published rates, period and difference in percentage points. Put PSKAT source
+access and the boundary of the claim directly below. Do not equate tax rate with household cost.
+Missing kommune or national values say `no data`; no inferred average or substitute metric.
+Place JSON-LD uses the same finding and identifies the kommune by code, URL and country, alongside
+existing breadcrumbs. Keep existing unique metadata and pre-filled comparison links.
+This adds no animation, containers, palette changes or client code. Review baseline UI, then semantics
+and focus, then motion/performance. The existing three job references above still apply.
