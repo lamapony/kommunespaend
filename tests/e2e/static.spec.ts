@@ -98,6 +98,28 @@ test("kommune page: vuggestue and børnehave headline takst + frokost and rank o
   }
 });
 
+test("kommune page: each block links to its method section, and the placement is explained there", async ({ page }) => {
+  await page.goto("/kommune/koebenhavn");
+  const blocks: [string, string][] = [
+    ["block-skat", "placering"],
+    ["block-pasning", "pasning"],
+    ["block-normering", "normering"],
+  ];
+  for (const [testid, section] of blocks) {
+    const links = page.getByTestId(testid).locator('a[href^="/metode#"]');
+    await expect(links, testid).toHaveCount(1);
+    await expect(links).toHaveAttribute("href", `/metode#${section}`);
+  }
+  await page.getByTestId("block-skat").getByRole("link", { name: "Sådan finder vi placeringen" }).click();
+  await expect(page).toHaveURL(/\/metode#placering$/);
+  for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
+  const heading = page.getByRole("heading", { name: "Placering blandt de 98", exact: true });
+  await expect(heading).toBeInViewport();
+  // The section names the words the kommune page prints, so a reader can match them up.
+  for (const t of ["(delt plads)", "efter takst alene", "takst + frokost"]) await expect(page.locator("main")).toContainText(t);
+  await expect(page.getByRole("navigation", { name: "På denne side" }).getByRole("link", { name: "Placering blandt de 98" })).toHaveAttribute("href", "#placering");
+});
+
 test("method page prints the manifest, licence and constants", async ({ page }) => {
   await page.goto("/metode");
   const m = page.getByTestId("manifest");
