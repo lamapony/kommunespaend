@@ -133,3 +133,12 @@ round log with critic scores (`docs/redesign/ROUNDS.md`).
   (a real dark export needs the original pack; nothing shipped uses it). `favicon-32/64.png` are transparent, so on a
   dark tab without SVG favicon support the mark sits under 3:1 (the approved PNGs were left as approved; the
   apple-touch icon has an opaque paper background).
+
+## L 35 re-check (2026-11-25)
+`oda.ft.dk/api/Sag(106031)` (HTTP 200): `statusid` 32 = "2. beh./Direkte til 3. beh.", `opdateringsdato`
+2026-11-24T14:30. `Sagstrin?$filter=sagid eq 106031`: "2. behandling" 2026-11-24 `statusid` 39 "Behandlet/Direkte til
+3. beh."; "Lovforslaget optrykt efter 2. behandling" 2026-11-24 `statusid` 46 "Endelig"; "3. behandling" 2026-12-03
+`statusid` 13 "På dagsorden". Until this re-check the box on `/` still said "betænkning afgivet" and that 2. behandling
+"er sat på dagsordenen 24. november 2026", one day after it took place. `L35.status`, `steps` and `checkedOn` updated
+together. The box now lists only the steps still marked "(på dagsordenen)" ("På dagsordenen den dag: …"), and
+`tests/unit/l35-steps.test.ts` fails if a step on or before `checkedOn` is still marked as scheduled.
