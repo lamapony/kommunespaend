@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, belowPersonfradrag, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { GRUNDVAERDI_LOOKUP } from "@/lib/constants";
@@ -84,6 +84,11 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
   ]
     .filter((f) => krInvalidShown(f.v, f.t))
     .map((f) => f.name);
+  // Pays that leave no kommunal base (often a monthly pay in the yearly field): the tax lines then read 0 kr. in both
+  // kommuner and the total can say "Samme beløb". Told in the total after the field is left, never while typing.
+  const lowPay = incomes
+    .slice(0, adults)
+    .flatMap((v, i) => (touched[i] && belowPersonfradrag(advanced ? "taxable" : "gross", parseKr(v)) ? [{ i, church: church[i] }] : []));
 
   // Wide screens: the form column sticks while the results scroll. When the form is taller than the window it first
   // scrolls with the page until its bottom is in view, then sticks there, so no control is ever out of reach.
@@ -257,7 +262,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <Names A={A} B={B} />
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} lowPay={lowPay} advanced={advanced} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
@@ -310,7 +315,21 @@ function Names({ A, B }: { A: Area; B: Area }) {
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  lowPay,
+  advanced,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  lowPay: { i: number; church: boolean }[];
+  advanced: boolean;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -375,6 +394,21 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             ))}
           </p>
         )}
+        {lowPay.length > 0 && (
+          <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="low-pay-note">
+            {lowPay.map(({ i, church }) => (
+              <span key={i} className="block">
+                {`Voksen ${i + 1}: ${advanced ? "indkomsten er" : "lønnen er efter fradrag"} under personfradraget, så der er ingen ${
+                  church ? "kommune- og kirkeskat" : "kommuneskat"
+                }. ${advanced ? "Er det et månedsbeløb?" : "Er det månedslønnen?"} `}
+                <a href={`#income-${i}`} onClick={(e) => focusField(e, `income-${i}`)} className="underline">
+                  Skriv {advanced ? "indkomsten" : "lønnen"} for hele året
+                </a>
+                .
+              </span>
+            ))}
+          </p>
+        )}
         {excluded + lunchOnly.length + unlike.length > 0 && (
           <p className="mt-3 border-l-4 border-warn pl-3 text-sm text-warn" data-testid="excluded-note">
             {excluded > 0 && (
@@ -400,6 +434,15 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       {A.code !== B.code && <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />}
     </section>
   );
+}
+
+/** One tap from a note in the total to the field it is about: focus it with its text selected, ready to retype. */
+function focusField(e: React.MouseEvent, id: string) {
+  const el = document.getElementById(id);
+  if (!(el instanceof HTMLInputElement)) return;
+  e.preventDefault();
+  el.focus();
+  el.select();
 }
 
 /** Copy text to the clipboard; falls back to a hidden textarea where the async API is missing or refused. */
