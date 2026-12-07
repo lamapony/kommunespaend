@@ -103,6 +103,10 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
     };
   }, []);
 
+  // The same kommune on both sides makes every figure equal: the total names this and offers one tap back to B.
+  const fieldB = useRef<HTMLDivElement>(null);
+  const focusB = () => fieldB.current?.querySelector("input")?.focus();
+
   const incomeLabel = advanced ? "skattepligtig indkomst om året" : "løn før skat om året";
 
   return (
@@ -129,7 +133,9 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
                 <span aria-hidden="true">⇅</span> Byt om
               </button>
             </div>
-            <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
+            <div ref={fieldB}>
+              <KommuneCombobox label="Kommune B" tone="b" options={OPTIONS} value={codeB} onChange={(c) => setPair(codeA, c)} />
+            </div>
           </div>
         </section>
 
@@ -257,7 +263,7 @@ export function Comparator({ initialA = "101", initialB = "147" }: { initialA?: 
 
       <div className="space-y-6 lg:col-span-7">
         <Names A={A} B={B} />
-        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} />
+        <TotalPanel result={result} A={A} B={B} invalidFields={invalidFields} onPickB={focusB} />
         <TaxBlock result={result} A={A} B={B} advanced={advanced} churchMembers={church.slice(0, adults).flatMap((c, i) => (c ? [i + 1] : []))} />
         <CareBlock result={result} A={A} B={B} />
         <LandBlock result={result} A={A} B={B} />
@@ -310,7 +316,19 @@ function Names({ A, B }: { A: Area; B: Area }) {
   );
 }
 
-function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Area; B: Area; invalidFields: string[] }) {
+function TotalPanel({
+  result,
+  A,
+  B,
+  invalidFields,
+  onPickB,
+}: {
+  result: Comparison;
+  A: Area;
+  B: Area;
+  invalidFields: string[];
+  onPickB: () => void;
+}) {
   const ans = answer(result, A, B);
   const missingIn = (l: Line) => [l.a.kr === null ? A.name : null, l.b.kr === null ? B.name : null].filter(Boolean).join(" og ");
   // A lunch line left out while its care line is compared: say that only the takst is in the sum for that child.
@@ -396,8 +414,24 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
           </p>
         )}
       </div>
-      {/* Keyed by the pair: a new pair starts from "Kopiér link" again. Same kommune twice is not worth sharing. */}
-      {A.code !== B.code && <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />}
+      {/* Keyed by the pair: a new pair starts from "Kopiér link" again. Same kommune twice is not worth sharing: say
+          why every figure is equal instead, with one tap back to the kommune B field (the copy link's slot). */}
+      {A.code !== B.code ? (
+        <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />
+      ) : (
+        <div className="mt-4 border-t border-line pt-4" data-testid="same-kommune">
+          <p className="text-sm text-ink">
+            {A.name} er valgt som både kommune A og kommune B, så alle tal er ens. Vælg en anden kommune B for at se forskellen.
+          </p>
+          <button
+            type="button"
+            onClick={onPickB}
+            className="mt-2 inline-flex min-h-11 items-center rounded-[10px] border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper"
+          >
+            Vælg kommune B
+          </button>
+        </div>
+      )}
     </section>
   );
 }

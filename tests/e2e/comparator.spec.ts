@@ -312,3 +312,17 @@ test("every comparator block with figures links to its own section of the method
   for (const [, section] of blocks) await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pasning", exact: true })).toBeInViewport();
 });
+
+test("the same kommune on both sides: the total says why every figure is equal, one tap back to kommune B", async ({ page }) => {
+  await openPair(page, "101", "101");
+  const note = page.getByTestId("same-kommune");
+  await expect(note).toContainText(`${nameOf("101")} er valgt som både kommune A og kommune B, så alle tal er ens.`);
+  await note.getByRole("button", { name: "Vælg kommune B" }).click();
+  const b = page.getByRole("combobox", { name: "Kommune B" });
+  await expect(b).toBeFocused();
+  await b.fill("frederiksb");
+  await page.getByRole("option", { name: nameOf("147") }).click();
+  await expect(page).toHaveURL(/\?a=101&b=147$/);
+  await expect(note).toHaveCount(0);
+  await expect(page.getByTestId("share")).toHaveCount(1);
+});
