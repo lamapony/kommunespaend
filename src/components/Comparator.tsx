@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { KOMMUNER, SOURCES, byCode, type Area, type CareCode } from "@/lib/data";
-import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
+import { barScale, CARE_TYPES, compare, lunchFor, rowDiff, totalParts, type CareType, type Comparison, type Household, type Line } from "@/lib/model";
 import { kr, krInvalidShown, MISSING_CARE, NOT_PUBLISHED, parseKr, LUNCH_INCLUDED_SHORT } from "@/lib/format";
 import { pairQuery, readPair } from "@/lib/url-state";
 import { GRUNDVAERDI_LOOKUP } from "@/lib/constants";
@@ -361,6 +361,7 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
             </div>
           </>
         )}
+        {ans && <PartsSplit result={result} A={A} B={B} />}
         {ans && (
           <p className="mt-3 text-sm text-muted" data-testid="total-parts">
             {inSum(result)} i alt for jeres husstand. Vejledende.
@@ -399,6 +400,36 @@ function TotalPanel({ result, A, B, invalidFields }: { result: Comparison; A: Ar
       {/* Keyed by the pair: a new pair starts from "Kopiér link" again. Same kommune twice is not worth sharing. */}
       {A.code !== B.code && <ShareLink key={`${A.code}-${B.code}`} a={A.code} b={B.code} />}
     </section>
+  );
+}
+
+/**
+ * With two or more parts in the sum, each part on its own line with the kommune it is cheaper in, so a reader sees
+ * when skat and pasning pull in opposite directions instead of only the net figure. The parts add up to the total.
+ */
+function PartsSplit({ result, A, B }: { result: Comparison; A: Area; B: Area }) {
+  const parts = totalParts(result);
+  if (parts.length < 2) return null;
+  return (
+    <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm" aria-label="Forskellen fordelt" data-testid="total-split">
+      {parts.map((p) => {
+        const same = Math.round(p.diff) === 0;
+        const cheaperA = p.diff < 0;
+        return (
+          <li key={p.kind} data-part={p.kind}>
+            <span className="text-muted">{p.label}:</span>{" "}
+            {same ? (
+              "samme beløb"
+            ) : (
+              <>
+                <span className={`font-semibold ${cheaperA ? "text-ka" : "text-kb"}`}>{cheaperA ? A.name : B.name}</span> er{" "}
+                <span className="num font-semibold whitespace-nowrap">{kr(Math.abs(p.diff))}</span> billigere
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

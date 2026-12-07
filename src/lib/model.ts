@@ -233,6 +233,28 @@ export function rowDiff(care: Line, lunch: Line | undefined): number | null {
   return care.diff + (lunch?.inTotal ? (lunch.diff as number) : 0);
 }
 
+export type PartKind = "skat" | "pasning" | "grundskyld";
+
+/** One part of the total: the in-total lines of one kind added up. diff = a - b, positive means A costs more. */
+export type Part = { kind: PartKind; label: string; diff: number };
+
+const PARTS: { kind: PartKind; label: string; lines: LineKind[] }[] = [
+  { kind: "skat", label: "Skat", lines: ["kommuneskat", "kirkeskat"] },
+  { kind: "pasning", label: "Pasning", lines: ["pasning", "frokost"] },
+  { kind: "grundskyld", label: "Grundskyld", lines: ["grundskyld"] },
+];
+
+/**
+ * The total split by what it is made of (skat, pasning, grundskyld), from the lines in the total only, so the parts
+ * add up to the total. A part with no line in the total is left out.
+ */
+export function totalParts(c: Comparison): Part[] {
+  return PARTS.flatMap((p) => {
+    const lines = c.lines.filter((l) => l.inTotal && p.lines.includes(l.kind));
+    return lines.length ? [{ kind: p.kind, label: p.label, diff: lines.reduce((s, l) => s + (l.diff as number), 0) }] : [];
+  });
+}
+
 /** One bar scale for all rows on screen, from the differences the rows actually show (lunch lines are not rows). */
 export function barScale(cs: Comparison[]): number {
   return Math.max(1, ...cs.flatMap((c) => c.lines.filter((l) => l.kind !== "frokost").map((l) => Math.abs(shownDiff(c, l) ?? 0))));
