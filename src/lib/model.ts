@@ -246,3 +246,52 @@ export function rankOf(value: Cell, all: Cell[]): { rank: number; of: number; ti
   const tied = nums.filter((v) => v === value).length > 1;
   return { rank, of: nums.length, tied };
 }
+
+export type RankPlacement = {
+  /** 1-based rank from lowest (1 = lowest). */
+  rank: number;
+  /** 1-based rank from highest (1 = highest). */
+  fromTop: number;
+  of: number;
+  tied: boolean;
+  /** Which end of the distribution the value is closer to ("low" = laveste, "high" = højeste). */
+  side: "low" | "high";
+  /** 0..1 position on the lavest-højest strip, matching the stated side so ties at the top reach 1. */
+  pos: number;
+};
+
+/**
+ * Placement of a kommune's figure on the lavest-højest strip. Ties pick the end they are closer to ("low" when
+ * rank <= fromTop, else "high") and sit at that rank's slot, so "1. højeste (delt plads)" sits at the right edge
+ * instead of short of it, and higher-ranked rows never sit to the left of lower-ranked rows on the same card.
+ */
+export function rankPlacement(value: Cell, all: Cell[]): RankPlacement | null {
+  const r = rankOf(value, all);
+  if (r === null || value === null) return null;
+  const nums = all.filter((v): v is number => v !== null);
+  const fromTop = nums.filter((v) => v > value).length + 1;
+  const side: "low" | "high" = r.rank <= fromTop ? "low" : "high";
+  const pos = r.of > 1 ? (side === "low" ? r.rank - 1 : r.of - fromTop) / (r.of - 1) : 0;
+  return { rank: r.rank, fromTop, of: r.of, tied: r.tied, side, pos };
+}
+
+/**
+ * Where a reference figure (e.g. hele landet) sits on the same lavest-højest strip as the kommuner. Matches a
+ * kommune's dot when equal, and interpolates between the two neighbouring sorted values when strictly between them
+ * so a kommune above hele landet never lands on top of the national tick.
+ */
+export function stripPos(value: Cell, all: Cell[]): number | null {
+  const nums = all.filter((v): v is number => v !== null).sort((a, b) => a - b);
+  if (value === null || nums.length < 2) return null;
+  if (nums[0] === nums[nums.length - 1] || value <= nums[0]) return 0;
+  if (value >= nums[nums.length - 1]) return 1;
+  const less = nums.filter((v) => v < value).length;
+  const same = nums.filter((v) => v === value).length;
+  if (same > 0) {
+    const more = nums.length - less - same;
+    return (less <= more ? less : less + same - 1) / (nums.length - 1);
+  }
+  const lo = nums[less - 1];
+  const hi = nums[less];
+  return (less - 1 + (value - lo) / (hi - lo)) / (nums.length - 1);
+}

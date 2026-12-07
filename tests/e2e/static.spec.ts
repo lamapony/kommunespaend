@@ -72,6 +72,38 @@ test("kommune page: ranks, figures vs Hele landet, comparator link pre-filled", 
   await expect(page.getByRole("combobox", { name: "Kommune A" })).toHaveValue("København");
 });
 
+test("kommune page strip: tied highest sits at the right end, and a figure over hele landet sits right of the national tick", async ({ page }) => {
+  // Pick a kommune tied for the highest kommuneskat (e.g. Lolland) and verify its "1. højeste" dot sits at the right
+  // edge of the strip, never to the left of a lower-ranked tax row on the same card.
+  const koms = KOMMUNER.map((k) => ({ code: k.code, v: RAW.PSKAT.data[k.code].KOM! }));
+  const maxKom = Math.max(...koms.map((x) => x.v));
+  const tiedMax = koms.filter((x) => x.v === maxKom);
+  const topKom = tiedMax.find((x) => x.code === "360") ?? tiedMax[0];
+  await page.goto(`/kommune/${slugOf(topKom.code)}`);
+  const skat = page.getByTestId("block-skat");
+  const komRow = skat.locator("div.border-t").filter({ has: page.getByRole("heading", { name: "Kommuneskat", exact: true }) });
+  await expect(komRow.locator("[data-rank]")).toContainText("1. højeste af 98");
+  const [stripBox, dotBox] = await Promise.all([
+    komRow.getByTestId("rank-strip").boundingBox(),
+    komRow.getByTestId("rank-dot").boundingBox(),
+  ]);
+  // Dot sits flush inside the right edge (inset by its 8 px radius, so right edges match within 1 px).
+  expect(Math.abs(dotBox!.x + dotBox!.width - (stripBox!.x + stripBox!.width))).toBeLessThan(1.5);
+
+  // Pick a kommune whose kommuneskat is strictly above hele landet with no kommune in between (e.g. Ikast-Brande):
+  // the dot must render strictly to the right of the national tick, never on top of it.
+  const natKom = RAW.PSKAT.data["000"].KOM!;
+  const aboveNat = koms.filter((x) => x.v > natKom).sort((a, b) => a.v - b.v)[0];
+  await page.goto(`/kommune/${slugOf(aboveNat.code)}`);
+  const rowAbove = page.getByTestId("block-skat").locator("div.border-t").filter({ has: page.getByRole("heading", { name: "Kommuneskat", exact: true }) });
+  await expect(rowAbove).toContainText("over hele landet");
+  const [dotAbove, natTick] = await Promise.all([
+    rowAbove.getByTestId("rank-dot").boundingBox(),
+    rowAbove.getByTestId("rank-national").boundingBox(),
+  ]);
+  expect(dotAbove!.x + dotAbove!.width / 2).toBeGreaterThan(natTick!.x + natTick!.width / 2);
+});
+
 test("kommune page: vuggestue and børnehave headline takst + frokost and rank on that figure; lunch missing ranks on takst", async ({ page }) => {
   // Pairs (takst, lunch) from the extract, so a refresh does not need a test edit.
   for (const [takstCode, lunchCode] of [["F03", "F58"], ["F50", "F59"]] as const) {
