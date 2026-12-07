@@ -114,6 +114,40 @@ test("the same kommune on both sides keeps two columns per row after an update",
   await expect(page.getByTestId("total")).toContainText("Samme beløb i begge kommuner");
 });
 
+test("when two kommuner come to the same amount, the total and phone bar still show what each costs per year", async ({ page }) => {
+  // Neighbours Kolding (621) and Fredericia (607) share the 25,50 % kommuneskat in PSKAT 2026; after a refresh, any
+  // two different kommuner with equal published kommuneskat.
+  const tied = (a: string, b: string) => a !== b && TAX[a].KOM !== null && TAX[a].KOM === TAX[b].KOM;
+  const pair = tied("621", "607")
+    ? (["621", "607"] as const)
+    : KOMMUNER.flatMap((x) => KOMMUNER.map((y) => [x.code, y.code] as const)).find(([a, b]) => tied(a, b));
+  test.skip(!pair, "no two kommuner share a kommuneskat rate in this extract");
+  const [a, b] = pair!;
+  const rate = TAX[a].KOM!;
+  const at500k = kr((BASE_500K * rate) / 100);
+  const at450k = kr((BASE_450K * rate) / 100);
+
+  await openPair(page, a, b);
+  await fillHousehold(page, { pay: ["500000"], church: [false] });
+
+  const total = page.getByTestId("total");
+  await expect(total).toContainText("Samme beløb i begge kommuner");
+  await expect(page.getByTestId("total-a")).toHaveText(at500k);
+  await expect(page.getByTestId("total-b")).toHaveText(at500k);
+
+  // Updating the pay updates both yearly totals live instead of leaving the total panel static.
+  await page.getByLabel("Voksen 1: løn før skat om året").fill("450000");
+  await expect(page.getByTestId("total-a")).toHaveText(at450k);
+  await expect(page.getByTestId("total-b")).toHaveText(at450k);
+
+  // When #total scrolls out of view on a phone, the bottom bar names the shared yearly amount too.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const bar = page.getByTestId("phone-total");
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText(`Samme beløb i begge kommuner: ${at450k} om året`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("lunch missing in one kommune: preview, row, bar and total all compare the takst only (København vs Haderslev)", async ({ page }) => {
   // Review of #1: København publishes vuggestue lunch (8.808 kr.), Haderslev (510) does not ('..'). After a refresh,
   // any such pair from the extract.
