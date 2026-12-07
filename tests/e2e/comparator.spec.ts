@@ -280,6 +280,14 @@ test("a pasted amount is read as a Danish amount or refused, never re-read as an
   await expect(page.locator('[data-line="grundskyld"] [data-computed]').first()).toHaveText(kr((1_600_000 * TAX["101"].GRUND!) / 1000));
   await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
   await expect(page.getByTestId("invalid-note")).toHaveCount(0);
+
+  // Millions, as a grundværdi or a home price is often written: read as 1.500.000 kr. and shown as that number.
+  await land.fill("1,5 mio. kr.");
+  await expect(page.getByTestId("kr-invalid")).toHaveCount(0);
+  await expect(page.locator('[data-line="grundskyld"] [data-computed]').first()).toHaveText(kr((1_200_000 * TAX["101"].GRUND!) / 1000));
+  await land.blur();
+  await expect(land).toHaveValue("1.500.000");
+  await expect(page.getByTestId("invalid-note")).toHaveCount(0);
 });
 
 test("neither kommune publishes the lunch rate: takst only, plural wording", async ({ page }) => {
