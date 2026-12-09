@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ComparePicker } from "@/components/ComparePicker";
 import { Fig, type FigFormat } from "@/components/Figure";
 import { SourceLine } from "@/components/SourceLine";
 import { KOMMUNER, NATIONAL, SOURCES, bySlug, type Area, type CareCode, type Cell, type TableId } from "@/lib/data";
@@ -285,6 +286,21 @@ export default async function KommunePage({ params }: Props) {
           <SourceLine source={SOURCES.BOERN8} />
         </section>
       </div>
+
+      <section aria-labelledby="h-sammenlign" data-testid="block-sammenlign" className="mt-6 rounded-2xl bg-surface p-4 shadow-panel sm:p-6">
+        <h2 id="h-sammenlign" className="text-lg font-semibold">
+          Hvad koster {k.name} om året i forhold til en anden kommune?
+        </h2>
+        <p className="mt-1 mb-4 max-w-2xl text-sm text-muted">
+          Vælg den anden kommune. Du ser forskellen i kommuneskat, kirkeskat, pasning og grundskyld, og kan skrive jeres husstand ind.
+        </p>
+        <ComparePicker
+          code={k.code}
+          name={k.name}
+          defaultOther={other}
+          options={KOMMUNER.filter((o) => o.code !== k.code).map((o) => ({ code: o.code, name: o.name }))}
+        />
+      </section>
     </main>
   );
 }

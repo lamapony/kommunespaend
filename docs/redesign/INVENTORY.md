@@ -66,6 +66,7 @@ and swap do nothing; `?a=&b=` is not applied.
 | Skat <year> | Kommuneskat, Kirkeskat, Grundskyldspromille (F), rank "N. laveste/højeste af 98 (delt plads)", shared lavest-højest strip, diff vs Hele landet, "Hele landet" (F); note; **S** PSKAT |
 | Normering <year> | 3 ratio rows (F), diff vs Hele landet, Hele landet (F); 0,0 + no care → "–" + "Findes ikke i kommunen. DST: 0,0"; **S** BOERN8 |
 | Pasning: forældrebetaling om året, <year> | Dagpleje, Vuggestue (+ frokost), Børnehave (+ frokost), SFO (F) with rank among kommuner that have the type, strip, diff vs Hele landet, lunch "indgår i taksten" / "+ frokost X" / "Ikke offentliggjort"; missing type "Findes ikke i kommunen"; note; **S** RES88 |
+| Sammenlign (`block-sammenlign`, after the blocks) | H2 "Hvad koster <name> om året i forhold til en anden kommune?"; combobox "Sammenlign <name> med" (97 kommuner, the page's own left out, default 101 or 147 for København) + link "Se forskellen om året" to `/?a=<code>&b=<picked>`; static link to the default pair without JS |
 | Metadata | unique title/description with periods, canonical, OG |
 
 ## `/metode`
