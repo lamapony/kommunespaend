@@ -3,9 +3,12 @@
  "title": "Personbeskatningen",
  "description": "Personbeskatningen efter område, beskatningsprocent og tid",
  "unit": "-",
- "footnote": null,
+ "footnote": {
+  "text": "Fra 1. januar 2027 erstattes Region Hovedstaden og Region Sjælland af Region Østdanmark (086). De hidtidige regioners historiske data er bevaret i tabellen. Værdien 0 forekommer for Region Østdanmark i tidligere perioder og for Region Hovedstaden samt Region Sjælland i efterfølgende perioder, hvor der ikke offentliggøres data. Disse nuller skal ikke fortolkes som faktiske nulværdier.",
+  "mandatory": false
+ },
  "documentationUrl": "https://www.dst.dk/statistikdokumentation/b9d9c159-3561-47cd-8ba5-be51893b33ea",
- "updated": "2025-12-02T08:00:00",
+ "updated": "2026-12-02T08:00:00",
  "period": "2026",
  "sourceUrl": "https://www.statistikbanken.dk/PSKAT",
  "api": {
@@ -38,7 +41,7 @@
    ]
   }
  },
- "fetchedAt": "2026-11-18T13:15:03.678Z",
+ "fetchedAt": "2026-12-14T06:55:22.687Z",
  "licence": "CC BY 4.0",
  "note": "kommuneskat, kirkeskat, grundskyldspromille",
  "variables": {
@@ -49,6 +52,10 @@
   {
    "code": "000",
    "name": "Hele landet"
+  },
+  {
+   "code": "086",
+   "name": "Region Østdanmark"
   },
   {
    "code": "084",
@@ -973,6 +980,11 @@
    "KIRKE": 0.87,
    "GRUND": 7.58
   },
+  "086": {
+   "KOM": 0,
+   "KIRKE": 0,
+   "GRUND": 0
+  },
   "084": {
    "KOM": 24.32,
    "KIRKE": 0.7,
@@ -1000,10 +1012,10 @@
   }
  },
  "stats": {
-  "cells": 312,
-  "present": 312,
+  "cells": 315,
+  "present": 315,
   "missing": 0,
-  "areas": 104,
+  "areas": 105,
   "kommuner": 98
  }
 }
