@@ -3,9 +3,12 @@
  "title": "Ejendomsskatter",
  "description": "Ejendomsskatter efter område, skattepromille og tid",
  "unit": "Skattepromille",
- "footnote": null,
+ "footnote": {
+  "text": "Fra 1. januar 2027 erstattes Region Hovedstaden og Region Sjælland af Region Østdanmark (086). De hidtidige regioners historiske data er bevaret i tabellen. Værdien 0 forekommer for Region Østdanmark i tidligere perioder og for Region Hovedstaden samt Region Sjælland i efterfølgende perioder, hvor der ikke offentliggøres data. Disse nuller skal ikke fortolkes som faktiske nulværdier.",
+  "mandatory": false
+ },
  "documentationUrl": "https://www.dst.dk/statistikdokumentation/d8c85202-3af6-4faa-b710-51ea281b3719",
- "updated": "2025-12-02T08:00:00",
+ "updated": "2026-12-02T08:00:00",
  "period": "2026",
  "sourceUrl": "https://www.statistikbanken.dk/EJDSK2",
  "api": {
@@ -38,7 +41,7 @@
    ]
   }
  },
- "fetchedAt": "2026-11-18T13:15:07.240Z",
+ "fetchedAt": "2026-12-21T06:42:58.246Z",
  "licence": "CC BY 4.0",
  "note": "ejendomsskattepromiller",
  "variables": {
@@ -49,6 +52,10 @@
   {
    "code": "000",
    "name": "Hele landet"
+  },
+  {
+   "code": "086",
+   "name": "Region Østdanmark"
   },
   {
    "code": "084",
@@ -1076,6 +1083,12 @@
    "3": null,
    "4": null
   },
+  "086": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0
+  },
   "084": {
    "1": 6.34,
    "2": 9.89,
@@ -1108,10 +1121,10 @@
   }
  },
  "stats": {
-  "cells": 416,
-  "present": 404,
+  "cells": 420,
+  "present": 408,
   "missing": 12,
-  "areas": 104,
+  "areas": 105,
   "kommuner": 98
  }
 }
